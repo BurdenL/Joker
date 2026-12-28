@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "com.jerry.jokertools"
+    namespace = "com.jerryteam.joker"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.jerry.jokertools"
+        applicationId = "com.jerryteam.joker"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

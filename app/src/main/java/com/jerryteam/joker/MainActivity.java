@@ -1,4 +1,4 @@
-package com.jerry.jokertools;
+package com.jerryteam.joker;
 
 import android.app.Activity;
 import android.os.Bundle;
