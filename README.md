@@ -123,3 +123,32 @@ deviceinfo/src/main/
 - `compileSdk`：37
 - `targetSdk`：`:app` 为 37，`:displayj` / `:deviceinfo` 为 36
 - `minSdk`：24
+
+---
+
+## 许可证与免责声明
+
+本项目基于 [Apache License 2.0](LICENSE) 开源，版权声明及第三方依赖归属请参见 [NOTICE](NOTICE)。
+
+```text
+Copyright 2026 BurdenL
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
+
+### 免责与合规说明
+
+- **按现状提供**：本软件及源码按「现状（AS IS）」提供，不附带任何明示或暗示的担保；作者不对使用、修改或无法使用本软件所导致的任何直接或间接损失承担责任。
+- **合法用途**：本项目仅面向设备调试、测试机管理与研发自测等合法用途。使用涉及设备标识符（如 Android ID、GAID）的功能时，使用者须自行遵守所在地区适用法律法规及应用商店/第三方平台政策。
+- **第三方依赖**：项目所引用的第三方库（AndroidX、Jetpack Compose、Kotlin、Google Play Services 等）均受其各自原许可证与服务条款约束。
+

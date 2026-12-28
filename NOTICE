@@ -1,0 +1,15 @@
+Joker
+Copyright 2026 BurdenL
+
+This product includes software developed by BurdenL
+(https://github.com/BurdenL/Joker).
+
+Third-Party Dependencies:
+- AndroidX & Jetpack Compose libraries (Google LLC) — Licensed under the Apache License, Version 2.0.
+- Kotlin Standard Library & Coroutines (JetBrains s.r.o.) — Licensed under the Apache License, Version 2.0.
+- Google Play Services Ads Identifier (`com.google.android.gms:play-services-ads-identifier`, Google LLC) —
+  Subject to the Android Software Development Kit License Agreement and Google Play Services Terms.
+- JUnit 4 — Licensed under the Eclipse Public License 1.0 (test scope only).
+
+All third-party libraries remain the property of their respective copyright holders
+and are governed by their respective licenses and terms of service.
