@@ -3,6 +3,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val vMajor = 1
+val vMinor = 0
+val vPatch = 0
+val vStage = 90 // alpha: 1..49, beta: 50..79, rc: 80..89, release: 90, respin: 91..99
+
 android {
     namespace = "com.jerryteam.displayj"
     compileSdk {
@@ -15,13 +20,16 @@ android {
         applicationId = "com.jerryteam.displayj"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = vMajor * 1_000_000 + vMinor * 10_000 + vPatch * 100 + vStage
+        versionName = "$vMajor.$vMinor.$vPatch"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            versionNameSuffix = "-debug"
+        }
         release {
             optimization {
                 enable = false
