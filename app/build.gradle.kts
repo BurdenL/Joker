@@ -54,3 +54,7 @@ android {
         }
     }
 }
+
+configurations.named("implementation") {
+    exclude(group = "org.jetbrains.kotlin")
+}
