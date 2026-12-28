@@ -25,3 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "Joker"
 include(":app")
 include(":displayj")
+include(":deviceinfo")
+

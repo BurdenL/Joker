@@ -1,0 +1,116 @@
+<resources>
+    <string name="app_name">裝置資訊</string>
+    <string name="title_device_info">裝置資訊</string>
+    <string name="action_refresh">重新整理</string>
+    <string name="action_copy_all">全部複製</string>
+    <string name="action_copy_section">複製</string>
+    <string name="search_hint">搜尋欄位名稱或內容（如 GAID、IP、RAM）</string>
+    <string name="loading_device_info">正在取得裝置資訊…</string>
+    <string name="empty_search_result">找不到符合的裝置資訊</string>
+    <string name="copied_item_toast">已複製：%1$s</string>
+    <string name="copied_section_toast">已複製「%1$s」</string>
+    <string name="copied_all_toast">已複製全部裝置資訊</string>
+    <string name="tap_to_copy_hint">點擊任意項目即可複製其內容</string>
+
+    <!-- Common -->
+    <string name="value_unknown">未知</string>
+    <string name="value_unavailable">無法使用</string>
+    <string name="value_none">無</string>
+    <string name="value_yes">是</string>
+    <string name="value_no">否</string>
+    <string name="value_read_failed">讀取失敗</string>
+    <string name="value_fetch_failed_format">取得失敗：%1$s</string>
+    <string name="unit_day">天</string>
+    <string name="unit_hour">小時</string>
+    <string name="unit_minute">分</string>
+    <string name="unit_second">秒</string>
+
+    <!-- System & Hardware -->
+    <string name="section_system_hardware">系統與硬體</string>
+    <string name="label_brand">品牌 (Brand)</string>
+    <string name="label_manufacturer">製造商 (Manufacturer)</string>
+    <string name="label_model">型號 (Model)</string>
+    <string name="label_device">裝置代號 (Device)</string>
+    <string name="label_product">產品名稱 (Product)</string>
+    <string name="label_hardware_board">硬體 / 主機板</string>
+    <string name="label_android_version">Android 版本</string>
+    <string name="label_security_patch">安全性修補程式日期</string>
+    <string name="label_build_display">版本號碼 (Display)</string>
+    <string name="label_kernel_version">核心版本</string>
+    <string name="label_cpu_cores">CPU 核心數</string>
+    <string name="value_cpu_cores">%1$d 核心</string>
+    <string name="label_supported_abis">支援 ABI</string>
+    <string name="label_soc">SoC 晶片</string>
+    <string name="label_screen_resolution_px">螢幕解析度 (px)</string>
+    <string name="label_screen_resolution_dp">邏輯解析度 (dp)</string>
+    <string name="label_screen_density">螢幕密度</string>
+    <string name="label_refresh_rate">螢幕更新率</string>
+    <string name="label_uptime">開機運作時間</string>
+    <string name="label_fingerprint">建置指紋 (Fingerprint)</string>
+
+    <!-- Memory, Storage & Battery -->
+    <string name="section_memory_storage_battery">記憶體、儲存空間與電池</string>
+    <string name="label_ram">記憶體 (RAM)</string>
+    <string name="value_avail_total">可用 %1$s / 總計 %2$s</string>
+    <string name="label_ram_used_low">已用記憶體 / 低記憶體狀態</string>
+    <string name="value_ram_used_low">%1$s / 低記憶體：%2$s</string>
+    <string name="label_internal_storage">內部儲存空間</string>
+    <string name="label_internal_storage_used">內部已用空間</string>
+    <string name="label_battery_info">電池資訊</string>
+    <string name="label_battery_level">電池電量</string>
+    <string name="battery_status_charging">充電中</string>
+    <string name="battery_status_discharging">放電中</string>
+    <string name="battery_status_full">已充滿</string>
+    <string name="battery_status_not_charging">未充電</string>
+    <string name="label_battery_plugged">供電方式</string>
+    <string name="battery_plugged_ac">電源供應器 (AC)</string>
+    <string name="battery_plugged_usb">USB</string>
+    <string name="battery_plugged_wireless">無線充電</string>
+    <string name="battery_plugged_none">未接電源</string>
+    <string name="battery_plugged_other">其他電源</string>
+    <string name="label_battery_temp_voltage">電池溫度 / 電壓</string>
+    <string name="label_battery_health">電池健康度</string>
+    <string name="battery_health_good">良好</string>
+    <string name="battery_health_overheat">過熱</string>
+    <string name="battery_health_dead">損耗嚴重</string>
+    <string name="battery_health_over_voltage">電壓過高</string>
+    <string name="battery_health_cold">低溫</string>
+
+    <!-- Network & Locale -->
+    <string name="section_network_locale">網路與地區</string>
+    <string name="label_active_network">目前網路</string>
+    <string name="network_none">無網路連線</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_cellular">行動網路</string>
+    <string name="network_ethernet">乙太網路</string>
+    <string name="network_vpn">VPN</string>
+    <string name="network_bluetooth">藍牙網路</string>
+    <string name="network_other">其他網路</string>
+    <string name="network_internet_validated">可連線至網際網路</string>
+    <string name="network_internet_connected">已連線</string>
+    <string name="network_internet_none">無法存取網際網路</string>
+    <string name="label_local_ipv4">本機 IPv4</string>
+    <string name="label_local_ipv6">本機 IPv6</string>
+    <string name="label_carrier">電信業者</string>
+    <string name="carrier_none">無 / 未插 SIM 卡</string>
+    <string name="label_system_locale">系統語言 / 地區</string>
+    <string name="label_timezone">目前時區</string>
+
+    <!-- Device Identifiers -->
+    <string name="section_identifiers">裝置識別碼</string>
+    <string name="label_android_id">Android ID</string>
+    <string name="label_gaid">GAID (Google 廣告 ID)</string>
+    <string name="label_limit_ad_tracking">限制廣告追蹤</string>
+    <string name="gaid_empty">為空</string>
+    <string name="gaid_lat_enabled">已開啟（限制）</string>
+    <string name="gaid_lat_disabled">未開啟</string>
+    <string name="gaid_gms_not_available">未安裝 Google Play 服務</string>
+    <string name="gaid_gms_repairable">Google Play 服務需要更新</string>
+    <string name="gaid_io_error">IO 異常</string>
+    <string name="gaid_state_error">狀態異常</string>
+    <string name="gaid_no_permission">無權限：%1$s</string>
+    <string name="label_gms">Google Play 服務</string>
+    <string name="gms_installed">已安裝 (%1$s / %2$d)</string>
+    <string name="gms_not_installed">未安裝</string>
+    <string name="gms_check_failed">檢查失敗：%1$s</string>
+</resources>

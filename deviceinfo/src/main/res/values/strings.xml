@@ -1,0 +1,116 @@
+<resources>
+    <string name="app_name">DeviceInfo</string>
+    <string name="title_device_info">Device Info</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_copy_all">Copy All</string>
+    <string name="action_copy_section">Copy</string>
+    <string name="search_hint">Search key or value (e.g. GAID, IP, RAM)</string>
+    <string name="loading_device_info">Collecting device info…</string>
+    <string name="empty_search_result">No matching device info found</string>
+    <string name="copied_item_toast">Copied: %1$s</string>
+    <string name="copied_section_toast">Copied "%1$s"</string>
+    <string name="copied_all_toast">Copied all device info</string>
+    <string name="tap_to_copy_hint">Tap any item to copy its value</string>
+
+    <!-- Common -->
+    <string name="value_unknown">Unknown</string>
+    <string name="value_unavailable">Unavailable</string>
+    <string name="value_none">None</string>
+    <string name="value_yes">Yes</string>
+    <string name="value_no">No</string>
+    <string name="value_read_failed">Failed to read</string>
+    <string name="value_fetch_failed_format">Failed: %1$s</string>
+    <string name="unit_day">d</string>
+    <string name="unit_hour">h</string>
+    <string name="unit_minute">m</string>
+    <string name="unit_second">s</string>
+
+    <!-- System & Hardware -->
+    <string name="section_system_hardware">System &amp; Hardware</string>
+    <string name="label_brand">Brand</string>
+    <string name="label_manufacturer">Manufacturer</string>
+    <string name="label_model">Model</string>
+    <string name="label_device">Device</string>
+    <string name="label_product">Product</string>
+    <string name="label_hardware_board">Hardware / Board</string>
+    <string name="label_android_version">Android Version</string>
+    <string name="label_security_patch">Security Patch</string>
+    <string name="label_build_display">Build Display</string>
+    <string name="label_kernel_version">Kernel Version</string>
+    <string name="label_cpu_cores">CPU Cores</string>
+    <string name="value_cpu_cores">%1$d cores</string>
+    <string name="label_supported_abis">Supported ABIs</string>
+    <string name="label_soc">SoC</string>
+    <string name="label_screen_resolution_px">Screen Resolution (px)</string>
+    <string name="label_screen_resolution_dp">Logical Resolution (dp)</string>
+    <string name="label_screen_density">Screen Density</string>
+    <string name="label_refresh_rate">Refresh Rate</string>
+    <string name="label_uptime">Uptime</string>
+    <string name="label_fingerprint">Build Fingerprint</string>
+
+    <!-- Memory, Storage & Battery -->
+    <string name="section_memory_storage_battery">Memory, Storage &amp; Battery</string>
+    <string name="label_ram">Memory (RAM)</string>
+    <string name="value_avail_total">Available %1$s / Total %2$s</string>
+    <string name="label_ram_used_low">Used RAM / Low Memory</string>
+    <string name="value_ram_used_low">%1$s / Low memory: %2$s</string>
+    <string name="label_internal_storage">Internal Storage</string>
+    <string name="label_internal_storage_used">Used Internal Storage</string>
+    <string name="label_battery_info">Battery Info</string>
+    <string name="label_battery_level">Battery Level</string>
+    <string name="battery_status_charging">Charging</string>
+    <string name="battery_status_discharging">Discharging</string>
+    <string name="battery_status_full">Full</string>
+    <string name="battery_status_not_charging">Not Charging</string>
+    <string name="label_battery_plugged">Power Source</string>
+    <string name="battery_plugged_ac">AC Adapter</string>
+    <string name="battery_plugged_usb">USB</string>
+    <string name="battery_plugged_wireless">Wireless</string>
+    <string name="battery_plugged_none">Unplugged</string>
+    <string name="battery_plugged_other">Other</string>
+    <string name="label_battery_temp_voltage">Temperature / Voltage</string>
+    <string name="label_battery_health">Battery Health</string>
+    <string name="battery_health_good">Good</string>
+    <string name="battery_health_overheat">Overheat</string>
+    <string name="battery_health_dead">Dead</string>
+    <string name="battery_health_over_voltage">Over Voltage</string>
+    <string name="battery_health_cold">Cold</string>
+
+    <!-- Network & Locale -->
+    <string name="section_network_locale">Network &amp; Locale</string>
+    <string name="label_active_network">Active Network</string>
+    <string name="network_none">Disconnected</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_cellular">Cellular</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_vpn">VPN</string>
+    <string name="network_bluetooth">Bluetooth</string>
+    <string name="network_other">Other</string>
+    <string name="network_internet_validated">Internet Validated</string>
+    <string name="network_internet_connected">Connected</string>
+    <string name="network_internet_none">No Internet</string>
+    <string name="label_local_ipv4">Local IPv4</string>
+    <string name="label_local_ipv6">Local IPv6</string>
+    <string name="label_carrier">Carrier</string>
+    <string name="carrier_none">None / No SIM</string>
+    <string name="label_system_locale">System Language / Region</string>
+    <string name="label_timezone">Time Zone</string>
+
+    <!-- Device Identifiers -->
+    <string name="section_identifiers">Device Identifiers</string>
+    <string name="label_android_id">Android ID</string>
+    <string name="label_gaid">GAID (Advertising ID)</string>
+    <string name="label_limit_ad_tracking">Limit Ad Tracking</string>
+    <string name="gaid_empty">Empty</string>
+    <string name="gaid_lat_enabled">Enabled (Limited)</string>
+    <string name="gaid_lat_disabled">Disabled</string>
+    <string name="gaid_gms_not_available">Google Play Services not installed</string>
+    <string name="gaid_gms_repairable">Google Play Services needs update</string>
+    <string name="gaid_io_error">IO error</string>
+    <string name="gaid_state_error">Illegal state</string>
+    <string name="gaid_no_permission">Permission denied: %1$s</string>
+    <string name="label_gms">Google Play Services</string>
+    <string name="gms_installed">Installed (%1$s / %2$d)</string>
+    <string name="gms_not_installed">Not installed</string>
+    <string name="gms_check_failed">Check failed: %1$s</string>
+</resources>
