@@ -71,15 +71,16 @@ object IntentLauncher {
     fun queryMatchingActivities(context: Context, spec: IntentSpec): List<ResolvedActivityItem> {
         val pm = context.packageManager
         val intent = runCatching { buildAndroidIntent(spec).intent }.getOrNull() ?: return emptyList()
+        val queryFlags = if (intent.component != null) 0 else PackageManager.MATCH_DEFAULT_ONLY
         val resolveInfos = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 pm.queryIntentActivities(
                     intent,
-                    PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+                    PackageManager.ResolveInfoFlags.of(queryFlags.toLong())
                 )
             } else {
                 @Suppress("DEPRECATION")
-                pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                pm.queryIntentActivities(intent, queryFlags)
             }
         }.getOrDefault(emptyList())
 
@@ -132,14 +133,19 @@ object IntentHistoryStore {
     ): List<SavedIntentRecord> {
         val existing = loadRecords(context).toMutableList()
         val now = System.currentTimeMillis()
-        val newEntry = SavedIntentRecord(
-            id = UUID.randomUUID().toString(),
-            label = IntentLabEngine.deriveRecordLabel(spec, fallbackLabel),
-            spec = spec,
-            timestampMillis = now,
-            isFavorite = false
-        )
-        existing.add(0, newEntry)
+        val topHistoryIdx = existing.indexOfFirst { !it.isFavorite }
+        if (topHistoryIdx >= 0 && existing[topHistoryIdx].spec == spec) {
+            existing[topHistoryIdx] = existing[topHistoryIdx].copy(timestampMillis = now)
+        } else {
+            val newEntry = SavedIntentRecord(
+                id = UUID.randomUUID().toString(),
+                label = IntentLabEngine.deriveRecordLabel(spec, fallbackLabel),
+                spec = spec,
+                timestampMillis = now,
+                isFavorite = false
+            )
+            existing.add(0, newEntry)
+        }
         val trimmed = pruneHistory(existing)
         saveRecords(context, trimmed)
         return trimmed

@@ -23,6 +23,7 @@
     <string name="field_package_placeholder">com.example.app</string>
     <string name="field_class_label">元件類別名稱（選填）</string>
     <string name="field_class_placeholder">.MainActivity 或 com.example.app.MainActivity</string>
+    <string name="intentlab_error_class_requires_package">填寫元件類別名稱時必須同時填寫目標套件名稱</string>
 
     <string name="section_extras">附加參數 Extras (%1$d)</string>
     <string name="action_add_extra">新增參數</string>

@@ -23,6 +23,7 @@
     <string name="field_package_placeholder">com.example.app</string>
     <string name="field_class_label">Component Class Name (optional)</string>
     <string name="field_class_placeholder">.MainActivity or com.example.app.MainActivity</string>
+    <string name="intentlab_error_class_requires_package">Target Package is required when Component Class Name is set</string>
 
     <string name="section_extras">Extras (%1$d)</string>
     <string name="action_add_extra">Add Extra</string>

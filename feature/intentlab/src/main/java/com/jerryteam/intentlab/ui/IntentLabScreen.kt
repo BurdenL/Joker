@@ -41,10 +41,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,6 +69,28 @@ import com.jerryteam.intentlab.engine.LaunchOutcome
 import com.jerryteam.intentlab.engine.ParsedExtraValue
 import com.jerryteam.intentlab.engine.ResolvedActivityItem
 import com.jerryteam.intentlab.engine.SavedIntentRecord
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val ExtrasListSaver = listSaver<List<IntentExtra>, String>(
+    save = { list ->
+        list.flatMap { extra -> listOf(extra.key, extra.type.name, extra.value) }
+    },
+    restore = { flat ->
+        flat.chunked(3).mapNotNull { chunk ->
+            if (chunk.size == 3) {
+                IntentExtra(
+                    key = chunk[0],
+                    type = ExtraType.fromStoredName(chunk[1]),
+                    value = chunk[2]
+                )
+            } else {
+                null
+            }
+        }
+    }
+)
 
 private enum class IntentLabTab(val titleRes: Int) {
     BUILDER(R.string.tab_builder),
@@ -87,6 +112,7 @@ private data class FeedbackBanner(
 @Composable
 fun IntentLabScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val tabs = IntentLabTab.entries
 
@@ -95,12 +121,20 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
     var mimeType by rememberSaveable { mutableStateOf("") }
     var packageName by rememberSaveable { mutableStateOf("") }
     var className by rememberSaveable { mutableStateOf("") }
-    var extras by remember { mutableStateOf<List<IntentExtra>>(emptyList()) }
+    var extras by rememberSaveable(stateSaver = ExtrasListSaver) {
+        mutableStateOf<List<IntentExtra>>(emptyList())
+    }
 
     var matchingApps by remember { mutableStateOf<List<ResolvedActivityItem>?>(null) }
     var feedbackBanner by remember { mutableStateOf<FeedbackBanner?>(null) }
-    var records by remember { mutableStateOf(IntentHistoryStore.loadRecords(context)) }
+    var records by remember { mutableStateOf<List<SavedIntentRecord>>(emptyList()) }
     var showSaveDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        records = withContext(Dispatchers.IO) {
+            IntentHistoryStore.loadRecords(context)
+        }
+    }
 
     val currentSpec = remember(action, dataUri, mimeType, packageName, className, extras) {
         IntentSpec(
@@ -127,7 +161,11 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
     fun performLaunch(spec: IntentSpec) {
         val fallbackLabel = context.getString(R.string.default_record_label)
         val outcome = IntentLauncher.launchIntent(context, spec)
-        records = IntentHistoryStore.recordLaunch(context, spec, fallbackLabel)
+        scope.launch {
+            records = withContext(Dispatchers.IO) {
+                IntentHistoryStore.recordLaunch(context, spec, fallbackLabel)
+            }
+        }
 
         feedbackBanner = when (outcome) {
             is LaunchOutcome.Success -> {
@@ -165,18 +203,24 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
             ),
             onDismiss = { showSaveDialog = false },
             onSave = { label ->
-                records = IntentHistoryStore.saveFavorite(
-                    context = context,
-                    spec = currentSpec,
-                    label = label,
-                    fallbackLabel = context.getString(R.string.default_record_label)
-                )
+                val specSnapshot = currentSpec
+                val fallbackLabel = context.getString(R.string.default_record_label)
                 showSaveDialog = false
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.toast_saved_favorite),
-                    Toast.LENGTH_SHORT
-                ).show()
+                scope.launch {
+                    records = withContext(Dispatchers.IO) {
+                        IntentHistoryStore.saveFavorite(
+                            context = context,
+                            spec = specSnapshot,
+                            label = label,
+                            fallbackLabel = fallbackLabel
+                        )
+                    }
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.toast_saved_favorite),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         )
     }
@@ -220,7 +264,12 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
                     onExtrasChange = { extras = it },
                     onApplyPreset = { applySpec(it) },
                     onQueryApps = {
-                        matchingApps = IntentLauncher.queryMatchingActivities(context, currentSpec)
+                        val specSnapshot = currentSpec
+                        scope.launch {
+                            matchingApps = withContext(Dispatchers.IO) {
+                                IntentLauncher.queryMatchingActivities(context, specSnapshot)
+                            }
+                        }
                     },
                     onLaunch = { performLaunch(currentSpec) },
                     onSaveFavorite = { showSaveDialog = true },
@@ -250,22 +299,35 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
                         ).show()
                     },
                     onLaunch = { record ->
+                        applySpec(record.spec)
                         performLaunch(record.spec)
                         selectedTabIndex = 0
                     },
                     onToggleFavorite = { record ->
-                        records = IntentHistoryStore.toggleFavorite(context, record.id)
+                        scope.launch {
+                            records = withContext(Dispatchers.IO) {
+                                IntentHistoryStore.toggleFavorite(context, record.id)
+                            }
+                        }
                     },
                     onDelete = { record ->
-                        records = IntentHistoryStore.deleteRecord(context, record.id)
+                        scope.launch {
+                            records = withContext(Dispatchers.IO) {
+                                IntentHistoryStore.deleteRecord(context, record.id)
+                            }
+                        }
                     },
                     onClearHistory = {
-                        records = IntentHistoryStore.clearHistory(context)
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.toast_history_cleared),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        scope.launch {
+                            records = withContext(Dispatchers.IO) {
+                                IntentHistoryStore.clearHistory(context)
+                            }
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.toast_history_cleared),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 )
             }
@@ -458,12 +520,19 @@ private fun BuilderTab(
                         singleLine = true
                     )
 
+                    val classMissingPackage = spec.className.isNotBlank() && spec.packageName.isBlank()
                     OutlinedTextField(
                         value = spec.className,
                         onValueChange = onClassNameChange,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.field_class_label)) },
                         placeholder = { Text(stringResource(R.string.field_class_placeholder)) },
+                        isError = classMissingPackage,
+                        supportingText = if (classMissingPackage) {
+                            { Text(stringResource(R.string.intentlab_error_class_requires_package)) }
+                        } else {
+                            null
+                        },
                         singleLine = true
                     )
                 }
@@ -600,8 +669,9 @@ private fun ExtrasEditorCard(
                         HorizontalDivider()
                     }
                     val parsed = IntentLabEngine.parseExtraValue(extra)
+                    val shouldValidate = extra.value.isNotEmpty() || extra.key.isNotBlank()
                     val invalidMessage = when {
-                        extra.value.isEmpty() -> null
+                        !shouldValidate -> null
                         parsed is ParsedExtraValue.Invalid && parsed.type == ExtraType.INT ->
                             stringResource(R.string.extra_invalid_int)
                         parsed is ParsedExtraValue.Invalid && parsed.type == ExtraType.BOOLEAN ->

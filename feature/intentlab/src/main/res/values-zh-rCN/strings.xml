@@ -23,6 +23,7 @@
     <string name="field_package_placeholder">com.example.app</string>
     <string name="field_class_label">组件类名（可选）</string>
     <string name="field_class_placeholder">.MainActivity 或 com.example.app.MainActivity</string>
+    <string name="intentlab_error_class_requires_package">填写组件类名时必须同时填写目标包名</string>
 
     <string name="section_extras">附加参数 Extras (%1$d)</string>
     <string name="action_add_extra">添加参数</string>
