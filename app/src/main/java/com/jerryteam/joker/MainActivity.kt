@@ -38,10 +38,7 @@ class MainActivity : ComponentActivity() {
                 darkTheme = darkTheme,
                 dynamicColor = settings.dynamicColor
             ) {
-                JokerApp(
-                    memoryController = memoryController,
-                    lifecycleOwner = this
-                )
+                JokerApp(memoryController = memoryController)
             }
         }
     }

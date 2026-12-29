@@ -1,6 +1,5 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.joker.android.application.compose)
 }
 
 val vMajor = 1
@@ -10,20 +9,11 @@ val vStage = 90 // alpha: 1..49, beta: 50..79, rc: 80..89, release: 90, respin: 
 
 android {
     namespace = "com.jerryteam.joker"
-    compileSdk {
-        version = release(37) {
-            minorApiLevel = 0
-        }
-    }
 
     defaultConfig {
         applicationId = "com.jerryteam.joker"
-        minSdk = 24
-        targetSdk = 36
         versionCode = vMajor * 1_000_000 + vMinor * 10_000 + vPatch * 100 + vStage
         versionName = "$vMajor.$vMinor.$vPatch"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     androidResources {
@@ -38,15 +28,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
         }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    buildFeatures {
-        compose = true
     }
 }
 
@@ -63,20 +44,5 @@ dependencies {
     implementation(project(":notiflog"))
     implementation(project(":devcodec"))
 
-    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-
-    testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
 }

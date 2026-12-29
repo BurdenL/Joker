@@ -45,7 +45,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.LifecycleOwner
 import com.jerryteam.appinspector.ui.AppInspectorScreen
 import com.jerryteam.devcodec.ui.DevCodecScreen
 import com.jerryteam.deviceinfo.ui.DeviceInfoScreen
@@ -67,8 +66,7 @@ private const val ROUTE_ABOUT = "__about__"
 
 @Composable
 fun JokerApp(
-    memoryController: MemoryStressController,
-    lifecycleOwner: LifecycleOwner
+    memoryController: MemoryStressController
 ) {
     var activeRoute by rememberSaveable { mutableStateOf<String?>(null) }
     val navigateBack: () -> Unit = { activeRoute = null }
@@ -99,10 +97,7 @@ fun JokerApp(
                     )
                     JokerTool.SENSOR_LAB -> SensorLabScreen(onBack = navigateBack)
                     JokerTool.LAN_BRIDGE -> LanBridgeScreen(onBack = navigateBack)
-                    JokerTool.NOTIF_LOG -> NotifLogScreen(
-                        lifecycleOwner = lifecycleOwner,
-                        onBack = navigateBack
-                    )
+                    JokerTool.NOTIF_LOG -> NotifLogScreen(onBack = navigateBack)
                     JokerTool.DEV_CODEC -> DevCodecScreen(onBack = navigateBack)
                 }
             } else {

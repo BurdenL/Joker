@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jerryteam.notiflog.R
 import com.jerryteam.notiflog.data.ExportLabels
 import com.jerryteam.notiflog.data.NotificationLogProcessor
@@ -68,10 +68,10 @@ import com.jerryteam.notiflog.data.NotificationRecord
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun NotifLogScreen(
-    lifecycleOwner: LifecycleOwner,
     onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val records by NotificationLogStore.records.collectAsState()
 
     var listenerEnabled by remember {
