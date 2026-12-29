@@ -78,7 +78,7 @@ class StorageStressController(context: Context) {
 
     suspend fun createTempFileMb(
         megabytes: Int,
-        onProgress: (Float) -> Unit
+        onProgress: suspend (Float) -> Unit
     ): StorageWriteResult {
         val requestedBytes = megabytes.toLong() * StressTestFormatters.BYTES_PER_MB
         val initialSnap = readSnapshot()

@@ -74,18 +74,28 @@ fun StressTestScreen(
         }
     }
 
-    // Apply & clean up window brightness override
-    DisposableEffect(useCustomBrightness, brightnessPercent) {
-        val window = findActivity(context)?.window
-        if (window != null) {
-            val attrs = window.attributes
-            attrs.screenBrightness = if (useCustomBrightness) {
-                (brightnessPercent.coerceIn(1, 100) / 100f)
-            } else {
-                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-            }
-            window.attributes = attrs
+    // Release stress RAM chunks when leaving the Stress Test screen
+    DisposableEffect(memoryController) {
+        onDispose {
+            memoryController.releaseAll()
         }
+    }
+
+    // Apply window brightness override without resetting on every slider drag tick
+    LaunchedEffect(useCustomBrightness, brightnessPercent) {
+        val window = findActivity(context)?.window ?: return@LaunchedEffect
+        val attrs = window.attributes
+        attrs.screenBrightness = if (useCustomBrightness) {
+            (brightnessPercent.coerceIn(1, 100) / 100f)
+        } else {
+            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+        window.attributes = attrs
+    }
+
+    // Restore system brightness only when leaving StressTestScreen
+    DisposableEffect(Unit) {
+        val window = findActivity(context)?.window
         onDispose {
             if (window != null) {
                 val attrs = window.attributes

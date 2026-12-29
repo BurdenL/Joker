@@ -32,8 +32,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.jerryteam.stresstest.R
 import com.jerryteam.stresstest.engine.MemoryAllocationResult
+import com.jerryteam.stresstest.engine.MemorySnapshot
 import com.jerryteam.stresstest.engine.MemoryStressController
 import com.jerryteam.stresstest.engine.StressTestFormatters
 import kotlinx.coroutines.Dispatchers
@@ -46,17 +50,22 @@ fun MemoryStressTab(
     controller: MemoryStressController
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
-    var snapshot by remember { mutableStateOf(controller.readSnapshot(context)) }
+    var snapshot by remember { mutableStateOf(MemorySnapshot()) }
     var isBusy by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var statusIsWarning by remember { mutableStateOf(false) }
 
-    LaunchedEffect(controller) {
-        while (true) {
-            snapshot = controller.readSnapshot(context)
-            delay(1000L)
+    LaunchedEffect(controller, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                snapshot = withContext(Dispatchers.Default) {
+                    controller.readSnapshot(context)
+                }
+                delay(1000L)
+            }
         }
     }
 
@@ -66,21 +75,66 @@ fun MemoryStressTab(
         statusIsWarning = false
         statusMessage = context.getString(R.string.memory_status_allocating, mb)
         scope.launch {
-            val result = withContext(Dispatchers.Default) {
-                controller.allocateMb(mb)
-            }
-            snapshot = controller.readSnapshot(context)
-            when (result) {
-                is MemoryAllocationResult.Success -> {
-                    statusIsWarning = false
-                    statusMessage = context.getString(R.string.memory_status_allocated, result.allocatedMb)
+            try {
+                val result = withContext(Dispatchers.Default) {
+                    controller.allocateMb(mb)
                 }
-                is MemoryAllocationResult.OutOfMemory -> {
-                    statusIsWarning = true
-                    statusMessage = context.getString(R.string.memory_status_oom, result.requestedMb)
+                snapshot = withContext(Dispatchers.Default) {
+                    controller.readSnapshot(context)
                 }
+                when (result) {
+                    is MemoryAllocationResult.Success -> {
+                        statusIsWarning = false
+                        statusMessage = context.getString(R.string.memory_status_allocated, result.allocatedMb)
+                    }
+                    is MemoryAllocationResult.OutOfMemory -> {
+                        statusIsWarning = true
+                        statusMessage = context.getString(R.string.memory_status_oom, result.requestedMb)
+                    }
+                    MemoryAllocationResult.Discarded -> {
+                        statusIsWarning = false
+                        statusMessage = null
+                    }
+                }
+            } finally {
+                isBusy = false
             }
-            isBusy = false
+        }
+    }
+
+    fun triggerRelease(releaseAllChunks: Boolean) {
+        if (isBusy) return
+        isBusy = true
+        scope.launch {
+            try {
+                val freed = withContext(Dispatchers.Default) {
+                    val bytes = if (releaseAllChunks) {
+                        controller.releaseAll()
+                    } else {
+                        controller.releaseLast()
+                    }
+                    if (bytes > 0L) {
+                        System.gc()
+                    }
+                    bytes
+                }
+                snapshot = withContext(Dispatchers.Default) {
+                    controller.readSnapshot(context)
+                }
+                statusIsWarning = false
+                statusMessage = if (freed > 0L) {
+                    val resId = if (releaseAllChunks) {
+                        R.string.memory_status_released_all
+                    } else {
+                        R.string.memory_status_released_last
+                    }
+                    context.getString(resId, StressTestFormatters.formatBytes(freed))
+                } else {
+                    context.getString(R.string.memory_status_nothing_to_release)
+                }
+            } finally {
+                isBusy = false
+            }
         }
     }
 
@@ -265,38 +319,14 @@ fun MemoryStressTab(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OutlinedButton(
-                            onClick = {
-                                val freed = controller.releaseLast()
-                                snapshot = controller.readSnapshot(context)
-                                statusIsWarning = false
-                                statusMessage = if (freed > 0L) {
-                                    context.getString(
-                                        R.string.memory_status_released_last,
-                                        StressTestFormatters.formatBytes(freed)
-                                    )
-                                } else {
-                                    context.getString(R.string.memory_status_nothing_to_release)
-                                }
-                            },
+                            onClick = { triggerRelease(releaseAllChunks = false) },
                             enabled = !isBusy && snapshot.simulatorChunkCount > 0,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.action_release_last))
                         }
                         Button(
-                            onClick = {
-                                val freed = controller.releaseAll()
-                                snapshot = controller.readSnapshot(context)
-                                statusIsWarning = false
-                                statusMessage = if (freed > 0L) {
-                                    context.getString(
-                                        R.string.memory_status_released_all,
-                                        StressTestFormatters.formatBytes(freed)
-                                    )
-                                } else {
-                                    context.getString(R.string.memory_status_nothing_to_release)
-                                }
-                            },
+                            onClick = { triggerRelease(releaseAllChunks = true) },
                             enabled = !isBusy && snapshot.simulatorChunkCount > 0,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,

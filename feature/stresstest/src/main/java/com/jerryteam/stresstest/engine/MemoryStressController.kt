@@ -21,6 +21,7 @@ data class MemorySnapshot(
 sealed interface MemoryAllocationResult {
     data class Success(val allocatedMb: Int) : MemoryAllocationResult
     data class OutOfMemory(val requestedMb: Int) : MemoryAllocationResult
+    data object Discarded : MemoryAllocationResult
 }
 
 /**
@@ -32,6 +33,7 @@ class MemoryStressController {
     private val lock = Any()
     private val chunks = mutableListOf<ByteArray>()
     private var totalHeldBytes: Long = 0L
+    private var generation: Long = 0L
 
     fun readSnapshot(context: Context): MemorySnapshot {
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
@@ -68,6 +70,8 @@ class MemoryStressController {
             return MemoryAllocationResult.OutOfMemory(megabytes)
         }
 
+        val startGen = synchronized(lock) { generation }
+
         return try {
             val buffer = ByteArray(sizeBytes.toInt())
             // Touch one byte per 4 KB page so physical pages are actually committed
@@ -76,11 +80,20 @@ class MemoryStressController {
                 buffer[offset] = 0x5A
                 offset += PAGE_STRIDE_BYTES
             }
-            synchronized(lock) {
-                chunks.add(buffer)
-                totalHeldBytes += buffer.size.toLong()
+            val committed = synchronized(lock) {
+                if (generation != startGen) {
+                    false
+                } else {
+                    chunks.add(buffer)
+                    totalHeldBytes += buffer.size.toLong()
+                    true
+                }
             }
-            MemoryAllocationResult.Success(megabytes)
+            if (committed) {
+                MemoryAllocationResult.Success(megabytes)
+            } else {
+                MemoryAllocationResult.Discarded
+            }
         } catch (_: OutOfMemoryError) {
             System.gc()
             MemoryAllocationResult.OutOfMemory(megabytes)
@@ -88,7 +101,7 @@ class MemoryStressController {
     }
 
     fun releaseLast(): Long {
-        val removedBytes = synchronized(lock) {
+        return synchronized(lock) {
             if (chunks.isEmpty()) {
                 0L
             } else {
@@ -98,23 +111,16 @@ class MemoryStressController {
                 size
             }
         }
-        if (removedBytes > 0L) {
-            System.gc()
-        }
-        return removedBytes
     }
 
     fun releaseAll(): Long {
-        val freed = synchronized(lock) {
+        return synchronized(lock) {
+            generation++
             val amount = totalHeldBytes
             chunks.clear()
             totalHeldBytes = 0L
             amount
         }
-        if (freed > 0L) {
-            System.gc()
-        }
-        return freed
     }
 
     companion object {

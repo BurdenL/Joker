@@ -37,12 +37,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jerryteam.stresstest.R
 import com.jerryteam.stresstest.engine.StorageErrorKind
+import com.jerryteam.stresstest.engine.StorageSnapshot
 import com.jerryteam.stresstest.engine.StorageStressController
 import com.jerryteam.stresstest.engine.StorageWriteResult
 import com.jerryteam.stresstest.engine.StressTestFormatters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -54,7 +57,7 @@ fun StorageStressTab(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var snapshot by remember { mutableStateOf(controller.readSnapshot()) }
+    var snapshot by remember { mutableStateOf(StorageSnapshot()) }
     var writeJob by remember { mutableStateOf<Job?>(null) }
     var writingTargetMb by remember { mutableIntStateOf(0) }
     var writeProgress by remember { mutableFloatStateOf(0f) }
@@ -64,7 +67,7 @@ fun StorageStressTab(
     val isWriting = writeJob?.isActive == true
 
     LaunchedEffect(controller) {
-        snapshot = controller.readSnapshot()
+        snapshot = withContext(Dispatchers.IO) { controller.readSnapshot() }
     }
 
     fun startFill(mb: Int) {
@@ -78,7 +81,9 @@ fun StorageStressTab(
             try {
                 val result = withContext(Dispatchers.IO) {
                     controller.createTempFileMb(mb) { p ->
-                        writeProgress = p
+                        withContext(Dispatchers.Main.immediate) {
+                            writeProgress = p
+                        }
                     }
                 }
                 snapshot = withContext(Dispatchers.IO) { controller.readSnapshot() }
@@ -116,10 +121,16 @@ fun StorageStressTab(
                         statusMessage = context.getString(R.string.storage_status_error, reasonText)
                     }
                 }
-            } catch (_: CancellationException) {
-                snapshot = withContext(Dispatchers.IO) { controller.readSnapshot() }
-                statusIsWarning = false
-                statusMessage = context.getString(R.string.storage_status_cancelled)
+            } catch (ce: CancellationException) {
+                withContext(NonCancellable) {
+                    val refreshed = withContext(Dispatchers.IO) { controller.readSnapshot() }
+                    if (scope.isActive) {
+                        snapshot = refreshed
+                        statusIsWarning = false
+                        statusMessage = context.getString(R.string.storage_status_cancelled)
+                    }
+                }
+                if (!scope.isActive) throw ce
             } finally {
                 writeJob = null
             }
