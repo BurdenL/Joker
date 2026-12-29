@@ -27,6 +27,10 @@
     <string name="card_no_text">(No body text)</string>
     <string name="card_tap_hint">Tap card to copy details • Long-press for text</string>
     <string name="action_copy_body">Copy Text</string>
+    <string name="notiflog_filter_hide_ongoing">Hide Ongoing</string>
+    <string name="notiflog_action_expand">Expand</string>
+    <string name="notiflog_action_collapse">Collapse</string>
+    <string name="notiflog_action_delete">Delete</string>
 
     <string name="empty_permission_off_title">Notification Access Disabled</string>
     <string name="empty_permission_off_body">Grant notification access above to start recording notifications automatically.</string>

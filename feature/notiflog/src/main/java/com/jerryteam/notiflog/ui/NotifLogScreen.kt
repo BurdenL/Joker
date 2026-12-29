@@ -1,6 +1,7 @@
 package com.jerryteam.notiflog.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.joker.core.ui.JokerClearButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -85,6 +86,7 @@ fun NotifLogScreen(
     }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedPackage by rememberSaveable { mutableStateOf<String?>(null) }
+    var hideOngoing by rememberSaveable { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -115,8 +117,9 @@ fun NotifLogScreen(
         }
     }
 
-    val filteredRecords = remember(records, searchQuery, selectedPackage) {
-        NotificationLogProcessor.filterRecords(records, searchQuery, selectedPackage)
+    val filteredRecords = remember(records, searchQuery, selectedPackage, hideOngoing) {
+        val base = NotificationLogProcessor.filterRecords(records, searchQuery, selectedPackage)
+        if (hideOngoing) base.filterNot { it.isOngoing } else base
     }
 
     val exportLabels = rememberExportLabels()
@@ -184,184 +187,192 @@ fun NotifLogScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (!listenerEnabled) {
-                PermissionBanner(
-                    onOpenSettings = { openNotificationListenerSettings(context) },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                item(key = "permission_banner") {
+                    PermissionBanner(
+                        onOpenSettings = { openNotificationListenerSettings(context) }
+                    )
+                }
+            }
+
+            item(key = "search_field") {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                    singleLine = true,
+                    trailingIcon = if (searchQuery.isNotEmpty()) {
+                        { JokerClearButton(onClick = { searchQuery = "" }) }
+                    } else {
+                        null
+                    }
                 )
             }
 
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                singleLine = true,
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        TextButton(onClick = { searchQuery = "" }) {
-                            Text(stringResource(R.string.action_clear_search))
-                        }
-                    }
-                }
-            )
-
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        scope.launch {
-                            val count = withContext(Dispatchers.IO) {
-                                NotificationLogStore.reload(context)
+            item(key = "actions_bar") {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val count = withContext(Dispatchers.IO) {
+                                    NotificationLogStore.reload(context)
+                                }
+                                listenerEnabled = isNotificationListenerEnabled(context)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_refreshed, count),
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
-                            listenerEnabled = isNotificationListenerEnabled(context)
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.toast_refreshed, count),
-                                Toast.LENGTH_SHORT
-                            ).show()
                         }
+                    ) {
+                        Text(stringResource(R.string.notiflog_action_refresh))
                     }
-                ) {
-                    Text(stringResource(R.string.notiflog_action_refresh))
-                }
 
-                OutlinedButton(
-                    onClick = {
-                        if (filteredRecords.isEmpty()) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.toast_nothing_to_export),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        } else {
-                            val plainText = NotificationLogProcessor.formatAllPlainText(filteredRecords, exportLabels)
-                            copyToClipboard(
-                                context = context,
-                                label = context.getString(R.string.clipboard_label_export_text),
-                                content = plainText,
-                                toastMessage = context.getString(R.string.toast_exported_text, filteredRecords.size)
-                            )
+                    OutlinedButton(
+                        onClick = {
+                            if (filteredRecords.isEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_nothing_to_export),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                val plainText = NotificationLogProcessor.formatAllPlainText(filteredRecords, exportLabels)
+                                copyToClipboard(
+                                    context = context,
+                                    label = context.getString(R.string.clipboard_label_export_text),
+                                    content = plainText,
+                                    toastMessage = context.getString(R.string.toast_exported_text, filteredRecords.size)
+                                )
+                            }
                         }
+                    ) {
+                        Text(stringResource(R.string.action_export_text))
                     }
-                ) {
-                    Text(stringResource(R.string.action_export_text))
-                }
 
-                OutlinedButton(
-                    onClick = {
-                        if (filteredRecords.isEmpty()) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.toast_nothing_to_export),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        } else {
-                            val json = NotificationLogProcessor.formatAllJson(filteredRecords)
-                            copyToClipboard(
-                                context = context,
-                                label = context.getString(R.string.clipboard_label_export_json),
-                                content = json,
-                                toastMessage = context.getString(R.string.toast_exported_json, filteredRecords.size)
-                            )
+                    OutlinedButton(
+                        onClick = {
+                            if (filteredRecords.isEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_nothing_to_export),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                val json = NotificationLogProcessor.formatAllJson(filteredRecords)
+                                copyToClipboard(
+                                    context = context,
+                                    label = context.getString(R.string.clipboard_label_export_json),
+                                    content = json,
+                                    toastMessage = context.getString(R.string.toast_exported_json, filteredRecords.size)
+                                )
+                            }
                         }
+                    ) {
+                        Text(stringResource(R.string.action_export_json))
                     }
-                ) {
-                    Text(stringResource(R.string.action_export_json))
-                }
 
-                OutlinedButton(
-                    enabled = records.isNotEmpty(),
-                    onClick = { showClearDialog = true }
-                ) {
-                    Text(stringResource(R.string.action_clear_all))
+                    OutlinedButton(
+                        enabled = records.isNotEmpty(),
+                        onClick = { showClearDialog = true }
+                    ) {
+                        Text(stringResource(R.string.action_clear_all))
+                    }
+
+                    FilterChip(
+                        selected = hideOngoing,
+                        onClick = { hideOngoing = !hideOngoing },
+                        label = { Text(stringResource(R.string.notiflog_filter_hide_ongoing)) }
+                    )
                 }
             }
 
             if (packageFilters.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item(key = "all_apps") {
-                        FilterChip(
-                            selected = selectedPackage == null,
-                            onClick = { selectedPackage = null },
-                            label = { Text(stringResource(R.string.filter_all_apps, records.size)) }
-                        )
-                    }
-                    items(packageFilters, key = { it.packageName }) { option ->
-                        FilterChip(
-                            selected = selectedPackage == option.packageName,
-                            onClick = {
-                                selectedPackage = if (selectedPackage == option.packageName) {
-                                    null
-                                } else {
-                                    option.packageName
+                item(key = "package_filters") {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        item(key = "all_apps") {
+                            FilterChip(
+                                selected = selectedPackage == null,
+                                onClick = { selectedPackage = null },
+                                label = { Text(stringResource(R.string.filter_all_apps, records.size)) }
+                            )
+                        }
+                        items(packageFilters, key = { it.packageName }) { option ->
+                            FilterChip(
+                                selected = selectedPackage == option.packageName,
+                                onClick = {
+                                    selectedPackage = if (selectedPackage == option.packageName) {
+                                        null
+                                    } else {
+                                        option.packageName
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(R.string.filter_app_item, option.appName, option.count),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
-                            },
-                            label = {
-                                Text(
-                                    text = stringResource(R.string.filter_app_item, option.appName, option.count),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
+            item(key = "header_divider") {
+                HorizontalDivider()
+            }
 
             if (filteredRecords.isEmpty()) {
-                EmptyStateCard(
-                    listenerEnabled = listenerEnabled,
-                    hasAnyRecords = records.isNotEmpty(),
-                    modifier = Modifier.padding(16.dp)
-                )
+                item(key = "empty_state") {
+                    EmptyStateCard(
+                        listenerEnabled = listenerEnabled,
+                        hasAnyRecords = records.isNotEmpty()
+                    )
+                }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(filteredRecords, key = { it.id }) { record ->
-                        NotificationCard(
-                            record = record,
-                            onCopyDetails = {
-                                val formatted = NotificationLogProcessor.formatRecordPlainText(record, exportLabels)
-                                copyToClipboard(
-                                    context = context,
-                                    label = context.getString(R.string.clipboard_label_details),
-                                    content = formatted,
-                                    toastMessage = context.getString(R.string.toast_copied_details)
-                                )
-                            },
-                            onCopyBody = {
-                                val bodyText = record.text.ifBlank { record.title }.ifBlank { record.packageName }
-                                copyToClipboard(
-                                    context = context,
-                                    label = context.getString(R.string.clipboard_label_text),
-                                    content = bodyText,
-                                    toastMessage = context.getString(R.string.toast_copied_text)
-                                )
-                            }
-                        )
-                    }
+                items(filteredRecords, key = { it.id }) { record ->
+                    NotificationCard(
+                        record = record,
+                        onCopyDetails = {
+                            val formatted = NotificationLogProcessor.formatRecordPlainText(record, exportLabels)
+                            copyToClipboard(
+                                context = context,
+                                label = context.getString(R.string.clipboard_label_details),
+                                content = formatted,
+                                toastMessage = context.getString(R.string.toast_copied_details)
+                            )
+                        },
+                        onCopyBody = {
+                            val bodyText = record.text.ifBlank { record.title }.ifBlank { record.packageName }
+                            copyToClipboard(
+                                context = context,
+                                label = context.getString(R.string.clipboard_label_text),
+                                content = bodyText,
+                                toastMessage = context.getString(R.string.toast_copied_text)
+                            )
+                        },
+                        onDelete = {
+                            NotificationLogStore.deleteRecord(context, record.id)
+                        }
+                    )
                 }
             }
         }
@@ -405,11 +416,14 @@ private fun PermissionBanner(
 private fun NotificationCard(
     record: NotificationRecord,
     onCopyDetails: () -> Unit,
-    onCopyBody: () -> Unit
+    onCopyBody: () -> Unit,
+    onDelete: () -> Unit
 ) {
     val formattedTime = remember(record.postTime) {
         NotificationLogProcessor.formatTimestamp(record.postTime)
     }
+    var expanded by remember(record.id) { mutableStateOf(false) }
+    var hasOverflow by remember(record.id, record.text) { mutableStateOf(false) }
 
     ElevatedCard(
         modifier = Modifier
@@ -486,12 +500,32 @@ private fun NotificationCard(
             Text(
                 text = record.text.ifBlank { stringResource(R.string.card_no_text) },
                 style = MaterialTheme.typography.bodyMedium,
+                maxLines = if (expanded) Int.MAX_VALUE else 4,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { layout ->
+                    if (!expanded) {
+                        hasOverflow = layout.hasVisualOverflow
+                    }
+                },
                 color = if (record.text.isBlank()) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 }
             )
+
+            if (hasOverflow || expanded) {
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                ) {
+                    Text(
+                        stringResource(
+                            if (expanded) R.string.notiflog_action_collapse else R.string.notiflog_action_expand
+                        )
+                    )
+                }
+            }
 
             if (record.subText.isNotBlank()) {
                 Text(
@@ -512,8 +546,16 @@ private fun NotificationCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onCopyBody) {
-                    Text(stringResource(R.string.action_copy_body))
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(onClick = onCopyBody) {
+                        Text(stringResource(R.string.action_copy_body))
+                    }
+                    TextButton(onClick = onDelete) {
+                        Text(
+                            text = stringResource(R.string.notiflog_action_delete),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
         }

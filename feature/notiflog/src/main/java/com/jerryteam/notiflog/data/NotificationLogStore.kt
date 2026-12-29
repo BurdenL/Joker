@@ -98,6 +98,24 @@ object NotificationLogStore {
         scheduleDebouncedSave(appContext)
     }
 
+    fun deleteRecord(context: Context, recordId: String) {
+        val appContext = context.applicationContext
+        val changed = synchronized(lock) {
+            val current = _records.value
+            val updated = current.filterNot { it.id == recordId }
+            if (updated.size != current.size) {
+                _records.value = updated
+                hasPendingSave = true
+                true
+            } else {
+                false
+            }
+        }
+        if (changed) {
+            scheduleDebouncedSave(appContext)
+        }
+    }
+
     fun clearAll(context: Context) {
         val appContext = context.applicationContext
         synchronized(lock) {

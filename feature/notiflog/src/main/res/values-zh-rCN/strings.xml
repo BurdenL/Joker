@@ -27,6 +27,10 @@
     <string name="card_no_text">（无正文内容）</string>
     <string name="card_tap_hint">点击卡片复制详情 • 长按复制正文</string>
     <string name="action_copy_body">复制正文</string>
+    <string name="notiflog_filter_hide_ongoing">隐藏常驻通知</string>
+    <string name="notiflog_action_expand">展开全文</string>
+    <string name="notiflog_action_collapse">收起</string>
+    <string name="notiflog_action_delete">删除</string>
 
     <string name="empty_permission_off_title">未开启通知使用权</string>
     <string name="empty_permission_off_body">请点击上方按钮授权通知使用权，授权后将自动记录收到的通知。</string>

@@ -27,6 +27,10 @@
     <string name="card_no_text">（無內文）</string>
     <string name="card_tap_hint">輕觸卡片複製詳情 • 長按複製內文</string>
     <string name="action_copy_body">複製內文</string>
+    <string name="notiflog_filter_hide_ongoing">隱藏持續通知</string>
+    <string name="notiflog_action_expand">展開全文</string>
+    <string name="notiflog_action_collapse">收合</string>
+    <string name="notiflog_action_delete">刪除</string>
 
     <string name="empty_permission_off_title">尚未開啟通知存取權</string>
     <string name="empty_permission_off_body">請點選上方按鈕授予通知存取權，啟用後將自動紀錄收到的通知。</string>
