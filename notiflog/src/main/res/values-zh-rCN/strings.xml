@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">通知日志</string>
+    <string name="service_label">通知日志监听服务</string>
+    <string name="title_notif_log">通知日志与推送检查</string>
+
+    <string name="permission_banner_title">需要通知使用权</string>
+    <string name="permission_banner_body">请开启通知使用权，以便通知日志实时捕获并查看系统和应用的推送通知。</string>
+    <string name="action_open_settings">前往设置</string>
+    <string name="status_listener_active">正在监听 • 已记录 %1$d / %2$d 条</string>
+    <string name="status_listener_inactive">监听未开启 • 已保存 %1$d / %2$d 条</string>
+
+    <string name="search_placeholder">搜索标题、内容、应用名、包名或渠道 ID…</string>
+    <string name="action_clear_search">清除</string>
+    <string name="filter_all_apps">全部 (%1$d)</string>
+    <string name="filter_app_item">%1$s (%2$d)</string>
+
+    <string name="action_refresh">刷新</string>
+    <string name="action_export_text">复制文本</string>
+    <string name="action_export_json">复制 JSON</string>
+    <string name="action_clear_all">清空全部</string>
+
+    <string name="badge_ongoing">常驻</string>
+    <string name="badge_channel">渠道：%1$s</string>
+    <string name="badge_category">分类：%1$s</string>
+    <string name="card_no_title">（无标题）</string>
+    <string name="card_no_text">（无正文内容）</string>
+    <string name="card_tap_hint">点击卡片复制详情 • 长按复制正文</string>
+    <string name="action_copy_body">复制正文</string>
+
+    <string name="empty_permission_off_title">未开启通知使用权</string>
+    <string name="empty_permission_off_body">请点击上方按钮授权通知使用权，授权后将自动记录收到的通知。</string>
+    <string name="empty_no_records_title">暂无通知记录</string>
+    <string name="empty_no_records_body">新通知到达后会在此实时显示（最多保留最近 %1$d 条记录）。</string>
+    <string name="empty_no_matches_title">没有匹配的通知</string>
+    <string name="empty_no_matches_body">请尝试修改搜索关键词或切换应用筛选条件。</string>
+
+    <string name="dialog_clear_title">清空全部通知日志？</string>
+    <string name="dialog_clear_body">此操作将永久删除本地保存的全部 %1$d 条通知记录。</string>
+    <string name="action_confirm_clear">清空</string>
+    <string name="action_cancel">取消</string>
+
+    <string name="toast_copied_details">已复制通知详情</string>
+    <string name="toast_copied_text">已复制通知正文</string>
+    <string name="toast_exported_text">已复制 %1$d 条通知的纯文本日志</string>
+    <string name="toast_exported_json">已复制 %1$d 条通知的 JSON 日志</string>
+    <string name="toast_nothing_to_export">当前没有可导出的通知</string>
+    <string name="toast_cleared">通知日志已清空</string>
+    <string name="toast_refreshed">已重新加载 %1$d 条记录</string>
+    <string name="toast_settings_unavailable">无法打开通知使用权设置页</string>
+
+    <string name="clipboard_label_details">通知详情</string>
+    <string name="clipboard_label_text">通知正文</string>
+    <string name="clipboard_label_export_text">通知日志（纯文本）</string>
+    <string name="clipboard_label_export_json">通知日志（JSON）</string>
+
+    <string name="export_label_app">应用</string>
+    <string name="export_label_package">包名</string>
+    <string name="export_label_time">时间</string>
+    <string name="export_label_channel">渠道</string>
+    <string name="export_label_category">分类</string>
+    <string name="export_label_ongoing">常驻</string>
+    <string name="export_label_title">标题</string>
+    <string name="export_label_text">正文</string>
+    <string name="export_label_subtext">副文本</string>
+    <string name="value_yes">是</string>
+    <string name="value_no">否</string>
+    <string name="value_none">-</string>
+</resources>

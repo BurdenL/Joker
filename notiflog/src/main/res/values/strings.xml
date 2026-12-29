@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NotifLog</string>
+    <string name="service_label">NotifLog Notification Listener</string>
+    <string name="title_notif_log">Notification Logger</string>
+
+    <string name="permission_banner_title">Notification Access Required</string>
+    <string name="permission_banner_body">Enable notification access so NotifLog can capture and inspect incoming system and push notifications in real time.</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="status_listener_active">Listening • %1$d / %2$d captured</string>
+    <string name="status_listener_inactive">Listener inactive • %1$d / %2$d stored</string>
+
+    <string name="search_placeholder">Search title, text, app, package, or channel…</string>
+    <string name="action_clear_search">Clear</string>
+    <string name="filter_all_apps">All (%1$d)</string>
+    <string name="filter_app_item">%1$s (%2$d)</string>
+
+    <string name="action_refresh">Refresh</string>
+    <string name="action_export_text">Copy Text</string>
+    <string name="action_export_json">Copy JSON</string>
+    <string name="action_clear_all">Clear All</string>
+
+    <string name="badge_ongoing">Ongoing</string>
+    <string name="badge_channel">Channel: %1$s</string>
+    <string name="badge_category">Category: %1$s</string>
+    <string name="card_no_title">(No title)</string>
+    <string name="card_no_text">(No body text)</string>
+    <string name="card_tap_hint">Tap card to copy details • Long-press for text</string>
+    <string name="action_copy_body">Copy Text</string>
+
+    <string name="empty_permission_off_title">Notification Access Disabled</string>
+    <string name="empty_permission_off_body">Grant notification access above to start recording notifications automatically.</string>
+    <string name="empty_no_records_title">No Notifications Captured Yet</string>
+    <string name="empty_no_records_body">Incoming notifications will appear here live as they arrive (up to %1$d recent entries).</string>
+    <string name="empty_no_matches_title">No Matching Notifications</string>
+    <string name="empty_no_matches_body">Try adjusting your search query or selected app filter.</string>
+
+    <string name="dialog_clear_title">Clear All Logs?</string>
+    <string name="dialog_clear_body">This will permanently remove all %1$d captured notifications from local storage.</string>
+    <string name="action_confirm_clear">Clear</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="toast_copied_details">Notification details copied</string>
+    <string name="toast_copied_text">Notification text copied</string>
+    <string name="toast_exported_text">Copied %1$d notifications as plain text</string>
+    <string name="toast_exported_json">Copied %1$d notifications as JSON</string>
+    <string name="toast_nothing_to_export">No notifications to export</string>
+    <string name="toast_cleared">Notification log cleared</string>
+    <string name="toast_refreshed">Reloaded %1$d records</string>
+    <string name="toast_settings_unavailable">Unable to open notification listener settings</string>
+
+    <string name="clipboard_label_details">Notification Details</string>
+    <string name="clipboard_label_text">Notification Text</string>
+    <string name="clipboard_label_export_text">Notification Log (Text)</string>
+    <string name="clipboard_label_export_json">Notification Log (JSON)</string>
+
+    <string name="export_label_app">App</string>
+    <string name="export_label_package">Package</string>
+    <string name="export_label_time">Time</string>
+    <string name="export_label_channel">Channel</string>
+    <string name="export_label_category">Category</string>
+    <string name="export_label_ongoing">Ongoing</string>
+    <string name="export_label_title">Title</string>
+    <string name="export_label_text">Text</string>
+    <string name="export_label_subtext">SubText</string>
+    <string name="value_yes">Yes</string>
+    <string name="value_no">No</string>
+    <string name="value_none">-</string>
+</resources>
