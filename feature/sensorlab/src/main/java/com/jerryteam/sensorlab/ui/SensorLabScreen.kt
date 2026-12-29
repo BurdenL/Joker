@@ -1002,24 +1002,18 @@ private fun GnssTab() {
     var snapshot by remember { mutableStateOf(GnssSnapshot()) }
     var trackingRequested by rememberSaveable { mutableStateOf(false) }
 
-    fun hasLocationPermission(): Boolean {
-        val fine = ContextCompat.checkSelfPermission(
+    fun hasFineLocationPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        return fine || coarse
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
-        val granted = (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true) ||
-            (grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true)
-        if (granted) {
+        val fineGranted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        if (fineGranted) {
             trackingRequested = true
         } else {
             trackingRequested = false
@@ -1036,7 +1030,7 @@ private fun GnssTab() {
                 snapshot = snapshot.copy(isTracking = false, status = GnssStatusState.IDLE)
             }
             onDispose { }
-        } else if (!hasLocationPermission()) {
+        } else if (!hasFineLocationPermission()) {
             trackingRequested = false
             snapshot = GnssSnapshot(isTracking = false, status = GnssStatusState.PERMISSION_DENIED)
             onDispose { }
@@ -1173,7 +1167,7 @@ private fun GnssTab() {
                                 trackingRequested = false
                                 snapshot = snapshot.copy(isTracking = false, status = GnssStatusState.IDLE)
                             } else {
-                                if (hasLocationPermission()) {
+                                if (hasFineLocationPermission()) {
                                     trackingRequested = true
                                 } else {
                                     permissionLauncher.launch(
