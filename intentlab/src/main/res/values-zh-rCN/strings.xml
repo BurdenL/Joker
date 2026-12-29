@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Intent 实验室</string>
+    <string name="title_intent_lab">Intent 实验室</string>
+    <string name="tab_builder">构建器</string>
+    <string name="tab_history_favorites">历史与收藏</string>
+
+    <string name="section_presets">快捷预设</string>
+    <string name="preset_view">VIEW</string>
+    <string name="preset_send">SEND</string>
+    <string name="preset_dial">DIAL</string>
+    <string name="preset_settings">SETTINGS</string>
+    <string name="preset_app_details">APP_DETAILS</string>
+
+    <string name="section_intent_fields">Intent 参数</string>
+    <string name="field_action_label">Action</string>
+    <string name="field_action_placeholder">android.intent.action.VIEW</string>
+    <string name="field_data_uri_label">Data URI</string>
+    <string name="field_data_uri_placeholder">https://example.com、tel:10086、myapp://home</string>
+    <string name="field_mime_type_label">MIME 类型（可选）</string>
+    <string name="field_mime_type_placeholder">text/plain、image/*</string>
+    <string name="field_package_label">目标包名（可选）</string>
+    <string name="field_package_placeholder">com.example.app</string>
+    <string name="field_class_label">组件类名（可选）</string>
+    <string name="field_class_placeholder">.MainActivity 或 com.example.app.MainActivity</string>
+
+    <string name="section_extras">附加参数 Extras (%1$d)</string>
+    <string name="action_add_extra">添加参数</string>
+    <string name="action_remove">移除</string>
+    <string name="extra_empty_hint">尚未添加附加参数。点击“添加参数”可添加 String、Int 或 Boolean 键值对。</string>
+    <string name="extra_key_label">键 (Key)</string>
+    <string name="extra_value_label">值 (Value)</string>
+    <string name="extra_type_string">String</string>
+    <string name="extra_type_int">Int</string>
+    <string name="extra_type_boolean">Boolean</string>
+    <string name="extra_invalid_int">请输入有效的整数</string>
+    <string name="extra_invalid_boolean">请输入 true 或 false</string>
+
+    <string name="section_adb_command">ADB 命令预览</string>
+    <string name="action_copy_adb">复制 ADB 命令</string>
+    <string name="toast_copied_adb">已复制 adb 命令</string>
+
+    <string name="action_launch_intent">启动 Intent</string>
+    <string name="action_query_apps">查询匹配应用</string>
+    <string name="action_save_favorite">收藏</string>
+    <string name="action_reset">重置</string>
+
+    <string name="dialog_save_favorite_title">保存到收藏</string>
+    <string name="dialog_save_favorite_label">名称</string>
+    <string name="dialog_save_favorite_placeholder">例如：打开测试环境 DeepLink</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="toast_saved_favorite">已保存到收藏</string>
+
+    <string name="section_matching_apps">匹配的应用 (%1$d)</string>
+    <string name="matching_apps_empty">未找到可处理此 Intent 的页面。</string>
+    <string name="matching_apps_tap_hint">点击任意应用可自动填充目标包名和类名</string>
+    <string name="toast_target_filled">已填充目标组件</string>
+
+    <string name="status_launch_success">Intent 启动成功。</string>
+    <string name="status_launch_not_found">未找到可处理该 Intent 的应用或页面。</string>
+    <string name="status_launch_security_error">权限被拒绝（目标组件可能未导出）：%1$s</string>
+    <string name="status_launch_error">启动 Intent 失败：%1$s</string>
+    <string name="status_invalid_extras">已忽略格式无效的参数：%1$s</string>
+
+    <string name="filter_records_all">全部 (%1$d)</string>
+    <string name="filter_records_favorites">收藏 (%1$d)</string>
+    <string name="filter_records_history">历史 (%1$d)</string>
+    <string name="action_clear_history">清空历史</string>
+    <string name="toast_history_cleared">已清空历史记录</string>
+    <string name="records_empty">暂无收藏或历史记录。</string>
+    <string name="record_badge_favorite">收藏</string>
+    <string name="record_badge_history">历史</string>
+    <string name="record_action_label">Action：%1$s</string>
+    <string name="record_data_label">Data：%1$s</string>
+    <string name="record_mime_label">MIME：%1$s</string>
+    <string name="record_component_label">目标：%1$s</string>
+    <string name="record_extras_count">附加参数：%1$d 项</string>
+    <string name="action_load_builder">载入</string>
+    <string name="action_pin_favorite">收藏</string>
+    <string name="action_unpin_favorite">取消收藏</string>
+    <string name="action_delete">删除</string>
+    <string name="toast_loaded_builder">已载入构建器</string>
+    <string name="default_record_label">未命名 Intent</string>
+</resources>

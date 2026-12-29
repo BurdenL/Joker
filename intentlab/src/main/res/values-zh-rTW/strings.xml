@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Intent 實驗室</string>
+    <string name="title_intent_lab">Intent 實驗室</string>
+    <string name="tab_builder">建構器</string>
+    <string name="tab_history_favorites">歷史與收藏</string>
+
+    <string name="section_presets">快速預設</string>
+    <string name="preset_view">VIEW</string>
+    <string name="preset_send">SEND</string>
+    <string name="preset_dial">DIAL</string>
+    <string name="preset_settings">SETTINGS</string>
+    <string name="preset_app_details">APP_DETAILS</string>
+
+    <string name="section_intent_fields">Intent 參數</string>
+    <string name="field_action_label">Action</string>
+    <string name="field_action_placeholder">android.intent.action.VIEW</string>
+    <string name="field_data_uri_label">Data URI</string>
+    <string name="field_data_uri_placeholder">https://example.com、tel:10086、myapp://home</string>
+    <string name="field_mime_type_label">MIME 類型（選填）</string>
+    <string name="field_mime_type_placeholder">text/plain、image/*</string>
+    <string name="field_package_label">目標套件名稱（選填）</string>
+    <string name="field_package_placeholder">com.example.app</string>
+    <string name="field_class_label">元件類別名稱（選填）</string>
+    <string name="field_class_placeholder">.MainActivity 或 com.example.app.MainActivity</string>
+
+    <string name="section_extras">附加參數 Extras (%1$d)</string>
+    <string name="action_add_extra">新增參數</string>
+    <string name="action_remove">移除</string>
+    <string name="extra_empty_hint">尚未新增附加參數。輕觸「新增參數」即可加入 String、Int 或 Boolean 鍵值對。</string>
+    <string name="extra_key_label">鍵 (Key)</string>
+    <string name="extra_value_label">值 (Value)</string>
+    <string name="extra_type_string">String</string>
+    <string name="extra_type_int">Int</string>
+    <string name="extra_type_boolean">Boolean</string>
+    <string name="extra_invalid_int">請輸入有效的整數</string>
+    <string name="extra_invalid_boolean">請輸入 true 或 false</string>
+
+    <string name="section_adb_command">ADB 指令預覽</string>
+    <string name="action_copy_adb">複製 ADB 指令</string>
+    <string name="toast_copied_adb">已複製 adb 指令</string>
+
+    <string name="action_launch_intent">啟動 Intent</string>
+    <string name="action_query_apps">查詢相符應用程式</string>
+    <string name="action_save_favorite">加入收藏</string>
+    <string name="action_reset">重設</string>
+
+    <string name="dialog_save_favorite_title">儲存至收藏</string>
+    <string name="dialog_save_favorite_label">標籤名稱</string>
+    <string name="dialog_save_favorite_placeholder">例如：開啟測試環境 DeepLink</string>
+    <string name="action_save">儲存</string>
+    <string name="action_cancel">取消</string>
+    <string name="toast_saved_favorite">已儲存至收藏</string>
+
+    <string name="section_matching_apps">相符的應用程式 (%1$d)</string>
+    <string name="matching_apps_empty">找不到可處理此 Intent 的頁面。</string>
+    <string name="matching_apps_tap_hint">輕觸任一應用程式即可自動填入目標套件與類別名稱</string>
+    <string name="toast_target_filled">已填入目標元件</string>
+
+    <string name="status_launch_success">Intent 啟動成功。</string>
+    <string name="status_launch_not_found">找不到可處理此 Intent 的應用程式或頁面。</string>
+    <string name="status_launch_security_error">權限遭到拒絕（目標元件可能未匯出）：%1$s</string>
+    <string name="status_launch_error">啟動 Intent 失敗：%1$s</string>
+    <string name="status_invalid_extras">已略過格式無效的參數：%1$s</string>
+
+    <string name="filter_records_all">全部 (%1$d)</string>
+    <string name="filter_records_favorites">收藏 (%1$d)</string>
+    <string name="filter_records_history">歷史 (%1$d)</string>
+    <string name="action_clear_history">清除歷史</string>
+    <string name="toast_history_cleared">已清除歷史紀錄</string>
+    <string name="records_empty">尚無收藏或歷史紀錄。</string>
+    <string name="record_badge_favorite">收藏</string>
+    <string name="record_badge_history">歷史</string>
+    <string name="record_action_label">Action：%1$s</string>
+    <string name="record_data_label">Data：%1$s</string>
+    <string name="record_mime_label">MIME：%1$s</string>
+    <string name="record_component_label">目標：%1$s</string>
+    <string name="record_extras_count">附加參數：%1$d 項</string>
+    <string name="action_load_builder">載入</string>
+    <string name="action_pin_favorite">收藏</string>
+    <string name="action_unpin_favorite">取消收藏</string>
+    <string name="action_delete">刪除</string>
+    <string name="toast_loaded_builder">已載入建構器</string>
+    <string name="default_record_label">未命名 Intent</string>
+</resources>

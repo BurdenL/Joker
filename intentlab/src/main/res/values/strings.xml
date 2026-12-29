@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Intent Lab</string>
+    <string name="title_intent_lab">Intent Lab</string>
+    <string name="tab_builder">Builder</string>
+    <string name="tab_history_favorites">History &amp; Favorites</string>
+
+    <string name="section_presets">Quick Presets</string>
+    <string name="preset_view">VIEW</string>
+    <string name="preset_send">SEND</string>
+    <string name="preset_dial">DIAL</string>
+    <string name="preset_settings">SETTINGS</string>
+    <string name="preset_app_details">APP_DETAILS</string>
+
+    <string name="section_intent_fields">Intent Parameters</string>
+    <string name="field_action_label">Action</string>
+    <string name="field_action_placeholder">android.intent.action.VIEW</string>
+    <string name="field_data_uri_label">Data URI</string>
+    <string name="field_data_uri_placeholder">https://example.com, tel:10086, myapp://home</string>
+    <string name="field_mime_type_label">MIME Type (optional)</string>
+    <string name="field_mime_type_placeholder">text/plain, image/*</string>
+    <string name="field_package_label">Target Package (optional)</string>
+    <string name="field_package_placeholder">com.example.app</string>
+    <string name="field_class_label">Component Class Name (optional)</string>
+    <string name="field_class_placeholder">.MainActivity or com.example.app.MainActivity</string>
+
+    <string name="section_extras">Extras (%1$d)</string>
+    <string name="action_add_extra">Add Extra</string>
+    <string name="action_remove">Remove</string>
+    <string name="extra_empty_hint">No extras added. Tap Add Extra to attach String, Int, or Boolean values.</string>
+    <string name="extra_key_label">Key</string>
+    <string name="extra_value_label">Value</string>
+    <string name="extra_type_string">String</string>
+    <string name="extra_type_int">Int</string>
+    <string name="extra_type_boolean">Boolean</string>
+    <string name="extra_invalid_int">Must be a valid integer</string>
+    <string name="extra_invalid_boolean">Use true or false</string>
+
+    <string name="section_adb_command">ADB Command Preview</string>
+    <string name="action_copy_adb">Copy ADB Command</string>
+    <string name="toast_copied_adb">Copied adb command</string>
+
+    <string name="action_launch_intent">Launch Intent</string>
+    <string name="action_query_apps">Query Matching Apps</string>
+    <string name="action_save_favorite">Save to Favorites</string>
+    <string name="action_reset">Reset</string>
+
+    <string name="dialog_save_favorite_title">Save to Favorites</string>
+    <string name="dialog_save_favorite_label">Label</string>
+    <string name="dialog_save_favorite_placeholder">e.g. Open Staging DeepLink</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="toast_saved_favorite">Saved to Favorites</string>
+
+    <string name="section_matching_apps">Matching Apps (%1$d)</string>
+    <string name="matching_apps_empty">No matching activities found for this intent.</string>
+    <string name="matching_apps_tap_hint">Tap an app to fill Target Package &amp; Class</string>
+    <string name="toast_target_filled">Target component filled</string>
+
+    <string name="status_launch_success">Intent launched successfully.</string>
+    <string name="status_launch_not_found">No activity found to handle this intent.</string>
+    <string name="status_launch_security_error">Permission denied (component may not be exported): %1$s</string>
+    <string name="status_launch_error">Failed to launch intent: %1$s</string>
+    <string name="status_invalid_extras">Skipped invalid extras: %1$s</string>
+
+    <string name="filter_records_all">All (%1$d)</string>
+    <string name="filter_records_favorites">Favorites (%1$d)</string>
+    <string name="filter_records_history">History (%1$d)</string>
+    <string name="action_clear_history">Clear History</string>
+    <string name="toast_history_cleared">History cleared</string>
+    <string name="records_empty">No saved or recent intents yet.</string>
+    <string name="record_badge_favorite">Favorite</string>
+    <string name="record_badge_history">History</string>
+    <string name="record_action_label">Action: %1$s</string>
+    <string name="record_data_label">Data: %1$s</string>
+    <string name="record_mime_label">MIME: %1$s</string>
+    <string name="record_component_label">Target: %1$s</string>
+    <string name="record_extras_count">Extras: %1$d</string>
+    <string name="action_load_builder">Load</string>
+    <string name="action_pin_favorite">Favorite</string>
+    <string name="action_unpin_favorite">Unfavorite</string>
+    <string name="action_delete">Delete</string>
+    <string name="toast_loaded_builder">Loaded into Builder</string>
+    <string name="default_record_label">Untitled Intent</string>
+</resources>
