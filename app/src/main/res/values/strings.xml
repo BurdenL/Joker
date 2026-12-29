@@ -1,0 +1,99 @@
+<resources>
+    <string name="app_name">Joker</string>
+    <string name="joker_subtitle">Android Debug &amp; Utility Toolbox (%1$d)</string>
+    <string name="joker_search_hint">Search tools (e.g. Ping, GAID, SHA, JWT)</string>
+    <string name="joker_empty_search">No matching tools found</string>
+
+    <string name="joker_tool_displayj_title">Device Label</string>
+    <string name="joker_tool_displayj_desc">Text wallpaper, ongoing notification &amp; GAID</string>
+
+    <string name="joker_tool_deviceinfo_title">Device Info</string>
+    <string name="joker_tool_deviceinfo_desc">Hardware, RAM, battery, network &amp; IDs</string>
+
+    <string name="joker_tool_nettest_title">Network Test</string>
+    <string name="joker_tool_nettest_desc">Ping, TCP, HTTP, DNS, public IP &amp; speed</string>
+
+    <string name="joker_tool_appinspector_title">App Inspector</string>
+    <string name="joker_tool_appinspector_desc">Installed apps, SHA-1/256 certs &amp; APK export</string>
+
+    <string name="joker_tool_intentlab_title">Intent Lab</string>
+    <string name="joker_tool_intentlab_desc">DeepLink launcher, matching apps &amp; ADB cmd</string>
+
+    <string name="joker_tool_screentest_title">Screen Test</string>
+    <string name="joker_tool_screentest_desc">Dead pixels, multi-touch, FPS &amp; safe area</string>
+
+    <string name="joker_tool_stresstest_title">Stress Test</string>
+    <string name="joker_tool_stresstest_desc">Keep awake, RAM pressure &amp; cache filler</string>
+
+    <string name="joker_tool_sensorlab_title">Sensor Lab</string>
+    <string name="joker_tool_sensorlab_desc">Live sensor waves, compass &amp; GNSS status</string>
+
+    <string name="joker_tool_lanbridge_title">LAN Bridge</string>
+    <string name="joker_tool_lanbridge_desc">Local HTTP clipboard sync &amp; file transfer</string>
+
+    <string name="joker_tool_notiflog_title">Notif Log</string>
+    <string name="joker_tool_notiflog_desc">Notification history capture, filter &amp; export</string>
+
+    <string name="joker_tool_devcodec_title">Dev Codec</string>
+    <string name="joker_tool_devcodec_desc">Base64, URL, Hash, JWT, time, UUID &amp; JSON</string>
+
+    <!-- Menu -->
+    <string name="joker_menu_more">More</string>
+    <string name="joker_menu_settings">Settings</string>
+    <string name="joker_menu_about">About</string>
+
+    <!-- Settings -->
+    <string name="joker_settings_title">Settings</string>
+    <string name="joker_settings_section_appearance">Appearance</string>
+    <string name="joker_settings_theme_mode">Theme Mode</string>
+    <string name="joker_theme_system">System</string>
+    <string name="joker_theme_light">Light</string>
+    <string name="joker_theme_dark">Dark</string>
+    <string name="joker_settings_dynamic_color">Dynamic Color (Material You)</string>
+    <string name="joker_settings_dynamic_color_desc">Match system wallpaper colors on Android 12+</string>
+    <string name="joker_settings_layout">Dashboard Columns</string>
+    <string name="joker_layout_two_columns">2 Columns</string>
+    <string name="joker_layout_one_column">1 Column</string>
+    <string name="joker_settings_section_language">Language</string>
+    <string name="joker_settings_language_label">App Language</string>
+    <string name="joker_lang_system">Follow System</string>
+    <string name="joker_lang_en">English</string>
+    <string name="joker_lang_zh_cn">简体中文（中国）</string>
+    <string name="joker_lang_zh_tw">繁體中文（台灣）</string>
+    <string name="joker_settings_section_storage_system">Storage &amp; System</string>
+    <string name="joker_settings_cache_size">App Cache Size</string>
+    <string name="joker_settings_clear_cache">Clear Cache</string>
+    <string name="joker_settings_cache_cleared">Cleared %1$s of cache</string>
+    <string name="joker_settings_open_app_info">System App Settings</string>
+    <string name="joker_settings_open_app_info_desc">Manage permissions, notifications &amp; storage</string>
+    <string name="joker_settings_open_notif_access">Notification Access</string>
+    <string name="joker_settings_open_notif_access_desc">Configure system listener access for Notif Log</string>
+
+    <!-- About / App Info -->
+    <string name="joker_about_title">About Joker</string>
+    <string name="joker_about_tagline">All-in-one Android debug &amp; device utility toolbox</string>
+    <string name="joker_about_version_badge">v%1$s (%2$d)</string>
+    <string name="joker_about_copy_info">Copy</string>
+    <string name="joker_about_section_app_info">Application Info</string>
+    <string name="joker_about_package_name">Package Name</string>
+    <string name="joker_about_version_name">Version Name</string>
+    <string name="joker_about_version_code">Version Code</string>
+    <string name="joker_about_sdk_versions">Target SDK / Min SDK</string>
+    <string name="joker_about_sdk_value">API %1$d / API %2$d</string>
+    <string name="joker_about_modules_count">Built-in Tools</string>
+    <string name="joker_about_modules_value">%1$d modules</string>
+    <string name="joker_about_sha256">Signing SHA-256</string>
+    <string name="joker_about_install_time">Installed At</string>
+    <string name="joker_about_update_time">Last Updated</string>
+    <string name="joker_about_section_legal">License &amp; Repository</string>
+    <string name="joker_about_license">License</string>
+    <string name="joker_about_license_value">Apache License 2.0</string>
+    <string name="joker_about_copyright">Copyright</string>
+    <string name="joker_about_copyright_value">Copyright 2026 BurdenL</string>
+    <string name="joker_about_repo">Source Repository</string>
+    <string name="joker_about_open_repo">Open GitHub</string>
+    <string name="joker_about_disclaimer">Provided "AS IS" without warranty for legitimate device debugging and testing. Users are responsible for complying with applicable laws and platform policies.</string>
+    <string name="joker_copied_toast">Copied: %1$s</string>
+    <string name="joker_copied_all_info_toast">Copied application info</string>
+    <string name="joker_unknown">Unknown</string>
+</resources>

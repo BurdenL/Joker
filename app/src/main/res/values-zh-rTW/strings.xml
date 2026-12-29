@@ -1,0 +1,99 @@
+<resources>
+    <string name="app_name">Joker</string>
+    <string name="joker_subtitle">Android 除錯與測試工具箱（%1$d 項）</string>
+    <string name="joker_search_hint">搜尋工具（如 Ping、GAID、簽章、JWT）</string>
+    <string name="joker_empty_search">找不到符合的工具</string>
+
+    <string name="joker_tool_displayj_title">裝置標籤</string>
+    <string name="joker_tool_displayj_desc">文字桌布、常駐通知與 GAID 標記</string>
+
+    <string name="joker_tool_deviceinfo_title">裝置資訊</string>
+    <string name="joker_tool_deviceinfo_desc">硬體規格、記憶體電池、網路與識別碼</string>
+
+    <string name="joker_tool_nettest_title">網路測試</string>
+    <string name="joker_tool_nettest_desc">Ping、TCP、HTTP、DNS、公網 IP 與測速</string>
+
+    <string name="joker_tool_appinspector_title">應用分析</string>
+    <string name="joker_tool_appinspector_desc">套件搜尋、SHA-1/256 簽章與 APK 匯出</string>
+
+    <string name="joker_tool_intentlab_title">Intent 除錯</string>
+    <string name="joker_tool_intentlab_desc">DeepLink 啟動、配對查詢與 ADB 指令</string>
+
+    <string name="joker_tool_screentest_title">螢幕檢測</string>
+    <string name="joker_tool_screentest_desc">純色壞點、多點觸控、FPS 與安全區</string>
+
+    <string name="joker_tool_stresstest_title">穩定性壓測</string>
+    <string name="joker_tool_stresstest_desc">螢幕恆亮、記憶體壓力與快取空間佔用</string>
+
+    <string name="joker_tool_sensorlab_title">感測器與定位</string>
+    <string name="joker_tool_sensorlab_desc">感測器波形、指南針水平儀與 GNSS</string>
+
+    <string name="joker_tool_lanbridge_title">區域網路快傳</string>
+    <string name="joker_tool_lanbridge_desc">本機 HTTP 剪貼簿同步與檔案互傳</string>
+
+    <string name="joker_tool_notiflog_title">通知紀錄</string>
+    <string name="joker_tool_notiflog_desc">歷史通知擷取、依應用篩選與匯出</string>
+
+    <string name="joker_tool_devcodec_title">開發編解碼</string>
+    <string name="joker_tool_devcodec_desc">Base64、雜湊、JWT、時間戳與 JSON</string>
+
+    <!-- Menu -->
+    <string name="joker_menu_more">更多</string>
+    <string name="joker_menu_settings">設定</string>
+    <string name="joker_menu_about">關於應用程式</string>
+
+    <!-- Settings -->
+    <string name="joker_settings_title">設定</string>
+    <string name="joker_settings_section_appearance">外觀與版面</string>
+    <string name="joker_settings_theme_mode">主題模式</string>
+    <string name="joker_theme_system">跟隨系統</string>
+    <string name="joker_theme_light">淺色</string>
+    <string name="joker_theme_dark">深色</string>
+    <string name="joker_settings_dynamic_color">動態配色 (Material You)</string>
+    <string name="joker_settings_dynamic_color_desc">在 Android 12+ 上跟隨系統桌布色彩</string>
+    <string name="joker_settings_layout">首頁卡片欄數</string>
+    <string name="joker_layout_two_columns">雙欄網格</string>
+    <string name="joker_layout_one_column">單欄清單</string>
+    <string name="joker_settings_section_language">語言</string>
+    <string name="joker_settings_language_label">應用程式語言</string>
+    <string name="joker_lang_system">跟隨系統</string>
+    <string name="joker_lang_en">English</string>
+    <string name="joker_lang_zh_cn">简体中文（中国）</string>
+    <string name="joker_lang_zh_tw">繁體中文（台灣）</string>
+    <string name="joker_settings_section_storage_system">儲存空間與系統捷徑</string>
+    <string name="joker_settings_cache_size">應用程式快取大小</string>
+    <string name="joker_settings_clear_cache">清除快取</string>
+    <string name="joker_settings_cache_cleared">已清除 %1$s 快取</string>
+    <string name="joker_settings_open_app_info">系統應用程式資訊</string>
+    <string name="joker_settings_open_app_info_desc">管理權限、通知與儲存空間</string>
+    <string name="joker_settings_open_notif_access">通知存取權設定</string>
+    <string name="joker_settings_open_notif_access_desc">為「通知紀錄」開啟或管理系統監聽權限</string>
+
+    <!-- About / App Info -->
+    <string name="joker_about_title">關於 Joker</string>
+    <string name="joker_about_tagline">專為測試機與研發除錯打造的一體化 Android 工具箱</string>
+    <string name="joker_about_version_badge">v%1$s (%2$d)</string>
+    <string name="joker_about_copy_info">複製</string>
+    <string name="joker_about_section_app_info">應用程式資訊</string>
+    <string name="joker_about_package_name">套件名稱</string>
+    <string name="joker_about_version_name">版本名稱</string>
+    <string name="joker_about_version_code">版本代碼 (VersionCode)</string>
+    <string name="joker_about_sdk_versions">目標 SDK / 最低 SDK</string>
+    <string name="joker_about_sdk_value">API %1$d / API %2$d</string>
+    <string name="joker_about_modules_count">內建功能模組</string>
+    <string name="joker_about_modules_value">%1$d 個模組</string>
+    <string name="joker_about_sha256">應用程式簽章 SHA-256</string>
+    <string name="joker_about_install_time">首次安裝時間</string>
+    <string name="joker_about_update_time">最後更新時間</string>
+    <string name="joker_about_section_legal">授權與原始碼儲存庫</string>
+    <string name="joker_about_license">開源授權</string>
+    <string name="joker_about_license_value">Apache License 2.0</string>
+    <string name="joker_about_copyright">版權所有</string>
+    <string name="joker_about_copyright_value">Copyright 2026 BurdenL</string>
+    <string name="joker_about_repo">原始碼儲存庫</string>
+    <string name="joker_about_open_repo">開啟 GitHub</string>
+    <string name="joker_about_disclaimer">本軟體依「現況（AS IS）」提供，不附帶任何明示或默示擔保，僅供合法的裝置除錯與測試用途。使用者須自行遵守適用法律與平台政策。</string>
+    <string name="joker_copied_toast">已複製：%1$s</string>
+    <string name="joker_copied_all_info_toast">已複製應用程式資訊</string>
+    <string name="joker_unknown">未知</string>
+</resources>

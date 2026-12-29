@@ -4,20 +4,22 @@
 
 ## 模块概览
 
-| 模块 | 包名 (`applicationId`) | 说明 |
+本项目采用 **「主壳应用 `:app` + 11 个独立 Android Library 功能模块」** 架构：所有功能模块高内聚拆分、零重复代码，最终由 `:app` 统一聚合打包为单个全功能 **Joker** APK，支持英文（默认）、简体中文（中国大陆）与繁體中文（台灣）三语切换。
+
+| 模块 | 类型 / 命名空间 | 说明 |
 |---|---|---|
-| `:app` | `com.jerryteam.joker` | 极简可启动示例模块（纯 Android SDK，零第三方依赖，最小 APK 体积） |
-| `:displayj` | `com.jerryteam.displayj` | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
-| `:deviceinfo` | `com.jerryteam.deviceinfo` | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
-| `:nettest` | `com.jerryteam.nettest` | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
-| `:appinspector` | `com.jerryteam.appinspector` | 应用包与签名分析器：已安装应用检索、MD5/SHA-1/SHA-256 签名指纹、权限/导出组件与 APK 分享导出 |
-| `:intentlab` | `com.jerryteam.intentlab` | DeepLink / Intent 调试器：自定义 Action/URI/Extras 拉起、匹配应用查询、`adb` 命令生成与收藏历史 |
-| `:screentest` | `com.jerryteam.screentest` | 屏幕与触控检测工具：全屏纯色坏点检测、多点触控画板、实时 FPS/刷新率监测与安全区/挖孔可视化 |
-| `:stresstest` | `com.jerryteam.stresstest` | 设备稳定性与压测工具：屏幕常亮（含 OLED 防烧屏与定时）、可控内存分配模拟与缓存空间占位清理 |
-| `:sensorlab` | `com.jerryteam.sensorlab` | 传感器与 GNSS 定位面板：全硬件传感器实时波形、指南针与水平仪、GPS/GNSS 卫星状态与 TTFF |
-| `:lanbridge` | `com.jerryteam.lanbridge` | 局域网文字与文件快传：内置轻量 HTTP 服务，电脑浏览器双向剪贴板同步与文件上传/下载（支持 PIN） |
-| `:notiflog` | `com.jerryteam.notiflog` | 通知记录与推送排查器：基于通知监听服务持久记录历史通知，支持搜索、按应用筛选与纯文本/JSON 导出 |
-| `:devcodec` | `com.jerryteam.devcodec` | 离线开发编解码工具箱：Base64/URL、MD5/SHA 哈希、JWT 明文解析、时间戳/UUID 与 JSON 格式化校验 |
+| `:app` | Application (`com.jerryteam.joker`) | **Joker 聚合主应用**：2 列卡片网格主页、顶部实时搜索、11 项工具统一路由、统一 `FileProvider` 与多语言配置 |
+| `:displayj` | Library (`com.jerryteam.displayj`) | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
+| `:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
+| `:nettest` | Library (`com.jerryteam.nettest`) | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
+| `:appinspector` | Library (`com.jerryteam.appinspector`) | 应用包与签名分析器：已安装应用检索、MD5/SHA-1/SHA-256 签名指纹、权限/导出组件与 APK 分享导出 |
+| `:intentlab` | Library (`com.jerryteam.intentlab`) | DeepLink / Intent 调试器：自定义 Action/URI/Extras 拉起、匹配应用查询、`adb` 命令生成与收藏历史 |
+| `:screentest` | Library (`com.jerryteam.screentest`) | 屏幕与触控检测工具：全屏纯色坏点检测、多点触控画板、实时 FPS/刷新率监测与安全区/挖孔可视化 |
+| `:stresstest` | Library (`com.jerryteam.stresstest`) | 设备稳定性与压测工具：屏幕常亮（含 OLED 防烧屏与定时）、可控内存分配模拟与缓存空间占位清理 |
+| `:sensorlab` | Library (`com.jerryteam.sensorlab`) | 传感器与 GNSS 定位面板：全硬件传感器实时波形、指南针与水平仪、GPS/GNSS 卫星状态与 TTFF |
+| `:lanbridge` | Library (`com.jerryteam.lanbridge`) | 局域网文字与文件快传：内置轻量 HTTP 服务，电脑浏览器双向剪贴板同步与文件上传/下载（支持 PIN） |
+| `:notiflog` | Library (`com.jerryteam.notiflog`) | 通知记录与推送排查器：基于通知监听服务持久记录历史通知，支持搜索、按应用筛选与纯文本/JSON 导出 |
+| `:devcodec` | Library (`com.jerryteam.devcodec`) | 离线开发编解码工具箱：Base64/URL、MD5/SHA 哈希、JWT 明文解析、时间戳/UUID 与 JSON 格式化校验 |
 
 ---
 
@@ -224,38 +226,29 @@ DeepLink 与 Intent 现场调试工具，支持三语本地化。
 
 ---
 
-### 12. App (`:app`)
+### 12. App (`:app`) — Joker 统一入口
 
-极简可启动示例模块：直接继承 `android.app.Activity`，不包含 Compose / AndroidX / Kotlin 运行时依赖，用于作为最小空壳参考（Release APK 约 2 KB）。
+主应用壳模块（`com.jerryteam.joker`），负责聚合全部 11 个功能库：
+
+- 提供 2 列卡片网格主页（展示各工具图标、名称与简介）及顶部关键词实时搜索过滤，并支持通过右上角菜单进入**设置**（主题模式、动态取色、双列/单列布局、应用内三语切换、缓存清理及系统权限快捷入口）与**关于应用**（包名、版本、SDK、签名 `SHA-256`、安装/更新时间、协议与仓库地址）。
+- 点击任意卡片无缝进入对应工具页，支持顶部返回按钮与系统返回键返回主页。
+- 统一管理 `FileProvider`（同时覆盖 `:appinspector` 的 APK 分享目录与 `:lanbridge` 的文件目录）、`locales_config.xml` 三语切换以及退出时的内存压力释放与局域网服务关闭。
 
 ---
 
 ## 构建与测试
 
 ```bash
-# 构建全部模块的 Debug APK
-./gradlew assembleDebug
-
-# 单独构建某个模块（示例）
+# 构建聚合版 Joker APK（包含全部 11 项功能）
+./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
-./gradlew :displayj:assembleDebug
-./gradlew :deviceinfo:assembleRelease
-./gradlew :nettest:assembleRelease
-./gradlew :appinspector:assembleRelease
-./gradlew :intentlab:assembleRelease
-./gradlew :screentest:assembleRelease
-./gradlew :stresstest:assembleRelease
-./gradlew :sensorlab:assembleRelease
-./gradlew :lanbridge:assembleRelease
-./gradlew :notiflog:assembleRelease
-./gradlew :devcodec:assembleRelease
 
-# 运行全部模块单元测试
+# 运行全部 12 个模块的单元测试
 ./gradlew testDebugUnitTest
 ```
 
 - `compileSdk`：37
-- `targetSdk`：`:app` 为 37，其余功能模块为 36
+- `targetSdk`：36
 - `minSdk`：24
 
 ---

@@ -8,20 +8,22 @@ Guidelines and project rules for AI coding agents working in the **Joker** repos
 
 This is a multi-module Android project (`AGP 9.5.0`, `compileSdk 37`, `minSdk 24`):
 
-| Module | `applicationId` | Tech Stack & Constraints |
+| Module | Type / Namespace | Tech Stack & Constraints |
 |---|---|---|
-| `:app` | `com.jerryteam.joker` | Minimal launchable sample app in pure Java (`android.app.Activity`). **Do not** add Compose, AndroidX, or Kotlin runtime dependencies; keep `org.jetbrains.kotlin` excluded from `implementation` to preserve minimal APK size. |
-| `:displayj` | `com.jerryteam.displayj` | Kotlin + Jetpack Compose (Material 3). Device-label wallpaper, ongoing notification, boot restore, and GAID reader. |
-| `:deviceinfo` | `com.jerryteam.deviceinfo` | Kotlin + Jetpack Compose (Material 3). Device info viewer with localization (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
-| `:nettest` | `com.jerryteam.nettest` | Kotlin + Jetpack Compose (Material 3). Network diagnostics & download speed test tool (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and network collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
-| `:appinspector` | `com.jerryteam.appinspector` | Kotlin + Jetpack Compose (Material 3). Installed app & signing certificate inspector (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
-| `:intentlab` | `com.jerryteam.intentlab` | Kotlin + Jetpack Compose (Material 3). DeepLink & Intent builder/launcher with history & ADB command generator (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
-| `:screentest` | `com.jerryteam.screentest` | Kotlin + Jetpack Compose (Material 3). Zero-permission dead-pixel, multi-touch, FPS/refresh-rate, and WindowInsets/cutout tester (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
-| `:stresstest` | `com.jerryteam.stresstest` | Kotlin + Jetpack Compose (Material 3). Zero-permission keep-awake, memory pressure, and cache storage filler tool (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
-| `:sensorlab` | `com.jerryteam.sensorlab` | Kotlin + Jetpack Compose (Material 3). Hardware sensor monitor, compass/spirit level, and on-demand GNSS monitor (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
-| `:lanbridge` | `com.jerryteam.lanbridge` | Kotlin + Jetpack Compose (Material 3). Built-in pure-Java `ServerSocket` LAN clipboard & file transfer tool (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
-| `:notiflog` | `com.jerryteam.notiflog` | Kotlin + Jetpack Compose (Material 3). `NotificationListenerService`-based notification history logger & exporter (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
-| `:devcodec` | `com.jerryteam.devcodec` | Kotlin + Jetpack Compose (Material 3). Zero-permission offline Base64/URL, Hash, JWT, Timestamp/UUID, and JSON formatter (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+| `:app` | Application (`com.jerryteam.joker`) | Unified **Joker** all-in-one app in Kotlin + Jetpack Compose (Material 3). Aggregates all 11 feature library modules behind a searchable card-grid dashboard (`en`, `zh-rCN`, `zh-rTW`), hosts the single launcher `MainActivity`, unified `FileProvider` (`joker_file_paths.xml`), `locales_config.xml`, and app-level versioning/signing/R8. |
+| `:displayj` | Library (`com.jerryteam.displayj`) | Kotlin + Jetpack Compose (Material 3). Device-label wallpaper, ongoing notification, boot restore, and GAID reader (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+| `:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | Kotlin + Jetpack Compose (Material 3). Device info viewer with localization (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
+| `:nettest` | Library (`com.jerryteam.nettest`) | Kotlin + Jetpack Compose (Material 3). Network diagnostics & download speed test tool (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and network collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
+| `:appinspector` | Library (`com.jerryteam.appinspector`) | Kotlin + Jetpack Compose (Material 3). Installed app & signing certificate inspector (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). Shares `:app`'s unified `FileProvider` (`shared_apks/`). |
+| `:intentlab` | Library (`com.jerryteam.intentlab`) | Kotlin + Jetpack Compose (Material 3). DeepLink & Intent builder/launcher with history & ADB command generator (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+| `:screentest` | Library (`com.jerryteam.screentest`) | Kotlin + Jetpack Compose (Material 3). Zero-permission dead-pixel, multi-touch, FPS/refresh-rate, and WindowInsets/cutout tester (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+| `:stresstest` | Library (`com.jerryteam.stresstest`) | Kotlin + Jetpack Compose (Material 3). Zero-permission keep-awake, memory pressure, and cache storage filler tool (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+| `:sensorlab` | Library (`com.jerryteam.sensorlab`) | Kotlin + Jetpack Compose (Material 3). Hardware sensor monitor, compass/spirit level, and on-demand GNSS monitor (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+| `:lanbridge` | Library (`com.jerryteam.lanbridge`) | Kotlin + Jetpack Compose (Material 3). Built-in pure-Java `ServerSocket` LAN clipboard & file transfer tool (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). Shares `:app`'s unified `FileProvider` (`lanbridge_files/`). |
+| `:notiflog` | Library (`com.jerryteam.notiflog`) | Kotlin + Jetpack Compose (Material 3). `NotificationListenerService`-based notification history logger & exporter (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+| `:devcodec` | Library (`com.jerryteam.devcodec`) | Kotlin + Jetpack Compose (Material 3). Zero-permission offline Base64/URL, Hash, JWT, Timestamp/UUID, and JSON formatter (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
+
+> **Resource & Manifest Hygiene**: Because all 11 library modules merge into `:app`, never reuse conflicting string keys (prefix common keys with `<module>_`), never declare duplicate launcher activities or `FileProvider` authorities inside feature libraries, and keep each library's tool icon named `drawable/ic_<module>.xml`.
 
 ---
 
@@ -77,9 +79,9 @@ versionCode = MAJOR * 1_000_000 + MINOR * 10_000 + PATCH * 100 + STAGE
 
 ### 2.3 Multi-Module Versioning & Tagging
 
-1. **Independent module versions**: Every app module (`:app`, `:displayj`, `:deviceinfo`, `:nettest`, `:appinspector`, `:intentlab`, `:screentest`, `:stresstest`, `:sensorlab`, `:lanbridge`, `:notiflog`, `:devcodec`, and any future app module) maintains independent `versionName` and `versionCode` values. Never couple unrelated module bumps.
-2. **Git Tag format**: Always prefix tags with the module name:
-   - `<module>/v<versionName>` (e.g., `displayj/v1.0.0`, `deviceinfo/v1.0.0`, `nettest/v1.0.0`, `appinspector/v1.0.0`, `app/v1.0.0`)
+1. **Application module versions**: `:app` (and any future `com.android.application` module) maintains its own `versionName` and `versionCode` values. Feature library modules do not define `versionCode` / `versionName`.
+2. **Git Tag format**: Always prefix tags with the application module name:
+   - `<module>/v<versionName>` (e.g., `app/v1.0.0`)
 3. **Recommended APK artifact naming** (when renaming outputs):
    - `<module>-v<versionName>(<versionCode>)-<buildType>.apk`
    - Example: `deviceinfo-v1.0.0(1000090)-release.apk`
