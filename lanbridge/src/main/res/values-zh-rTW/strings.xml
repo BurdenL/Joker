@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">區域網路快傳</string>
+    <string name="lanbridge_app_name">區域網路快傳</string>
     <string name="title_lan_bridge">區域網路快傳</string>
 
     <string name="tab_bridge">傳輸服務</string>

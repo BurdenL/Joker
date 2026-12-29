@@ -67,7 +67,10 @@ import com.jerryteam.notiflog.data.NotificationRecord
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun NotifLogScreen(lifecycleOwner: LifecycleOwner) {
+fun NotifLogScreen(
+    lifecycleOwner: LifecycleOwner,
+    onBack: (() -> Unit)? = null
+) {
     val context = LocalContext.current
     val records by NotificationLogStore.records.collectAsState()
 
@@ -131,7 +134,7 @@ fun NotifLogScreen(lifecycleOwner: LifecycleOwner) {
             },
             dismissButton = {
                 TextButton(onClick = { showClearDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(R.string.notiflog_action_cancel))
                 }
             }
         )
@@ -141,6 +144,11 @@ fun NotifLogScreen(lifecycleOwner: LifecycleOwner) {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                },
                 title = {
                     Column {
                         Text(stringResource(R.string.title_notif_log))
@@ -217,7 +225,7 @@ fun NotifLogScreen(lifecycleOwner: LifecycleOwner) {
                         ).show()
                     }
                 ) {
-                    Text(stringResource(R.string.action_refresh))
+                    Text(stringResource(R.string.notiflog_action_refresh))
                 }
 
                 OutlinedButton(
@@ -579,9 +587,9 @@ private fun rememberExportLabels(): ExportLabels {
         title = stringResource(R.string.export_label_title),
         text = stringResource(R.string.export_label_text),
         subText = stringResource(R.string.export_label_subtext),
-        yes = stringResource(R.string.value_yes),
-        no = stringResource(R.string.value_no),
-        none = stringResource(R.string.value_none)
+        yes = stringResource(R.string.notiflog_value_yes),
+        no = stringResource(R.string.notiflog_value_no),
+        none = stringResource(R.string.notiflog_value_none)
     )
 }
 

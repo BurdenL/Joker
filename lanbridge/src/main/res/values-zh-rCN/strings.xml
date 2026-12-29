@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">局域网快传</string>
+    <string name="lanbridge_app_name">局域网快传</string>
     <string name="title_lan_bridge">局域网快传</string>
 
     <string name="tab_bridge">传输服务</string>

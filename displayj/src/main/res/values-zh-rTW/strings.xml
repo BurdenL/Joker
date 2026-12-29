@@ -1,0 +1,16 @@
+<resources>
+    <string name="displayj_title">裝置標籤桌布</string>
+    <string name="label_input_hint">輸入裝置標籤文字</string>
+    <string name="apply_button">套用</string>
+    <string name="apply_success">桌布與通知已更新</string>
+    <string name="apply_empty_error">請輸入文字</string>
+    <string name="notification_channel_name">裝置標籤</string>
+    <string name="notification_channel_description">在通知列常駐顯示目前裝置標籤</string>
+    <string name="notification_title">裝置標籤</string>
+    <string name="gaid_button">取得 GAID</string>
+    <string name="gaid_fetching">正在取得 GAID…</string>
+    <string name="displayj_gaid_empty">取得的 GAID 為空</string>
+    <string name="displayj_gaid_gms_missing">裝置未安裝 Google Play 服務</string>
+    <string name="displayj_gaid_gms_repairable">Google Play 服務無法使用，需要更新</string>
+    <string name="displayj_gaid_failed">取得 GAID 失敗：%1$s</string>
+</resources>

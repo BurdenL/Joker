@@ -1,12 +1,7 @@
 plugins {
-    alias(libs.plugins.android.application)
+    alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
 }
-
-val vMajor = 1
-val vMinor = 0
-val vPatch = 0
-val vStage = 90 // alpha: 1..49, beta: 50..79, rc: 80..89, release: 90, respin: 91..99
 
 android {
     namespace = "com.jerryteam.displayj"
@@ -17,25 +12,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.jerryteam.displayj"
         minSdk = 24
-        targetSdk = 36
-        versionCode = vMajor * 1_000_000 + vMinor * 10_000 + vPatch * 100 + vStage
-        versionName = "$vMajor.$vMinor.$vPatch"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildTypes {
-        debug {
-            versionNameSuffix = "-debug"
-        }
-        release {
-            optimization {
-                enable = false
-            }
-        }
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -54,9 +34,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-
-
     implementation(libs.play.services.ads.identifier)
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

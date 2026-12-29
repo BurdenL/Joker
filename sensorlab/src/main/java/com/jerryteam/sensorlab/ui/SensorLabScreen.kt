@@ -101,7 +101,7 @@ private enum class SensorLabTab(val titleRes: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SensorLabScreen() {
+fun SensorLabScreen(onBack: (() -> Unit)? = null) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val tabs = SensorLabTab.entries
 
@@ -109,7 +109,12 @@ fun SensorLabScreen() {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_sensor_lab)) }
+                title = { Text(stringResource(R.string.title_sensor_lab)) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                }
             )
         }
     ) { innerPadding ->

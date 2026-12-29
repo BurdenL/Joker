@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Stress Test</string>
+    <string name="stresstest_app_name">Stress Test</string>
     <string name="title_stress_test">Stability &amp; Stress Tool</string>
 
     <!-- Tabs -->

@@ -85,7 +85,7 @@ private enum class LanBridgeTab(val titleRes: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LanBridgeScreen() {
+fun LanBridgeScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val server = remember(context) { LanBridgeRuntime.get(context) }
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -95,7 +95,12 @@ fun LanBridgeScreen() {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_lan_bridge)) }
+                title = { Text(stringResource(R.string.title_lan_bridge)) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                }
             )
         }
     ) { innerPadding ->

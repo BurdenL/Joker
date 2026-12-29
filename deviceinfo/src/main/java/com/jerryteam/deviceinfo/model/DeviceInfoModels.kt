@@ -59,7 +59,7 @@ data class DurationUnits(
             hour = context.getString(R.string.unit_hour),
             minute = context.getString(R.string.unit_minute),
             second = context.getString(R.string.unit_second),
-            unknown = context.getString(R.string.value_unknown)
+            unknown = context.getString(R.string.deviceinfo_value_unknown)
         )
     }
 }
@@ -80,7 +80,7 @@ object DeviceInfoFormatter {
     }
 
     fun formatBytes(context: Context, bytes: Long): String =
-        formatBytes(bytes, context.getString(R.string.value_unknown))
+        formatBytes(bytes, context.getString(R.string.deviceinfo_value_unknown))
 
     fun formatDuration(millis: Long, units: DurationUnits = DurationUnits()): String {
         if (millis < 0L) return units.unknown

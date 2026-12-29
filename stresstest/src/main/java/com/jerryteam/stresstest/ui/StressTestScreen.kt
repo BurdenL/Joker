@@ -13,6 +13,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,7 +41,8 @@ private enum class StressTestTab(val titleRes: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StressTestScreen(
-    memoryController: MemoryStressController
+    memoryController: MemoryStressController,
+    onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val storageController = remember(context) { StorageStressController(context) }
@@ -125,7 +127,12 @@ fun StressTestScreen(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.title_stress_test)) }
+                    title = { Text(stringResource(R.string.title_stress_test)) },
+                    navigationIcon = {
+                        if (onBack != null) {
+                            TextButton(onClick = onBack) { Text("←") }
+                        }
+                    }
                 )
             }
         ) { innerPadding ->

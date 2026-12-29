@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">屏幕检测</string>
+    <string name="screentest_app_name">屏幕检测</string>
     <string name="title_screen_test">屏幕与触控检测</string>
 
     <!-- Tabs -->
@@ -28,7 +28,7 @@
     <!-- Multi-Touch Canvas -->
     <string name="touch_active_label">当前触点数</string>
     <string name="touch_max_label">历史最大触点</string>
-    <string name="action_clear">清空</string>
+    <string name="screentest_action_clear">清空</string>
     <string name="touch_canvas_hint">请用多根手指同时触摸下方画布，检测多点触控追踪与实时坐标。</string>
     <string name="touch_pointer_label">触点 %1$d (%2$d, %3$d)</string>
 
@@ -58,7 +58,7 @@
     <string name="safe_area_visual_title">安全区域与刘海可视化</string>
     <string name="safe_area_visual_desc">实时查看状态栏、导航栏、挖孔/刘海区域与可用安全区边界。</string>
     <string name="action_show_overlay">全屏边界叠加层</string>
-    <string name="action_copy_report">复制报告</string>
+    <string name="screentest_action_copy_report">复制报告</string>
     <string name="overlay_exit_hint">单击屏幕或按返回键关闭叠加层</string>
     <string name="safe_area_screen_title">窗口与屏幕密度</string>
     <string name="safe_area_status_bar_title">状态栏 Insets</string>
@@ -88,6 +88,6 @@
     <string name="legend_cutout">挖孔区</string>
     <string name="legend_safe_area">安全区</string>
     <string name="report_clipboard_label">屏幕安全区域报告</string>
-    <string name="report_header">=== 屏幕安全区域与 Insets 报告 ===</string>
+    <string name="screentest_report_header">=== 屏幕安全区域与 Insets 报告 ===</string>
     <string name="toast_report_copied">报告已复制到剪贴板</string>
 </resources>

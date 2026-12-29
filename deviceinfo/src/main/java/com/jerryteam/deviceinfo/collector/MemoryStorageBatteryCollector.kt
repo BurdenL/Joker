@@ -34,7 +34,7 @@ object MemoryStorageBatteryCollector {
         activityManager.getMemoryInfo(memoryInfo)
         val usedMem = (memoryInfo.totalMem - memoryInfo.availMem).coerceAtLeast(0L)
         val lowMemLabel = context.getString(
-            if (memoryInfo.lowMemory) R.string.value_yes else R.string.value_no
+            if (memoryInfo.lowMemory) R.string.deviceinfo_value_yes else R.string.deviceinfo_value_no
         )
         return listOf(
             DeviceInfoItem(
@@ -95,7 +95,7 @@ object MemoryStorageBatteryCollector {
                 )
             )
 
-        val unknown = context.getString(R.string.value_unknown)
+        val unknown = context.getString(R.string.deviceinfo_value_unknown)
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
         val pct = if (level >= 0 && scale > 0) "${(level * 100f / scale).toInt()}%" else unknown
@@ -106,7 +106,7 @@ object MemoryStorageBatteryCollector {
                 BatteryManager.BATTERY_STATUS_DISCHARGING -> R.string.battery_status_discharging
                 BatteryManager.BATTERY_STATUS_FULL -> R.string.battery_status_full
                 BatteryManager.BATTERY_STATUS_NOT_CHARGING -> R.string.battery_status_not_charging
-                else -> R.string.value_unknown
+                else -> R.string.deviceinfo_value_unknown
             }
         )
 
@@ -137,7 +137,7 @@ object MemoryStorageBatteryCollector {
                 BatteryManager.BATTERY_HEALTH_DEAD -> R.string.battery_health_dead
                 BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> R.string.battery_health_over_voltage
                 BatteryManager.BATTERY_HEALTH_COLD -> R.string.battery_health_cold
-                else -> R.string.value_unknown
+                else -> R.string.deviceinfo_value_unknown
             }
         )
 

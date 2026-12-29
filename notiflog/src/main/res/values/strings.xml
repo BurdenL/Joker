@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NotifLog</string>
+    <string name="notiflog_app_name">NotifLog</string>
     <string name="service_label">NotifLog Notification Listener</string>
     <string name="title_notif_log">Notification Logger</string>
 
@@ -15,7 +15,7 @@
     <string name="filter_all_apps">All (%1$d)</string>
     <string name="filter_app_item">%1$s (%2$d)</string>
 
-    <string name="action_refresh">Refresh</string>
+    <string name="notiflog_action_refresh">Refresh</string>
     <string name="action_export_text">Copy Text</string>
     <string name="action_export_json">Copy JSON</string>
     <string name="action_clear_all">Clear All</string>
@@ -38,7 +38,7 @@
     <string name="dialog_clear_title">Clear All Logs?</string>
     <string name="dialog_clear_body">This will permanently remove all %1$d captured notifications from local storage.</string>
     <string name="action_confirm_clear">Clear</string>
-    <string name="action_cancel">Cancel</string>
+    <string name="notiflog_action_cancel">Cancel</string>
 
     <string name="toast_copied_details">Notification details copied</string>
     <string name="toast_copied_text">Notification text copied</string>
@@ -63,7 +63,7 @@
     <string name="export_label_title">Title</string>
     <string name="export_label_text">Text</string>
     <string name="export_label_subtext">SubText</string>
-    <string name="value_yes">Yes</string>
-    <string name="value_no">No</string>
-    <string name="value_none">-</string>
+    <string name="notiflog_value_yes">Yes</string>
+    <string name="notiflog_value_no">No</string>
+    <string name="notiflog_value_none">-</string>
 </resources>

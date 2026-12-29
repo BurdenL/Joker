@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">压力测试</string>
+    <string name="stresstest_app_name">压力测试</string>
     <string name="title_stress_test">设备稳定性与压力工具</string>
 
     <!-- Tabs -->

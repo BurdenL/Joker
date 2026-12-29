@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">通知日志</string>
+    <string name="notiflog_app_name">通知日志</string>
     <string name="service_label">通知日志监听服务</string>
     <string name="title_notif_log">通知日志与推送检查</string>
 
@@ -15,7 +15,7 @@
     <string name="filter_all_apps">全部 (%1$d)</string>
     <string name="filter_app_item">%1$s (%2$d)</string>
 
-    <string name="action_refresh">刷新</string>
+    <string name="notiflog_action_refresh">刷新</string>
     <string name="action_export_text">复制文本</string>
     <string name="action_export_json">复制 JSON</string>
     <string name="action_clear_all">清空全部</string>
@@ -38,7 +38,7 @@
     <string name="dialog_clear_title">清空全部通知日志？</string>
     <string name="dialog_clear_body">此操作将永久删除本地保存的全部 %1$d 条通知记录。</string>
     <string name="action_confirm_clear">清空</string>
-    <string name="action_cancel">取消</string>
+    <string name="notiflog_action_cancel">取消</string>
 
     <string name="toast_copied_details">已复制通知详情</string>
     <string name="toast_copied_text">已复制通知正文</string>
@@ -63,7 +63,7 @@
     <string name="export_label_title">标题</string>
     <string name="export_label_text">正文</string>
     <string name="export_label_subtext">副文本</string>
-    <string name="value_yes">是</string>
-    <string name="value_no">否</string>
-    <string name="value_none">-</string>
+    <string name="notiflog_value_yes">是</string>
+    <string name="notiflog_value_no">否</string>
+    <string name="notiflog_value_none">-</string>
 </resources>

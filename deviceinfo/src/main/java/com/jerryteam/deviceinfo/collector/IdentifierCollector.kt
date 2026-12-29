@@ -85,7 +85,7 @@ object IdentifierCollector {
                 @Suppress("DEPRECATION")
                 pkgInfo.versionCode.toLong()
             }
-            val versionName = pkgInfo.versionName ?: context.getString(R.string.value_unknown)
+            val versionName = pkgInfo.versionName ?: context.getString(R.string.deviceinfo_value_unknown)
             context.getString(R.string.gms_installed, versionName, versionCode)
         } catch (_: PackageManager.NameNotFoundException) {
             context.getString(R.string.gms_not_installed)

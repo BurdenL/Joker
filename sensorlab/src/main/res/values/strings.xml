@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SensorLab</string>
+    <string name="sensorlab_app_name">SensorLab</string>
     <string name="title_sensor_lab">SensorLab</string>
 
     <string name="tab_sensors">Sensors</string>
@@ -106,5 +106,5 @@
     <string name="gnss_value_na">--</string>
     <string name="gnss_coords_copied">Coordinates copied to clipboard</string>
     <string name="gnss_clipboard_label">GNSS Coordinates</string>
-    <string name="value_unknown">Unknown</string>
+    <string name="sensorlab_value_unknown">Unknown</string>
 </resources>

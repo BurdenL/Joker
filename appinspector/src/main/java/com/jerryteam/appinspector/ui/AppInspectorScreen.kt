@@ -64,7 +64,7 @@ import com.jerryteam.appinspector.inspector.SignatureFingerprint
 import kotlinx.coroutines.launch
 
 @Composable
-fun AppInspectorScreen() {
+fun AppInspectorScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -128,7 +128,8 @@ fun AppInspectorScreen() {
             selectedFilter = selectedFilter,
             onFilterSelected = { selectedFilterName = it.name },
             onRefresh = { reloadApps() },
-            onAppClick = { openDetail(it) }
+            onAppClick = { openDetail(it) },
+            onBack = onBack
         )
     }
 }
@@ -143,7 +144,8 @@ private fun AppListScreen(
     selectedFilter: AppFilter,
     onFilterSelected: (AppFilter) -> Unit,
     onRefresh: () -> Unit,
-    onAppClick: (AppSummary) -> Unit
+    onAppClick: (AppSummary) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     val userCount = remember(allApps) { allApps.count { !it.isSystemApp } }
     val systemCount = remember(allApps) { allApps.count { it.isSystemApp } }
@@ -156,9 +158,14 @@ private fun AppListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.title_app_inspector)) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                },
                 actions = {
                     TextButton(onClick = onRefresh, enabled = !isLoading) {
-                        Text(stringResource(R.string.action_refresh))
+                        Text(stringResource(R.string.appinspector_action_refresh))
                     }
                 }
             )
@@ -188,7 +195,7 @@ private fun AppListScreen(
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             TextButton(onClick = { onSearchQueryChange("") }) {
-                                Text(stringResource(R.string.action_clear))
+                                Text(stringResource(R.string.appinspector_action_clear))
                             }
                         }
                     }
@@ -276,7 +283,7 @@ private fun AppSummaryCard(
     app: AppSummary,
     onClick: () -> Unit
 ) {
-    val unknown = stringResource(R.string.value_unknown)
+    val unknown = stringResource(R.string.appinspector_value_unknown)
     val versionLabel = app.versionName.ifBlank { unknown }
     val sizeLabel = AppInspectorFormatters.formatApkSize(app.apkSizeBytes)
 
@@ -382,7 +389,7 @@ private fun AppDetailScreen(
                 },
                 actions = {
                     TextButton(onClick = onRefresh, enabled = !isLoading) {
-                        Text(stringResource(R.string.action_refresh))
+                        Text(stringResource(R.string.appinspector_action_refresh))
                     }
                 }
             )
@@ -523,7 +530,7 @@ private fun QuickActionsCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(onClick = onCopyReport) {
-                    Text(stringResource(R.string.action_copy_report))
+                    Text(stringResource(R.string.appinspector_action_copy_report))
                 }
                 OutlinedButton(onClick = onOpenSystemInfo) {
                     Text(stringResource(R.string.action_system_app_info))
@@ -553,7 +560,7 @@ private fun QuickActionsCard(
 private fun OverviewCard(detail: AppDetail) {
     val context = LocalContext.current
     val summary = detail.summary
-    val unknown = stringResource(R.string.value_unknown)
+    val unknown = stringResource(R.string.appinspector_value_unknown)
     val installTime = AppInspectorFormatters.formatTimestamp(detail.firstInstallTime).ifEmpty { unknown }
     val updateTime = AppInspectorFormatters.formatTimestamp(summary.lastUpdateTime).ifEmpty { unknown }
     val appType = stringResource(
@@ -578,7 +585,7 @@ private fun OverviewCard(detail: AppDetail) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SectionCardHeader(
                 title = stringResource(R.string.section_overview),
-                subtitle = stringResource(R.string.tap_to_copy_hint)
+                subtitle = stringResource(R.string.appinspector_tap_to_copy_hint)
             )
             rows.forEachIndexed { index, (label, value, mono) ->
                 if (index > 0) {
@@ -610,7 +617,7 @@ private fun SignaturesCard(signatures: List<SignatureFingerprint>) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SectionCardHeader(
                 title = stringResource(R.string.section_signatures, signatures.size),
-                subtitle = stringResource(R.string.tap_to_copy_hint)
+                subtitle = stringResource(R.string.appinspector_tap_to_copy_hint)
             )
             if (signatures.isEmpty()) {
                 Text(
@@ -690,7 +697,7 @@ private fun ExportedComponentsCard(detail: AppDetail) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SectionCardHeader(
                 title = stringResource(R.string.section_exported_components, exported.totalCount),
-                subtitle = if (exported.totalCount > 0) stringResource(R.string.tap_to_copy_hint) else null
+                subtitle = if (exported.totalCount > 0) stringResource(R.string.appinspector_tap_to_copy_hint) else null
             )
 
             if (exported.totalCount == 0) {
@@ -731,7 +738,7 @@ private fun PermissionsCard(
         Column(modifier = Modifier.fillMaxWidth()) {
             SectionCardHeader(
                 title = stringResource(R.string.section_permissions),
-                subtitle = stringResource(R.string.tap_to_copy_hint)
+                subtitle = stringResource(R.string.appinspector_tap_to_copy_hint)
             )
             ExpandableStringListSection(
                 title = stringResource(R.string.permissions_declared, declaredPermissions.size),

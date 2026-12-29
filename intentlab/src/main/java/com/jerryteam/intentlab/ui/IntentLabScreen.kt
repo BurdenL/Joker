@@ -84,7 +84,7 @@ private data class FeedbackBanner(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IntentLabScreen() {
+fun IntentLabScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val tabs = IntentLabTab.entries
@@ -184,7 +184,12 @@ fun IntentLabScreen() {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_intent_lab)) }
+                title = { Text(stringResource(R.string.title_intent_lab)) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -1021,7 +1026,7 @@ private fun SaveFavoriteDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+                Text(stringResource(R.string.intentlab_action_cancel))
             }
         }
     )

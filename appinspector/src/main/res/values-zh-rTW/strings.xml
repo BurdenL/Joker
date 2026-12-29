@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">應用程式檢查器</string>
+    <string name="appinspector_app_name">應用程式檢查器</string>
     <string name="title_app_inspector">應用程式檢查器</string>
-    <string name="action_refresh">重新整理</string>
+    <string name="appinspector_action_refresh">重新整理</string>
     <string name="action_back">返回</string>
-    <string name="action_clear">清除</string>
+    <string name="appinspector_action_clear">清除</string>
     <string name="search_apps_label">依應用程式名稱或套件名稱搜尋</string>
     <string name="filter_all">全部 (%1$d)</string>
     <string name="filter_user">使用者應用程式 (%1$d)</string>
@@ -18,7 +18,7 @@
     <string name="list_item_meta">v%1$s (%2$d) · %3$s</string>
 
     <string name="section_quick_actions">快速操作</string>
-    <string name="action_copy_report">複製完整報告</string>
+    <string name="appinspector_action_copy_report">複製完整報告</string>
     <string name="action_system_app_info">系統應用程式資訊</string>
     <string name="action_launch_app">啟動應用程式</string>
     <string name="action_share_apk">分享 / 匯出 APK</string>
@@ -39,7 +39,7 @@
     <string name="label_first_install_time">首次安裝時間</string>
     <string name="label_last_update_time">最後更新時間</string>
     <string name="label_source_dir">APK 路徑</string>
-    <string name="value_unknown">未知</string>
+    <string name="appinspector_value_unknown">未知</string>
     <string name="value_api_level">API %1$d</string>
 
     <string name="section_signatures">簽署憑證 (%1$d)</string>
@@ -48,7 +48,7 @@
     <string name="signature_sha1">SHA-1</string>
     <string name="signature_sha256">SHA-256</string>
     <string name="signatures_empty">無法取得簽署憑證資訊。</string>
-    <string name="tap_to_copy_hint">輕觸任一項目即可複製</string>
+    <string name="appinspector_tap_to_copy_hint">輕觸任一項目即可複製</string>
 
     <string name="section_exported_components">匯出元件 (%1$d)</string>
     <string name="component_activities">Activities (%1$d)</string>
@@ -72,7 +72,7 @@
     <string name="toast_apk_export_failed">匯出 APK 檔案失敗</string>
     <string name="error_load_detail">無法載入 %1$s 的詳細資訊</string>
 
-    <string name="report_header">=== 應用程式檢查報告 ===</string>
+    <string name="appinspector_report_header">=== 應用程式檢查報告 ===</string>
     <string name="report_signatures_header">--- 簽署憑證 ---</string>
     <string name="report_exported_header">--- 匯出元件 ---</string>
     <string name="report_declared_permissions_header">--- 宣告的權限 ---</string>

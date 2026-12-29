@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Intent 实验室</string>
+    <string name="intentlab_app_name">Intent 实验室</string>
     <string name="title_intent_lab">Intent 实验室</string>
     <string name="tab_builder">构建器</string>
     <string name="tab_history_favorites">历史与收藏</string>
@@ -49,7 +49,7 @@
     <string name="dialog_save_favorite_label">名称</string>
     <string name="dialog_save_favorite_placeholder">例如：打开测试环境 DeepLink</string>
     <string name="action_save">保存</string>
-    <string name="action_cancel">取消</string>
+    <string name="intentlab_action_cancel">取消</string>
     <string name="toast_saved_favorite">已保存到收藏</string>
 
     <string name="section_matching_apps">匹配的应用 (%1$d)</string>

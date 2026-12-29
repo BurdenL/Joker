@@ -1,12 +1,16 @@
 <resources>
-    <string name="app_name">DisplayJ</string>
-    <string name="label_input_hint">输入设备标签文本</string>
-    <string name="apply_button">应用</string>
-    <string name="apply_success">壁纸和通知已更新</string>
-    <string name="apply_empty_error">请输入文本</string>
-    <string name="notification_channel_name">设备标签</string>
-    <string name="notification_channel_description">在通知栏常驻显示当前设备标签</string>
-    <string name="notification_title">设备标签</string>
-    <string name="gaid_button">获取GAID</string>
-    <string name="gaid_fetching">正在获取GAID…</string>
+    <string name="displayj_title">Device Label</string>
+    <string name="label_input_hint">Enter device label text</string>
+    <string name="apply_button">Apply</string>
+    <string name="apply_success">Wallpaper and notification updated</string>
+    <string name="apply_empty_error">Please enter label text</string>
+    <string name="notification_channel_name">Device Label</string>
+    <string name="notification_channel_description">Keep the current device label pinned in the notification shade</string>
+    <string name="notification_title">Device Label</string>
+    <string name="gaid_button">Fetch GAID</string>
+    <string name="gaid_fetching">Fetching GAID…</string>
+    <string name="displayj_gaid_empty">GAID is empty</string>
+    <string name="displayj_gaid_gms_missing">Google Play Services is not installed</string>
+    <string name="displayj_gaid_gms_repairable">Google Play Services is unavailable and needs an update</string>
+    <string name="displayj_gaid_failed">Failed to fetch GAID: %1$s</string>
 </resources>

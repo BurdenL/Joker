@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Intent Lab</string>
+    <string name="intentlab_app_name">Intent Lab</string>
     <string name="title_intent_lab">Intent Lab</string>
     <string name="tab_builder">Builder</string>
     <string name="tab_history_favorites">History &amp; Favorites</string>
@@ -49,7 +49,7 @@
     <string name="dialog_save_favorite_label">Label</string>
     <string name="dialog_save_favorite_placeholder">e.g. Open Staging DeepLink</string>
     <string name="action_save">Save</string>
-    <string name="action_cancel">Cancel</string>
+    <string name="intentlab_action_cancel">Cancel</string>
     <string name="toast_saved_favorite">Saved to Favorites</string>
 
     <string name="section_matching_apps">Matching Apps (%1$d)</string>

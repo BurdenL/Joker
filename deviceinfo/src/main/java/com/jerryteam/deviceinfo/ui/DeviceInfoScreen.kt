@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DeviceInfoScreen() {
+fun DeviceInfoScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -77,12 +77,17 @@ fun DeviceInfoScreen() {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.title_device_info)) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                },
                 actions = {
                     TextButton(
                         onClick = { reload() },
                         enabled = !isLoading
                     ) {
-                        Text(stringResource(R.string.action_refresh))
+                        Text(stringResource(R.string.deviceinfo_action_refresh))
                     }
                     TextButton(
                         onClick = {
@@ -91,13 +96,13 @@ fun DeviceInfoScreen() {
                                     context = context,
                                     label = "DeviceInfo",
                                     text = it.toPlainText(),
-                                    toastMessage = context.getString(R.string.copied_all_toast)
+                                    toastMessage = context.getString(R.string.deviceinfo_copied_all_toast)
                                 )
                             }
                         },
                         enabled = snapshot != null
                     ) {
-                        Text(stringResource(R.string.action_copy_all))
+                        Text(stringResource(R.string.deviceinfo_action_copy_all))
                     }
                 }
             )
@@ -142,7 +147,7 @@ fun DeviceInfoScreen() {
             )
 
             Text(
-                text = stringResource(R.string.tap_to_copy_hint),
+                text = stringResource(R.string.deviceinfo_tap_to_copy_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)

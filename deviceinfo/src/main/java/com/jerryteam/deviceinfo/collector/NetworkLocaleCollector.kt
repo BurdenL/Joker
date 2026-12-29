@@ -70,7 +70,7 @@ object NetworkLocaleCollector {
             "$typeLabel ($internetLabel)"
         }
 
-        val none = context.getString(R.string.value_none)
+        val none = context.getString(R.string.deviceinfo_value_none)
         val (ipv4List, ipv6List) = collectLocalIps()
         return listOf(
             DeviceInfoItem(context.getString(R.string.label_active_network), networkType),

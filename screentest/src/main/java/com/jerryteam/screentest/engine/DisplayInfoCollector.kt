@@ -205,7 +205,7 @@ object DisplayInfoCollector {
         )
 
         val sb = StringBuilder()
-        sb.appendLine(context.getString(R.string.report_header))
+        sb.appendLine(context.getString(R.string.screentest_report_header))
         sb.appendLine(
             "${context.getString(R.string.label_dimensions)}: " + context.getString(
                 R.string.size_px_dp_format,

@@ -23,9 +23,9 @@ object NetworkEnvironmentCollector {
         val caps = activeNetwork?.let { cm.getNetworkCapabilities(it) }
         val linkProps = activeNetwork?.let { cm.getLinkProperties(it) }
 
-        val none = context.getString(R.string.value_none)
-        val yes = context.getString(R.string.value_yes)
-        val no = context.getString(R.string.value_no)
+        val none = context.getString(R.string.nettest_value_none)
+        val yes = context.getString(R.string.nettest_value_yes)
+        val no = context.getString(R.string.nettest_value_no)
 
         val networkType = if (caps == null) {
             context.getString(R.string.net_disconnected)

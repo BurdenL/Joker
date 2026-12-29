@@ -173,7 +173,7 @@ object AppInspectorRepository {
 
     fun buildFullReport(context: Context, detail: AppDetail): String {
         val summary = detail.summary
-        val unknown = context.getString(R.string.value_unknown)
+        val unknown = context.getString(R.string.appinspector_value_unknown)
         val appType = if (summary.isSystemApp) {
             context.getString(R.string.value_app_type_system)
         } else {
@@ -185,7 +185,7 @@ object AppInspectorRepository {
             .ifEmpty { unknown }
 
         return buildString {
-            appendLine(context.getString(R.string.report_header))
+            appendLine(context.getString(R.string.appinspector_report_header))
             appendLine("${context.getString(R.string.label_app_name)}: ${summary.appName}")
             appendLine("${context.getString(R.string.label_package_name)}: ${summary.packageName}")
             appendLine(

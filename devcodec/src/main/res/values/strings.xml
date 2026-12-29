@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DevCodec</string>
+    <string name="devcodec_app_name">DevCodec</string>
     <string name="title_dev_codec">DevCodec</string>
     <string name="subtitle_offline">Offline Developer Toolbox</string>
 
@@ -12,10 +12,10 @@
 
     <string name="label_input">Input</string>
     <string name="label_output">Output</string>
-    <string name="action_clear">Clear</string>
-    <string name="action_copy">Copy</string>
+    <string name="devcodec_action_clear">Clear</string>
+    <string name="devcodec_action_copy">Copy</string>
     <string name="action_copy_output">Copy Output</string>
-    <string name="action_copy_all">Copy All</string>
+    <string name="devcodec_action_copy_all">Copy All</string>
     <string name="action_swap">Swap ↑↓</string>
     <string name="hint_tap_to_copy">Tap any value to copy</string>
     <string name="toast_copied">Copied to clipboard</string>

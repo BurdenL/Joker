@@ -26,8 +26,8 @@ object SensorCatalog {
         return rawSensors.mapIndexed { index, sensor ->
             SensorMetadata(
                 id = index,
-                name = sensor.name.orEmpty().ifBlank { context.getString(R.string.value_unknown) },
-                vendor = sensor.vendor.orEmpty().ifBlank { context.getString(R.string.value_unknown) },
+                name = sensor.name.orEmpty().ifBlank { context.getString(R.string.sensorlab_value_unknown) },
+                vendor = sensor.vendor.orEmpty().ifBlank { context.getString(R.string.sensorlab_value_unknown) },
                 type = sensor.type,
                 powerMa = sensor.power,
                 maxRange = sensor.maximumRange,

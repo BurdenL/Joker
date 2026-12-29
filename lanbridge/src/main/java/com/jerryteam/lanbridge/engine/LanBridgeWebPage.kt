@@ -6,7 +6,7 @@ import com.jerryteam.lanbridge.R
 object LanBridgeWebPage {
 
     fun render(context: Context, pinRequired: Boolean): String {
-        val title = LanBridgeUtils.escapeHtml(context.getString(R.string.app_name))
+        val title = LanBridgeUtils.escapeHtml(context.getString(R.string.lanbridge_app_name))
         val subtitle = LanBridgeUtils.escapeHtml(context.getString(R.string.web_subtitle))
         val pinPrompt = LanBridgeUtils.escapeHtml(context.getString(R.string.web_pin_prompt))
         val pinPlaceholder = LanBridgeUtils.escapeHtml(context.getString(R.string.web_pin_placeholder))

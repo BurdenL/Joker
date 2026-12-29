@@ -2,10 +2,9 @@ package com.jerryteam.displayj.label
 
 import android.content.Context
 import com.google.android.gms.ads.identifier.AdvertisingIdClient
-
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException
 import com.google.android.gms.common.GooglePlayServicesRepairableException
-
+import com.jerryteam.displayj.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -27,18 +26,18 @@ object GaidProvider {
             val info = AdvertisingIdClient.getAdvertisingIdInfo(context)
             val id = info.id
             if (id.isNullOrBlank()) {
-                Result.Failure("获取到的GAID为空")
+                Result.Failure(context.getString(R.string.displayj_gaid_empty))
             } else {
                 Result.Success(id)
             }
-        } catch (e: GooglePlayServicesNotAvailableException) {
-            Result.Failure("设备未安装Google Play服务")
-        } catch (e: GooglePlayServicesRepairableException) {
-            Result.Failure("Google Play服务不可用，需要更新")
+        } catch (_: GooglePlayServicesNotAvailableException) {
+            Result.Failure(context.getString(R.string.displayj_gaid_gms_missing))
+        } catch (_: GooglePlayServicesRepairableException) {
+            Result.Failure(context.getString(R.string.displayj_gaid_gms_repairable))
         } catch (e: IOException) {
-            Result.Failure("获取GAID失败：${e.message}")
+            Result.Failure(context.getString(R.string.displayj_gaid_failed, e.message ?: ""))
         } catch (e: IllegalStateException) {
-            Result.Failure("获取GAID失败：${e.message}")
+            Result.Failure(context.getString(R.string.displayj_gaid_failed, e.message ?: ""))
         }
     }
 }

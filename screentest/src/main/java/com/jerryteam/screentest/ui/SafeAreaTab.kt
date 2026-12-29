@@ -169,7 +169,7 @@ fun SafeAreaTab(
                             },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(stringResource(R.string.action_copy_report))
+                            Text(stringResource(R.string.screentest_action_copy_report))
                         }
                     }
                 }

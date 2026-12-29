@@ -1,23 +1,23 @@
 <resources>
-    <string name="app_name">裝置資訊</string>
+    <string name="deviceinfo_app_name">裝置資訊</string>
     <string name="title_device_info">裝置資訊</string>
-    <string name="action_refresh">重新整理</string>
-    <string name="action_copy_all">全部複製</string>
+    <string name="deviceinfo_action_refresh">重新整理</string>
+    <string name="deviceinfo_action_copy_all">全部複製</string>
     <string name="action_copy_section">複製</string>
     <string name="search_hint">搜尋欄位名稱或內容（如 GAID、IP、RAM）</string>
     <string name="loading_device_info">正在取得裝置資訊…</string>
     <string name="empty_search_result">找不到符合的裝置資訊</string>
     <string name="copied_item_toast">已複製：%1$s</string>
     <string name="copied_section_toast">已複製「%1$s」</string>
-    <string name="copied_all_toast">已複製全部裝置資訊</string>
-    <string name="tap_to_copy_hint">點擊任意項目即可複製其內容</string>
+    <string name="deviceinfo_copied_all_toast">已複製全部裝置資訊</string>
+    <string name="deviceinfo_tap_to_copy_hint">點擊任意項目即可複製其內容</string>
 
     <!-- Common -->
-    <string name="value_unknown">未知</string>
+    <string name="deviceinfo_value_unknown">未知</string>
     <string name="value_unavailable">無法使用</string>
-    <string name="value_none">無</string>
-    <string name="value_yes">是</string>
-    <string name="value_no">否</string>
+    <string name="deviceinfo_value_none">無</string>
+    <string name="deviceinfo_value_yes">是</string>
+    <string name="deviceinfo_value_no">否</string>
     <string name="value_read_failed">讀取失敗</string>
     <string name="value_fetch_failed_format">取得失敗：%1$s</string>
     <string name="unit_day">天</string>

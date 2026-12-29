@@ -18,7 +18,7 @@ object SystemHardwareCollector {
 
     fun collect(context: Context): DeviceInfoSection {
         val display = readDisplayInfo(context)
-        val unknown = context.getString(R.string.value_unknown)
+        val unknown = context.getString(R.string.deviceinfo_value_unknown)
         val items = buildList {
             add(DeviceInfoItem(context.getString(R.string.label_brand), Build.BRAND))
             add(DeviceInfoItem(context.getString(R.string.label_manufacturer), Build.MANUFACTURER))

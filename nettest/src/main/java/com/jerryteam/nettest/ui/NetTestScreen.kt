@@ -78,7 +78,7 @@ private enum class NetTestTab(val titleRes: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NetTestScreen() {
+fun NetTestScreen(onBack: (() -> Unit)? = null) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val tabs = NetTestTab.entries
 
@@ -86,7 +86,12 @@ fun NetTestScreen() {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_net_test)) }
+                title = { Text(stringResource(R.string.title_net_test)) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -161,7 +166,7 @@ private fun EnvironmentTab() {
                         )
                         Row {
                             TextButton(onClick = { reload() }, enabled = !isLoading) {
-                                Text(stringResource(R.string.action_refresh))
+                                Text(stringResource(R.string.nettest_action_refresh))
                             }
                             TextButton(
                                 onClick = {
@@ -170,12 +175,12 @@ private fun EnvironmentTab() {
                                         context,
                                         "NetworkEnvironment",
                                         report,
-                                        context.getString(R.string.copied_all_toast)
+                                        context.getString(R.string.nettest_copied_all_toast)
                                     )
                                 },
                                 enabled = items.isNotEmpty()
                             ) {
-                                Text(stringResource(R.string.action_copy_all))
+                                Text(stringResource(R.string.nettest_action_copy_all))
                             }
                         }
                     }
@@ -185,7 +190,7 @@ private fun EnvironmentTab() {
                     }
 
                     Text(
-                        text = stringResource(R.string.tap_to_copy_hint),
+                        text = stringResource(R.string.nettest_tap_to_copy_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -539,7 +544,7 @@ private fun ConnectivityTab() {
 
                     when (val result = httpResult) {
                         is HttpProbeResult.Success -> {
-                            val unknown = stringResource(R.string.value_unknown)
+                            val unknown = stringResource(R.string.nettest_value_unknown)
                             val rows = listOf(
                                 stringResource(R.string.conn_http_status) to
                                     "${result.statusCode} ${result.responseMessage}".trim(),
@@ -658,7 +663,7 @@ private fun DnsPublicIpTab() {
 
                     when (val result = dnsResult) {
                         is DnsLookupResult.Success -> {
-                            val none = stringResource(R.string.value_none)
+                            val none = stringResource(R.string.nettest_value_none)
                             val rows = listOf(
                                 stringResource(R.string.dns_latency) to
                                     NetTestFormatters.formatLatencyMs(result.latencyMs),

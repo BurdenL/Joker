@@ -141,7 +141,7 @@ fun MultiTouchTab() {
                 OutlinedButton(
                     onClick = { state = MultiTouchState() }
                 ) {
-                    Text(stringResource(R.string.action_clear))
+                    Text(stringResource(R.string.screentest_action_clear))
                 }
             }
         }

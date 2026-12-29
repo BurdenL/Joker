@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">開發編解碼</string>
+    <string name="devcodec_app_name">開發編解碼</string>
     <string name="title_dev_codec">開發編解碼工具箱</string>
     <string name="subtitle_offline">純離線開發者工具箱</string>
 
@@ -12,10 +12,10 @@
 
     <string name="label_input">輸入</string>
     <string name="label_output">輸出</string>
-    <string name="action_clear">清除</string>
-    <string name="action_copy">複製</string>
+    <string name="devcodec_action_clear">清除</string>
+    <string name="devcodec_action_copy">複製</string>
     <string name="action_copy_output">複製結果</string>
-    <string name="action_copy_all">全部複製</string>
+    <string name="devcodec_action_copy_all">全部複製</string>
     <string name="action_swap">互換 ↑↓</string>
     <string name="hint_tap_to_copy">輕觸任意數值即可複製</string>
     <string name="toast_copied">已複製到剪貼簿</string>

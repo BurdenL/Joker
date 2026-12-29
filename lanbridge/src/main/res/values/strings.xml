@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LanBridge</string>
+    <string name="lanbridge_app_name">LanBridge</string>
     <string name="title_lan_bridge">LanBridge</string>
 
     <string name="tab_bridge">Bridge</string>

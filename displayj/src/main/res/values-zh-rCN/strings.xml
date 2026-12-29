@@ -1,0 +1,16 @@
+<resources>
+    <string name="displayj_title">设备标识壁纸</string>
+    <string name="label_input_hint">输入设备标签文本</string>
+    <string name="apply_button">应用</string>
+    <string name="apply_success">壁纸和通知已更新</string>
+    <string name="apply_empty_error">请输入文本</string>
+    <string name="notification_channel_name">设备标签</string>
+    <string name="notification_channel_description">在通知栏常驻显示当前设备标签</string>
+    <string name="notification_title">设备标签</string>
+    <string name="gaid_button">获取 GAID</string>
+    <string name="gaid_fetching">正在获取 GAID…</string>
+    <string name="displayj_gaid_empty">获取到的 GAID 为空</string>
+    <string name="displayj_gaid_gms_missing">设备未安装 Google Play 服务</string>
+    <string name="displayj_gaid_gms_repairable">Google Play 服务不可用，需要更新</string>
+    <string name="displayj_gaid_failed">获取 GAID 失败：%1$s</string>
+</resources>

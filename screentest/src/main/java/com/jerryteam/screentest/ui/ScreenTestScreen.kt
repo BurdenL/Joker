@@ -9,6 +9,7 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,7 +33,7 @@ private enum class ScreenTestTab(val titleRes: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScreenTestScreen() {
+fun ScreenTestScreen(onBack: (() -> Unit)? = null) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var fullscreenColorStartIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var safeAreaOverlaySnapshot by remember { mutableStateOf<SafeAreaSnapshot?>(null) }
@@ -44,7 +45,12 @@ fun ScreenTestScreen() {
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.title_screen_test)) }
+                    title = { Text(stringResource(R.string.title_screen_test)) },
+                    navigationIcon = {
+                        if (onBack != null) {
+                            TextButton(onClick = onBack) { Text("←") }
+                        }
+                    }
                 )
             }
         ) { innerPadding ->

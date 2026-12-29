@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">传感器实验室</string>
+    <string name="sensorlab_app_name">传感器实验室</string>
     <string name="title_sensor_lab">传感器实验室</string>
 
     <string name="tab_sensors">传感器</string>
@@ -106,5 +106,5 @@
     <string name="gnss_value_na">--</string>
     <string name="gnss_coords_copied">坐标已复制到剪贴板</string>
     <string name="gnss_clipboard_label">GNSS 坐标</string>
-    <string name="value_unknown">未知</string>
+    <string name="sensorlab_value_unknown">未知</string>
 </resources>

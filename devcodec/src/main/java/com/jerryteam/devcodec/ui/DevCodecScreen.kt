@@ -77,7 +77,7 @@ private enum class DevCodecTab(val titleRes: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DevCodecScreen() {
+fun DevCodecScreen(onBack: (() -> Unit)? = null) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val tabs = DevCodecTab.entries
 
@@ -85,6 +85,11 @@ fun DevCodecScreen() {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("←") }
+                    }
+                },
                 title = {
                     Column {
                         Text(stringResource(R.string.title_dev_codec))
@@ -176,7 +181,7 @@ private fun Base64UrlTab() {
                         errorRes = null
                     }
                 ) {
-                    Text(stringResource(R.string.action_clear))
+                    Text(stringResource(R.string.devcodec_action_clear))
                 }
             }
         }
@@ -315,13 +320,13 @@ private fun HashTab() {
                             copyToClipboard(context, summary)
                         }
                     ) {
-                        Text(stringResource(R.string.action_copy_all))
+                        Text(stringResource(R.string.devcodec_action_copy_all))
                     }
                     TextButton(
                         enabled = input.isNotEmpty(),
                         onClick = { input = "" }
                     ) {
-                        Text(stringResource(R.string.action_clear))
+                        Text(stringResource(R.string.devcodec_action_clear))
                     }
                 }
             }
@@ -418,7 +423,7 @@ private fun JwtTab() {
                     enabled = tokenInput.isNotEmpty(),
                     onClick = { tokenInput = "" }
                 ) {
-                    Text(stringResource(R.string.action_clear))
+                    Text(stringResource(R.string.devcodec_action_clear))
                 }
             }
         }
@@ -504,7 +509,7 @@ private fun JwtTab() {
                     CodeOutputCard(
                         title = stringResource(R.string.jwt_section_header),
                         content = result.headerPretty,
-                        copyButtonText = stringResource(R.string.action_copy),
+                        copyButtonText = stringResource(R.string.devcodec_action_copy),
                         onCopy = { copyToClipboard(context, result.headerPretty) }
                     )
                 }
@@ -513,7 +518,7 @@ private fun JwtTab() {
                     CodeOutputCard(
                         title = stringResource(R.string.jwt_section_payload),
                         content = result.payloadPretty,
-                        copyButtonText = stringResource(R.string.action_copy),
+                        copyButtonText = stringResource(R.string.devcodec_action_copy),
                         onCopy = { copyToClipboard(context, result.payloadPretty) }
                     )
                 }
@@ -523,7 +528,7 @@ private fun JwtTab() {
                     CodeOutputCard(
                         title = stringResource(R.string.jwt_section_signature),
                         content = sigDisplay,
-                        copyButtonText = stringResource(R.string.action_copy),
+                        copyButtonText = stringResource(R.string.devcodec_action_copy),
                         onCopy = { copyToClipboard(context, result.signature) }
                     )
                 }
@@ -833,7 +838,7 @@ private fun TimeUuidTab() {
                         OutlinedButton(
                             onClick = { copyToClipboard(context, uuids.joinToString("\n")) }
                         ) {
-                            Text(stringResource(R.string.action_copy_all))
+                            Text(stringResource(R.string.devcodec_action_copy_all))
                         }
                     }
                     HorizontalDivider()
@@ -1019,7 +1024,7 @@ private fun JsonTab() {
                         isStatusError = false
                     }
                 ) {
-                    Text(stringResource(R.string.action_clear))
+                    Text(stringResource(R.string.devcodec_action_clear))
                 }
             }
         }
