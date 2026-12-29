@@ -1,5 +1,6 @@
 package com.jerryteam.nettest.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -89,7 +90,7 @@ fun NetTestScreen(onBack: (() -> Unit)? = null) {
                 title = { Text(stringResource(R.string.title_net_test)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 }
             )

@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jerryteam.joker.R
+import com.jerryteam.joker.core.ui.JokerBackButton
 import com.jerryteam.joker.settings.JokerAppInfo
 import com.jerryteam.joker.settings.JokerAppInfoProvider
 import com.jerryteam.joker.settings.JokerSettingsFormatters
@@ -68,7 +69,7 @@ fun JokerAboutScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.joker_about_title)) },
                 navigationIcon = {
-                    TextButton(onClick = onBack) { Text("←") }
+                    JokerBackButton(onClick = onBack)
                 },
                 actions = {
                     TextButton(

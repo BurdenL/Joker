@@ -1,5 +1,6 @@
 package com.jerryteam.deviceinfo.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -79,7 +80,7 @@ fun DeviceInfoScreen(onBack: (() -> Unit)? = null) {
                 title = { Text(stringResource(R.string.title_device_info)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 },
                 actions = {

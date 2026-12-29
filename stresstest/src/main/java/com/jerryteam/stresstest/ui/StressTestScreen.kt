@@ -1,5 +1,6 @@
 package com.jerryteam.stresstest.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -13,7 +14,6 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -130,7 +130,7 @@ fun StressTestScreen(
                     title = { Text(stringResource(R.string.title_stress_test)) },
                     navigationIcon = {
                         if (onBack != null) {
-                            TextButton(onClick = onBack) { Text("←") }
+                            JokerBackButton(onClick = onBack)
                         }
                     }
                 )

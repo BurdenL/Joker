@@ -27,6 +27,9 @@ final class JokerAndroidDefaults {
         deps.add("implementation", libs.findLibrary("androidx-compose-ui").orElseThrow());
         deps.add("implementation", libs.findLibrary("androidx-compose-ui-graphics").orElseThrow());
         deps.add("implementation", libs.findLibrary("androidx-core-ktx").orElseThrow());
+        if (!":core".equals(project.getPath())) {
+            deps.add("implementation", project.project(":core"));
+        }
         deps.add("testImplementation", libs.findLibrary("junit").orElseThrow());
     }
 }

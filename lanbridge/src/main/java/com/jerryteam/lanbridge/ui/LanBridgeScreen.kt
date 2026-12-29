@@ -1,5 +1,6 @@
 package com.jerryteam.lanbridge.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -98,7 +99,7 @@ fun LanBridgeScreen(onBack: (() -> Unit)? = null) {
                 title = { Text(stringResource(R.string.title_lan_bridge)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 }
             )

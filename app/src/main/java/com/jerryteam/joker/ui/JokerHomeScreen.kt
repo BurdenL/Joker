@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -51,6 +50,7 @@ import com.jerryteam.deviceinfo.ui.DeviceInfoScreen
 import com.jerryteam.displayj.ui.DisplayJScreen
 import com.jerryteam.intentlab.ui.IntentLabScreen
 import com.jerryteam.joker.R
+import com.jerryteam.joker.core.ui.JokerMoreButton
 import com.jerryteam.joker.settings.DashboardLayout
 import com.jerryteam.joker.settings.JokerPreferences
 import com.jerryteam.lanbridge.ui.LanBridgeScreen
@@ -148,13 +148,7 @@ private fun JokerDashboardScreen(
                 },
                 actions = {
                     Box {
-                        TextButton(onClick = { menuExpanded = true }) {
-                            Text(
-                                text = "⋮",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        JokerMoreButton(onClick = { menuExpanded = true })
                         DropdownMenu(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false }

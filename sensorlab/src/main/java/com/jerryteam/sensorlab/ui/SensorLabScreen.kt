@@ -1,5 +1,6 @@
 package com.jerryteam.sensorlab.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -112,7 +113,7 @@ fun SensorLabScreen(onBack: (() -> Unit)? = null) {
                 title = { Text(stringResource(R.string.title_sensor_lab)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 }
             )

@@ -1,5 +1,6 @@
 package com.jerryteam.displayj.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -17,7 +18,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,9 +47,7 @@ fun DisplayJScreen(onBack: (() -> Unit)? = null) {
                 title = { Text(stringResource(R.string.displayj_title)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) {
-                            Text("←")
-                        }
+                        JokerBackButton(onClick = onBack)
                     }
                 }
             )

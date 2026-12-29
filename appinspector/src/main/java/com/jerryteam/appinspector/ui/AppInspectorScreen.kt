@@ -1,5 +1,6 @@
 package com.jerryteam.appinspector.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -160,7 +161,7 @@ private fun AppListScreen(
                 title = { Text(stringResource(R.string.title_app_inspector)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 },
                 actions = {
@@ -376,9 +377,7 @@ private fun AppDetailScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    TextButton(onClick = onBack) {
-                        Text(stringResource(R.string.action_back))
-                    }
+                    JokerBackButton(onClick = onBack)
                 },
                 title = {
                     Text(

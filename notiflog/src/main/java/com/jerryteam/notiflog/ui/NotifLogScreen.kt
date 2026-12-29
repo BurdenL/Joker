@@ -1,5 +1,6 @@
 package com.jerryteam.notiflog.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -146,7 +147,7 @@ fun NotifLogScreen(
             TopAppBar(
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 },
                 title = {

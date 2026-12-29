@@ -1,5 +1,6 @@
 package com.jerryteam.devcodec.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -87,7 +88,7 @@ fun DevCodecScreen(onBack: (() -> Unit)? = null) {
             TopAppBar(
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 },
                 title = {
@@ -279,7 +280,11 @@ private fun HashTab() {
     var uppercase by rememberSaveable { mutableStateOf(false) }
 
     val hashes = remember(input, uppercase) {
-        CodecEngine.computeAllHashes(input, uppercase = uppercase)
+        if (input.isEmpty()) {
+            emptyMap()
+        } else {
+            CodecEngine.computeAllHashes(input, uppercase = uppercase)
+        }
     }
 
     LazyColumn(
@@ -313,6 +318,7 @@ private fun HashTab() {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
+                        enabled = hashes.isNotEmpty(),
                         onClick = {
                             val summary = HashAlgorithm.entries.joinToString("\n") { algo ->
                                 "${algo.jcaName}: ${hashes[algo].orEmpty()}"
@@ -332,30 +338,32 @@ private fun HashTab() {
             }
         }
 
-        item {
-            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = stringResource(R.string.hint_tap_to_copy),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    HashAlgorithm.entries.forEachIndexed { idx, algo ->
-                        val labelRes = when (algo) {
-                            HashAlgorithm.MD5 -> R.string.hash_md5
-                            HashAlgorithm.SHA1 -> R.string.hash_sha1
-                            HashAlgorithm.SHA256 -> R.string.hash_sha256
-                            HashAlgorithm.SHA512 -> R.string.hash_sha512
-                        }
-                        val value = hashes[algo].orEmpty()
-                        CopyableKeyValueRow(
-                            label = stringResource(labelRes),
-                            value = value,
-                            onClick = { copyToClipboard(context, value) }
+        if (hashes.isNotEmpty()) {
+            item {
+                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text(
+                            text = stringResource(R.string.hint_tap_to_copy),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        if (idx < HashAlgorithm.entries.lastIndex) {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        HashAlgorithm.entries.forEachIndexed { idx, algo ->
+                            val labelRes = when (algo) {
+                                HashAlgorithm.MD5 -> R.string.hash_md5
+                                HashAlgorithm.SHA1 -> R.string.hash_sha1
+                                HashAlgorithm.SHA256 -> R.string.hash_sha256
+                                HashAlgorithm.SHA512 -> R.string.hash_sha512
+                            }
+                            val value = hashes[algo].orEmpty()
+                            CopyableKeyValueRow(
+                                label = stringResource(labelRes),
+                                value = value,
+                                onClick = { copyToClipboard(context, value) }
+                            )
+                            if (idx < HashAlgorithm.entries.lastIndex) {
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                            }
                         }
                     }
                 }

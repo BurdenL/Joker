@@ -1,5 +1,6 @@
 package com.jerryteam.intentlab.ui
 
+import com.jerryteam.joker.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -187,7 +188,7 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
                 title = { Text(stringResource(R.string.title_intent_lab)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        TextButton(onClick = onBack) { Text("←") }
+                        JokerBackButton(onClick = onBack)
                     }
                 }
             )
