@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LanBridge</string>
+    <string name="title_lan_bridge">LanBridge</string>
+
+    <string name="tab_bridge">Bridge</string>
+    <string name="tab_files">Files</string>
+    <string name="tab_logs">Logs</string>
+
+    <string name="security_lan_warning">LAN-only HTTP transfer — use on trusted Wi-Fi networks only. Enable the 4-digit PIN for extra access control.</string>
+
+    <string name="server_card_title">Local HTTP Server</string>
+    <string name="server_status_label">Status</string>
+    <string name="server_status_stopped">Stopped</string>
+    <string name="server_status_running">Running</string>
+    <string name="server_status_running_fallback">Running (port %1$d fallback)</string>
+    <string name="server_status_error">Failed to start server</string>
+    <string name="server_port_label">Port</string>
+    <string name="server_port_hint">1024–65535</string>
+    <string name="server_action_start">Start Server</string>
+    <string name="server_action_stop">Stop Server</string>
+    <string name="server_action_copy_url">Copy URL</string>
+    <string name="server_action_refresh_ip">Refresh IP</string>
+    <string name="server_url_label">Browser URL</string>
+    <string name="server_no_lan_ip">No LAN IPv4 address detected — connect to Wi-Fi</string>
+    <string name="server_open_browser_hint">Open this URL in a browser on any device connected to the same Wi-Fi.</string>
+    <string name="server_pin_toggle_label">Require 4-digit PIN</string>
+    <string name="server_pin_value_label">Current PIN</string>
+    <string name="server_pin_regenerate">New PIN</string>
+    <string name="server_url_copied">Server URL copied</string>
+    <string name="server_url_clip_label">LanBridge URL</string>
+    <string name="server_invalid_port">Enter a valid port between 1024 and 65535</string>
+
+    <string name="text_board_title">Shared Text &amp; Clipboard</string>
+    <string name="text_board_hint">Type or paste text to sync with connected browsers…</string>
+    <string name="text_action_paste">Paste</string>
+    <string name="text_action_send">Sync to Board</string>
+    <string name="text_action_copy">Copy</string>
+    <string name="text_action_clear">Clear</string>
+    <string name="text_updated_toast">Shared text updated</string>
+    <string name="text_copied_toast">Text copied to clipboard</string>
+    <string name="text_clipboard_empty">Clipboard has no text</string>
+    <string name="text_clip_label">LanBridge Text</string>
+
+    <string name="files_card_title">Shared &amp; Received Files</string>
+    <string name="files_count_summary">Total files: %1$d</string>
+    <string name="files_action_add">Add File</string>
+    <string name="files_action_open">Open</string>
+    <string name="files_action_delete">Delete</string>
+    <string name="files_empty">No files yet. Upload from a browser or tap Add File to share from this device.</string>
+    <string name="files_added_toast">Added %1$s</string>
+    <string name="files_add_failed_toast">Could not import selected file</string>
+    <string name="files_open_no_app">No app available to open this file type</string>
+    <string name="files_deleted_toast">Deleted %1$s</string>
+
+    <string name="logs_card_title">Recent Transfer Logs</string>
+    <string name="logs_action_clear">Clear</string>
+    <string name="logs_empty">No transfer activity yet.</string>
+    <string name="log_server_started">Server started at %1$s</string>
+    <string name="log_server_stopped">Server stopped</string>
+    <string name="log_text_received">Browser updated text (%1$s)</string>
+    <string name="log_text_updated">Phone updated text (%1$s)</string>
+    <string name="log_file_uploaded">Browser uploaded %1$s</string>
+    <string name="log_file_downloaded">Browser downloaded %1$s</string>
+    <string name="log_file_deleted">Deleted %1$s</string>
+    <string name="log_file_added_local">Added from phone: %1$s</string>
+    <string name="log_auth_failed">Blocked unauthorized request (%1$s)</string>
+
+    <string name="web_subtitle">LAN Text &amp; File Quick Transfer</string>
+    <string name="web_pin_prompt">Enter the 4-digit PIN shown on your phone</string>
+    <string name="web_pin_placeholder">4-digit PIN</string>
+    <string name="web_pin_unlock">Unlock</string>
+    <string name="web_pin_invalid">Invalid PIN. Check the PIN on your phone and retry.</string>
+    <string name="web_text_title">Shared Text Board</string>
+    <string name="web_text_placeholder">Write or paste text to send to your phone…</string>
+    <string name="web_text_send">Send to Phone</string>
+    <string name="web_text_refresh">Refresh</string>
+    <string name="web_text_copy">Copy</string>
+    <string name="web_text_saved">Synced with phone</string>
+    <string name="web_text_copied">Copied</string>
+    <string name="web_upload_title">Upload Files to Phone</string>
+    <string name="web_upload_drop_hint">Drop files here or click to select</string>
+    <string name="web_upload_choose">Choose Files</string>
+    <string name="web_upload_uploading">Uploading…</string>
+    <string name="web_upload_done">Upload complete</string>
+    <string name="web_upload_failed">Upload failed</string>
+    <string name="web_files_title">Shared Files</string>
+    <string name="web_files_empty">No files shared yet.</string>
+    <string name="web_files_download">Download</string>
+    <string name="web_files_delete">Delete</string>
+    <string name="web_lan_notice">Local network HTTP transfer only — files stay on your LAN.</string>
+</resources>

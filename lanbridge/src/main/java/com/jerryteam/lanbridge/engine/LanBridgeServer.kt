@@ -1,0 +1,589 @@
+package com.jerryteam.lanbridge.engine
+
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.charset.StandardCharsets
+import java.util.Collections
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
+
+data class SharedFileItem(
+    val name: String,
+    val sizeBytes: Long,
+    val lastModifiedMs: Long
+)
+
+enum class TransferLogAction {
+    SERVER_STARTED,
+    SERVER_STOPPED,
+    TEXT_RECEIVED,
+    TEXT_UPDATED,
+    FILE_UPLOADED,
+    FILE_DOWNLOADED,
+    FILE_DELETED,
+    FILE_ADDED_LOCAL,
+    AUTH_FAILED
+}
+
+data class TransferLogEntry(
+    val id: Long,
+    val timestampMs: Long,
+    val action: TransferLogAction,
+    val detail: String = ""
+)
+
+sealed interface ServerStatus {
+    data object Stopped : ServerStatus
+    data class Running(
+        val ipAddress: String?,
+        val port: Int,
+        val fallbackUsed: Boolean
+    ) : ServerStatus
+    data class Error(val detail: String) : ServerStatus
+}
+
+class LanBridgeServer(private val appContext: Context) {
+
+    val storageDir: File = File(appContext.filesDir, STORAGE_DIR_NAME).apply { mkdirs() }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val running = AtomicBoolean(false)
+    private val logIdGen = AtomicLong(1L)
+    private val activeSockets = Collections.synchronizedSet(mutableSetOf<Socket>())
+
+    @Volatile
+    private var serverSocket: ServerSocket? = null
+
+    @Volatile
+    private var pinEnabled: Boolean = false
+
+    @Volatile
+    private var pinCode: String = LanBridgeUtils.generatePin()
+
+    private val _status = MutableStateFlow<ServerStatus>(ServerStatus.Stopped)
+    val status: StateFlow<ServerStatus> = _status.asStateFlow()
+
+    private val _sharedText = MutableStateFlow("")
+    val sharedText: StateFlow<String> = _sharedText.asStateFlow()
+
+    private val _files = MutableStateFlow<List<SharedFileItem>>(emptyList())
+    val files: StateFlow<List<SharedFileItem>> = _files.asStateFlow()
+
+    private val _logs = MutableStateFlow<List<TransferLogEntry>>(emptyList())
+    val logs: StateFlow<List<TransferLogEntry>> = _logs.asStateFlow()
+
+    private val _pinState = MutableStateFlow(pinEnabled to pinCode)
+    val pinState: StateFlow<Pair<Boolean, String>> = _pinState.asStateFlow()
+
+    init {
+        refreshFileList()
+    }
+
+    fun setPinEnabled(enabled: Boolean) {
+        pinEnabled = enabled
+        _pinState.value = pinEnabled to pinCode
+    }
+
+    fun regeneratePin(): String {
+        val next = LanBridgeUtils.generatePin()
+        pinCode = next
+        _pinState.value = pinEnabled to pinCode
+        return next
+    }
+
+    fun updateTextFromPhone(text: String) {
+        _sharedText.value = text
+        appendLog(TransferLogAction.TEXT_UPDATED, LanBridgeUtils.formatByteSize(text.toByteArray(StandardCharsets.UTF_8).size.toLong()))
+    }
+
+    fun clearLogs() {
+        _logs.value = emptyList()
+    }
+
+    fun refreshIpAddress() {
+        val current = _status.value
+        if (current is ServerStatus.Running) {
+            _status.value = current.copy(ipAddress = LocalNetworkHelper.findLocalIpv4Address())
+        }
+    }
+
+    fun refreshFileList() {
+        storageDir.mkdirs()
+        val list = storageDir.listFiles()
+            ?.filter { it.isFile && !it.name.endsWith(TEMP_SUFFIX) }
+            ?.sortedByDescending { it.lastModified() }
+            ?.map {
+                SharedFileItem(
+                    name = it.name,
+                    sizeBytes = it.length(),
+                    lastModifiedMs = it.lastModified()
+                )
+            }
+            ?: emptyList()
+        _files.value = list
+    }
+
+    fun deleteFileByName(name: String): Boolean {
+        val safeFile = LanBridgeUtils.resolveSafeFile(storageDir, name) ?: return false
+        val deleted = safeFile.exists() && safeFile.isFile && safeFile.delete()
+        if (deleted) {
+            refreshFileList()
+            appendLog(TransferLogAction.FILE_DELETED, safeFile.name)
+        }
+        return deleted
+    }
+
+    fun importLocalFile(displayName: String, input: InputStream): String? {
+        storageDir.mkdirs()
+        val safeName = LanBridgeUtils.sanitizeFileName(displayName) ?: "shared_file.bin"
+        val target = LanBridgeUtils.uniqueTargetFile(storageDir, safeName)
+        val tempFile = File(storageDir, "${target.name}.$TEMP_SUFFIX")
+        return try {
+            FileOutputStream(tempFile).use { out ->
+                val buffer = ByteArray(STREAM_BUFFER_SIZE)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    out.write(buffer, 0, read)
+                }
+                out.flush()
+            }
+            if (!tempFile.renameTo(target)) {
+                tempFile.copyTo(target, overwrite = true)
+                tempFile.delete()
+            }
+            refreshFileList()
+            appendLog(
+                TransferLogAction.FILE_ADDED_LOCAL,
+                "${target.name} (${LanBridgeUtils.formatByteSize(target.length())})"
+            )
+            target.name
+        } catch (_: Exception) {
+            tempFile.delete()
+            null
+        }
+    }
+
+    fun start(preferredPort: Int) {
+        if (!running.compareAndSet(false, true)) return
+
+        scope.launch {
+            try {
+                val (boundSocket, fallbackUsed) = bindWithFallback(preferredPort)
+                serverSocket = boundSocket
+                val ip = LocalNetworkHelper.findLocalIpv4Address()
+                val actualPort = boundSocket.localPort
+                _status.value = ServerStatus.Running(
+                    ipAddress = ip,
+                    port = actualPort,
+                    fallbackUsed = fallbackUsed
+                )
+                val endpoint = if (ip != null) "http://$ip:$actualPort" else ":$actualPort"
+                appendLog(TransferLogAction.SERVER_STARTED, endpoint)
+
+                while (running.get() && !boundSocket.isClosed) {
+                    val client = try {
+                        boundSocket.accept()
+                    } catch (_: IOException) {
+                        break
+                    }
+                    activeSockets.add(client)
+                    scope.launch {
+                        try {
+                            handleClient(client)
+                        } catch (_: Exception) {
+                            // Client disconnected or malformed socket I/O
+                        } finally {
+                            activeSockets.remove(client)
+                            runCatching { client.close() }
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                running.set(false)
+                _status.value = ServerStatus.Error(e.message ?: e.javaClass.simpleName)
+            }
+        }
+    }
+
+    fun stop() {
+        val wasRunning = running.getAndSet(false)
+        runCatching { serverSocket?.close() }
+        serverSocket = null
+        synchronized(activeSockets) {
+            activeSockets.forEach { runCatching { it.close() } }
+            activeSockets.clear()
+        }
+        _status.value = ServerStatus.Stopped
+        if (wasRunning) {
+            appendLog(TransferLogAction.SERVER_STOPPED, "")
+        }
+    }
+
+    private fun bindWithFallback(preferredPort: Int): Pair<ServerSocket, Boolean> {
+        val safeStart = preferredPort.coerceIn(1024, 65535)
+        for (offset in 0..20) {
+            val candidate = safeStart + offset
+            if (candidate > 65535) break
+            try {
+                val ss = ServerSocket()
+                ss.reuseAddress = true
+                ss.bind(InetSocketAddress(candidate))
+                return ss to (offset > 0)
+            } catch (_: IOException) {
+                // Port busy, try next port
+            }
+        }
+        val ephemeral = ServerSocket()
+        ephemeral.reuseAddress = true
+        ephemeral.bind(InetSocketAddress(0))
+        return ephemeral to true
+    }
+
+    private fun handleClient(socket: Socket) {
+        socket.soTimeout = SOCKET_TIMEOUT_MS
+        val input = BufferedInputStream(socket.getInputStream(), STREAM_BUFFER_SIZE)
+        val output = BufferedOutputStream(socket.getOutputStream(), STREAM_BUFFER_SIZE)
+
+        val headerLines = readHeaderLines(input) ?: return
+        val request = LanBridgeUtils.parseHttpRequestHead(headerLines)
+        if (request == null) {
+            writeTextResponse(output, 400, "Bad Request", "text/plain; charset=utf-8", "Bad Request")
+            return
+        }
+
+        val path = request.path
+        if (path == "/" || path == "/index.html") {
+            if (request.method != "GET" && request.method != "HEAD") {
+                writeTextResponse(output, 405, "Method Not Allowed", "text/plain; charset=utf-8", "Method Not Allowed")
+                return
+            }
+            val html = LanBridgeWebPage.render(appContext, pinEnabled)
+            writeTextResponse(
+                output = output,
+                statusCode = 200,
+                statusText = "OK",
+                contentType = "text/html; charset=utf-8",
+                body = if (request.method == "HEAD") "" else html,
+                explicitContentLength = html.toByteArray(StandardCharsets.UTF_8).size.toLong()
+            )
+            return
+        }
+
+        if (!isAuthorized(request)) {
+            val clientIp = socket.inetAddress?.hostAddress.orEmpty()
+            appendLog(TransferLogAction.AUTH_FAILED, clientIp)
+            writeJsonResponse(output, 401, "Unauthorized", """{"error":"unauthorized"}""")
+            return
+        }
+
+        when {
+            path == "/api/text" && request.method == "GET" -> {
+                val escaped = LanBridgeUtils.escapeJson(_sharedText.value)
+                writeJsonResponse(output, 200, "OK", """{"text":"$escaped"}""")
+            }
+
+            path == "/api/text" && request.method == "POST" -> {
+                handlePostText(request, input, output)
+            }
+
+            path == "/api/files" && request.method == "GET" -> {
+                refreshFileList()
+                val itemsJson = _files.value.joinToString(",") { item ->
+                    val nameEsc = LanBridgeUtils.escapeJson(item.name)
+                    """{"name":"$nameEsc","size":${item.sizeBytes},"modified":${item.lastModifiedMs}}"""
+                }
+                writeJsonResponse(output, 200, "OK", """{"files":[$itemsJson]}""")
+            }
+
+            path == "/upload" && request.method == "POST" -> {
+                handleUpload(request, input, output)
+            }
+
+            path.startsWith("/files/") && (request.method == "GET" || request.method == "HEAD") -> {
+                val rawSegment = path.removePrefix("/files/")
+                val decodedName = LanBridgeUtils.decodeUrlPathSegment(rawSegment)
+                handleFileDownload(decodedName, request.method == "HEAD", output)
+            }
+
+            path.startsWith("/files/") && request.method == "DELETE" -> {
+                val rawSegment = path.removePrefix("/files/")
+                val decodedName = LanBridgeUtils.decodeUrlPathSegment(rawSegment)
+                if (deleteFileByName(decodedName)) {
+                    writeJsonResponse(output, 200, "OK", """{"deleted":true}""")
+                } else {
+                    writeJsonResponse(output, 404, "Not Found", """{"error":"not_found"}""")
+                }
+            }
+
+            else -> {
+                writeJsonResponse(output, 404, "Not Found", """{"error":"not_found"}""")
+            }
+        }
+    }
+
+    private fun isAuthorized(request: ParsedHttpRequest): Boolean {
+        if (!pinEnabled) return true
+        val supplied = request.headers["x-lanbridge-pin"]
+            ?: request.queryParams["pin"]
+            ?: ""
+        return supplied == pinCode
+    }
+
+    private fun handlePostText(
+        request: ParsedHttpRequest,
+        input: InputStream,
+        output: OutputStream
+    ) {
+        val contentLength = request.headers["content-length"]?.toLongOrNull()
+        if (contentLength == null || contentLength < 0L) {
+            writeJsonResponse(output, 411, "Length Required", """{"error":"length_required"}""")
+            return
+        }
+        if (contentLength > MAX_TEXT_BYTES) {
+            writeJsonResponse(output, 413, "Payload Too Large", """{"error":"payload_too_large"}""")
+            return
+        }
+        val bytes = readExactBytes(input, contentLength.toInt())
+        if (bytes == null) {
+            writeJsonResponse(output, 400, "Bad Request", """{"error":"incomplete_body"}""")
+            return
+        }
+        val text = String(bytes, StandardCharsets.UTF_8)
+        _sharedText.value = text
+        appendLog(TransferLogAction.TEXT_RECEIVED, LanBridgeUtils.formatByteSize(contentLength))
+        writeJsonResponse(output, 200, "OK", """{"ok":true,"bytes":$contentLength}""")
+    }
+
+    private fun handleUpload(
+        request: ParsedHttpRequest,
+        input: InputStream,
+        output: OutputStream
+    ) {
+        val contentLength = request.headers["content-length"]?.toLongOrNull()
+        if (contentLength == null || contentLength < 0L) {
+            writeJsonResponse(output, 411, "Length Required", """{"error":"length_required"}""")
+            return
+        }
+        if (contentLength > MAX_UPLOAD_BYTES) {
+            writeJsonResponse(output, 413, "Payload Too Large", """{"error":"file_too_large"}""")
+            return
+        }
+
+        val rawName = request.queryParams["name"]
+            ?: request.headers["x-filename"]?.let { LanBridgeUtils.decodeQueryComponent(it) }
+        val safeName = LanBridgeUtils.sanitizeFileName(rawName)
+        if (safeName == null) {
+            writeJsonResponse(output, 400, "Bad Request", """{"error":"invalid_filename"}""")
+            return
+        }
+
+        storageDir.mkdirs()
+        val target = LanBridgeUtils.uniqueTargetFile(storageDir, safeName)
+        val verifiedTarget = LanBridgeUtils.resolveSafeFile(storageDir, target.name)
+        if (verifiedTarget == null) {
+            writeJsonResponse(output, 400, "Bad Request", """{"error":"invalid_path"}""")
+            return
+        }
+
+        val tempFile = File(storageDir, "${verifiedTarget.name}.$TEMP_SUFFIX")
+        try {
+            var remaining = contentLength
+            val buffer = ByteArray(STREAM_BUFFER_SIZE)
+            FileOutputStream(tempFile).use { fileOut ->
+                while (remaining > 0L) {
+                    val toRead = minOf(buffer.size.toLong(), remaining).toInt()
+                    val read = input.read(buffer, 0, toRead)
+                    if (read <= 0) {
+                        throw IOException("Unexpected EOF during upload")
+                    }
+                    fileOut.write(buffer, 0, read)
+                    remaining -= read
+                }
+                fileOut.flush()
+            }
+
+            if (!tempFile.renameTo(verifiedTarget)) {
+                tempFile.copyTo(verifiedTarget, overwrite = true)
+                tempFile.delete()
+            }
+
+            refreshFileList()
+            appendLog(
+                TransferLogAction.FILE_UPLOADED,
+                "${verifiedTarget.name} (${LanBridgeUtils.formatByteSize(contentLength)})"
+            )
+            val escapedName = LanBridgeUtils.escapeJson(verifiedTarget.name)
+            writeJsonResponse(output, 200, "OK", """{"name":"$escapedName","size":$contentLength}""")
+        } catch (_: IOException) {
+            tempFile.delete()
+            writeJsonResponse(output, 500, "Internal Server Error", """{"error":"upload_failed"}""")
+        }
+    }
+
+    private fun handleFileDownload(
+        decodedName: String,
+        headOnly: Boolean,
+        output: OutputStream
+    ) {
+        val safeFile = LanBridgeUtils.resolveSafeFile(storageDir, decodedName)
+        if (safeFile == null || !safeFile.exists() || !safeFile.isFile) {
+            writeJsonResponse(output, 404, "Not Found", """{"error":"not_found"}""")
+            return
+        }
+
+        val length = safeFile.length()
+        val mime = LanBridgeUtils.guessMimeType(safeFile.name)
+        val asciiFallback = safeFile.name.map { if (it.code in 0x20..0x7E && it != '"' && it != '\\') it else '_' }.joinToString("")
+        val utf8Encoded = LanBridgeUtils.encodeUrlPathSegment(safeFile.name)
+
+        val headers = buildString {
+            append("HTTP/1.1 200 OK\r\n")
+            append("Content-Type: ").append(mime).append("\r\n")
+            append("Content-Length: ").append(length).append("\r\n")
+            append("Content-Disposition: attachment; filename=\"").append(asciiFallback)
+                .append("\"; filename*=UTF-8''").append(utf8Encoded).append("\r\n")
+            append("Cache-Control: no-store\r\n")
+            append("Connection: close\r\n\r\n")
+        }
+        output.write(headers.toByteArray(StandardCharsets.US_ASCII))
+        if (!headOnly) {
+            FileInputStream(safeFile).use { fileIn ->
+                val buffer = ByteArray(STREAM_BUFFER_SIZE)
+                while (true) {
+                    val read = fileIn.read(buffer)
+                    if (read <= 0) break
+                    output.write(buffer, 0, read)
+                }
+            }
+            appendLog(
+                TransferLogAction.FILE_DOWNLOADED,
+                "${safeFile.name} (${LanBridgeUtils.formatByteSize(length)})"
+            )
+        }
+        output.flush()
+    }
+
+    private fun readHeaderLines(input: InputStream): List<String>? {
+        val lines = ArrayList<String>(16)
+        while (lines.size < MAX_HEADER_LINES) {
+            val line = readAsciiLine(input) ?: return if (lines.isEmpty()) null else lines
+            if (line.isEmpty()) break
+            lines.add(line)
+        }
+        return if (lines.isEmpty()) null else lines
+    }
+
+    private fun readAsciiLine(input: InputStream): String? {
+        val out = ByteArrayOutputStream(128)
+        var count = 0
+        while (count < MAX_HEADER_LINE_LENGTH) {
+            val b = input.read()
+            if (b == -1) {
+                return if (out.size() == 0) null else String(out.toByteArray(), StandardCharsets.ISO_8859_1)
+            }
+            if (b == '\n'.code) {
+                val bytes = out.toByteArray()
+                val len = if (bytes.isNotEmpty() && bytes[bytes.lastIndex] == '\r'.code.toByte()) {
+                    bytes.size - 1
+                } else {
+                    bytes.size
+                }
+                return String(bytes, 0, len, StandardCharsets.ISO_8859_1)
+            }
+            out.write(b)
+            count++
+        }
+        return null
+    }
+
+    private fun readExactBytes(input: InputStream, length: Int): ByteArray? {
+        val data = ByteArray(length)
+        var offset = 0
+        while (offset < length) {
+            val read = input.read(data, offset, length - offset)
+            if (read <= 0) return null
+            offset += read
+        }
+        return data
+    }
+
+    private fun writeJsonResponse(
+        output: OutputStream,
+        statusCode: Int,
+        statusText: String,
+        json: String
+    ) {
+        writeTextResponse(output, statusCode, statusText, "application/json; charset=utf-8", json)
+    }
+
+    private fun writeTextResponse(
+        output: OutputStream,
+        statusCode: Int,
+        statusText: String,
+        contentType: String,
+        body: String,
+        explicitContentLength: Long? = null
+    ) {
+        val bodyBytes = body.toByteArray(StandardCharsets.UTF_8)
+        val contentLength = explicitContentLength ?: bodyBytes.size.toLong()
+        val head = buildString {
+            append("HTTP/1.1 ").append(statusCode).append(' ').append(statusText).append("\r\n")
+            append("Content-Type: ").append(contentType).append("\r\n")
+            append("Content-Length: ").append(contentLength).append("\r\n")
+            append("Cache-Control: no-store\r\n")
+            append("Connection: close\r\n\r\n")
+        }
+        output.write(head.toByteArray(StandardCharsets.US_ASCII))
+        if (bodyBytes.isNotEmpty()) {
+            output.write(bodyBytes)
+        }
+        output.flush()
+    }
+
+    private fun appendLog(action: TransferLogAction, detail: String) {
+        val entry = TransferLogEntry(
+            id = logIdGen.getAndIncrement(),
+            timestampMs = System.currentTimeMillis(),
+            action = action,
+            detail = detail
+        )
+        val current = _logs.value
+        val updated = ArrayList<TransferLogEntry>(minOf(current.size + 1, MAX_LOG_ENTRIES))
+        updated.add(entry)
+        for (i in 0 until minOf(current.size, MAX_LOG_ENTRIES - 1)) {
+            updated.add(current[i])
+        }
+        _logs.value = updated
+    }
+
+    companion object {
+        private const val STORAGE_DIR_NAME = "lanbridge_files"
+        private const val TEMP_SUFFIX = "lanbridge.tmp"
+        private const val STREAM_BUFFER_SIZE = 16 * 1024
+        private const val SOCKET_TIMEOUT_MS = 30_000
+        private const val MAX_HEADER_LINES = 64
+        private const val MAX_HEADER_LINE_LENGTH = 8 * 1024
+        private const val MAX_TEXT_BYTES = 1024L * 1024L
+        private const val MAX_UPLOAD_BYTES = 2L * 1024L * 1024L * 1024L
+        private const val MAX_LOG_ENTRIES = 60
+    }
+}

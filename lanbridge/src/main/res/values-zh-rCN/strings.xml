@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">局域网快传</string>
+    <string name="title_lan_bridge">局域网快传</string>
+
+    <string name="tab_bridge">传输服务</string>
+    <string name="tab_files">文件列表</string>
+    <string name="tab_logs">传输日志</string>
+
+    <string name="security_lan_warning">仅限局域网 HTTP 传输 — 请仅在受信任的 Wi-Fi 网络中使用，可开启 4 位 PIN 码增强访问控制。</string>
+
+    <string name="server_card_title">本地 HTTP 服务</string>
+    <string name="server_status_label">状态</string>
+    <string name="server_status_stopped">已停止</string>
+    <string name="server_status_running">运行中</string>
+    <string name="server_status_running_fallback">运行中（已自动切换至端口 %1$d）</string>
+    <string name="server_status_error">服务启动失败</string>
+    <string name="server_port_label">端口</string>
+    <string name="server_port_hint">1024–65535</string>
+    <string name="server_action_start">启动服务</string>
+    <string name="server_action_stop">停止服务</string>
+    <string name="server_action_copy_url">复制地址</string>
+    <string name="server_action_refresh_ip">刷新 IP</string>
+    <string name="server_url_label">浏览器访问地址</string>
+    <string name="server_no_lan_ip">未检测到局域网 IPv4 地址 — 请连接 Wi-Fi</string>
+    <string name="server_open_browser_hint">在同一 Wi-Fi 下的电脑或其他设备浏览器中打开此地址即可互传。</string>
+    <string name="server_pin_toggle_label">启用 4 位 PIN 访问保护</string>
+    <string name="server_pin_value_label">当前 PIN</string>
+    <string name="server_pin_regenerate">更换 PIN</string>
+    <string name="server_url_copied">服务地址已复制</string>
+    <string name="server_url_clip_label">局域网快传地址</string>
+    <string name="server_invalid_port">请输入 1024 至 65535 之间的有效端口号</string>
+
+    <string name="text_board_title">共享文本与剪贴板</string>
+    <string name="text_board_hint">输入或粘贴文本以与电脑浏览器实时同步…</string>
+    <string name="text_action_paste">粘贴</string>
+    <string name="text_action_send">同步到共享板</string>
+    <string name="text_action_copy">复制</string>
+    <string name="text_action_clear">清空</string>
+    <string name="text_updated_toast">共享文本已更新</string>
+    <string name="text_copied_toast">文本已复制到剪贴板</string>
+    <string name="text_clipboard_empty">剪贴板中没有文本</string>
+    <string name="text_clip_label">局域网快传文本</string>
+
+    <string name="files_card_title">共享与接收的文件</string>
+    <string name="files_count_summary">文件总数：%1$d</string>
+    <string name="files_action_add">添加文件</string>
+    <string name="files_action_open">打开</string>
+    <string name="files_action_delete">删除</string>
+    <string name="files_empty">暂无文件。可在电脑浏览器上传文件，或点击“添加文件”从手机共享。</string>
+    <string name="files_added_toast">已添加 %1$s</string>
+    <string name="files_add_failed_toast">无法导入所选文件</string>
+    <string name="files_open_no_app">没有可用于打开此文件类型的应用</string>
+    <string name="files_deleted_toast">已删除 %1$s</string>
+
+    <string name="logs_card_title">最近传输日志</string>
+    <string name="logs_action_clear">清空</string>
+    <string name="logs_empty">暂无传输记录。</string>
+    <string name="log_server_started">服务已启动：%1$s</string>
+    <string name="log_server_stopped">服务已停止</string>
+    <string name="log_text_received">浏览器更新了文本（%1$s）</string>
+    <string name="log_text_updated">手机更新了文本（%1$s）</string>
+    <string name="log_file_uploaded">浏览器上传了 %1$s</string>
+    <string name="log_file_downloaded">浏览器下载了 %1$s</string>
+    <string name="log_file_deleted">已删除 %1$s</string>
+    <string name="log_file_added_local">手机添加了 %1$s</string>
+    <string name="log_auth_failed">拦截了未授权请求（%1$s）</string>
+
+    <string name="web_subtitle">局域网文本与文件快传</string>
+    <string name="web_pin_prompt">请输入手机上显示的 4 位 PIN 码</string>
+    <string name="web_pin_placeholder">4 位 PIN 码</string>
+    <string name="web_pin_unlock">解锁</string>
+    <string name="web_pin_invalid">PIN 码错误，请核对手机上的 PIN 码后重试。</string>
+    <string name="web_text_title">共享文本板</string>
+    <string name="web_text_placeholder">输入或粘贴文本并发送到手机…</string>
+    <string name="web_text_send">发送到手机</string>
+    <string name="web_text_refresh">刷新</string>
+    <string name="web_text_copy">复制</string>
+    <string name="web_text_saved">已同步到手机</string>
+    <string name="web_text_copied">已复制</string>
+    <string name="web_upload_title">上传文件到手机</string>
+    <string name="web_upload_drop_hint">拖拽文件到此处，或点击选择文件</string>
+    <string name="web_upload_choose">选择文件</string>
+    <string name="web_upload_uploading">正在上传…</string>
+    <string name="web_upload_done">上传完成</string>
+    <string name="web_upload_failed">上传失败</string>
+    <string name="web_files_title">共享文件列表</string>
+    <string name="web_files_empty">暂无共享文件。</string>
+    <string name="web_files_download">下载</string>
+    <string name="web_files_delete">删除</string>
+    <string name="web_lan_notice">仅限本地局域网 HTTP 传输，数据不会经过外部服务器。</string>
+</resources>

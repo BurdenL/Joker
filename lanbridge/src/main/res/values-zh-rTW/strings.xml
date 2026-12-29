@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">區域網路快傳</string>
+    <string name="title_lan_bridge">區域網路快傳</string>
+
+    <string name="tab_bridge">傳輸服務</string>
+    <string name="tab_files">檔案清單</string>
+    <string name="tab_logs">傳輸紀錄</string>
+
+    <string name="security_lan_warning">僅限區域網路 HTTP 傳輸 — 請僅於受信任的 Wi-Fi 網路使用，可啟用 4 位數 PIN 碼強化存取控制。</string>
+
+    <string name="server_card_title">本機 HTTP 伺服器</string>
+    <string name="server_status_label">狀態</string>
+    <string name="server_status_stopped">已停止</string>
+    <string name="server_status_running">執行中</string>
+    <string name="server_status_running_fallback">執行中（已自動改用連接埠 %1$d）</string>
+    <string name="server_status_error">伺服器啟動失敗</string>
+    <string name="server_port_label">連接埠</string>
+    <string name="server_port_hint">1024–65535</string>
+    <string name="server_action_start">啟動伺服器</string>
+    <string name="server_action_stop">停止伺服器</string>
+    <string name="server_action_copy_url">複製網址</string>
+    <string name="server_action_refresh_ip">重新整理 IP</string>
+    <string name="server_url_label">瀏覽器連線網址</string>
+    <string name="server_no_lan_ip">未偵測到區域網路 IPv4 位址 — 請連線至 Wi-Fi</string>
+    <string name="server_open_browser_hint">在同一 Wi-Fi 下的電腦或其他裝置瀏覽器開啟此網址即可互傳。</string>
+    <string name="server_pin_toggle_label">啟用 4 位數 PIN 存取保護</string>
+    <string name="server_pin_value_label">目前 PIN</string>
+    <string name="server_pin_regenerate">更換 PIN</string>
+    <string name="server_url_copied">伺服器網址已複製</string>
+    <string name="server_url_clip_label">區域網路快傳網址</string>
+    <string name="server_invalid_port">請輸入 1024 至 65535 之間的有效連接埠號</string>
+
+    <string name="text_board_title">共用文字與剪貼簿</string>
+    <string name="text_board_hint">輸入或貼上文字，與電腦瀏覽器即時同步…</string>
+    <string name="text_action_paste">貼上</string>
+    <string name="text_action_send">同步至共用板</string>
+    <string name="text_action_copy">複製</string>
+    <string name="text_action_clear">清除</string>
+    <string name="text_updated_toast">共用文字已更新</string>
+    <string name="text_copied_toast">文字已複製到剪貼簿</string>
+    <string name="text_clipboard_empty">剪貼簿中沒有文字</string>
+    <string name="text_clip_label">區域網路快傳文字</string>
+
+    <string name="files_card_title">共用與接收的檔案</string>
+    <string name="files_count_summary">檔案總數：%1$d</string>
+    <string name="files_action_add">新增檔案</string>
+    <string name="files_action_open">開啟</string>
+    <string name="files_action_delete">刪除</string>
+    <string name="files_empty">尚無檔案。可從電腦瀏覽器上傳檔案，或點擊「新增檔案」從手機分享。</string>
+    <string name="files_added_toast">已新增 %1$s</string>
+    <string name="files_add_failed_toast">無法匯入所選檔案</string>
+    <string name="files_open_no_app">沒有可用來開啟此檔案類型的應用程式</string>
+    <string name="files_deleted_toast">已刪除 %1$s</string>
+
+    <string name="logs_card_title">近期傳輸紀錄</string>
+    <string name="logs_action_clear">清除</string>
+    <string name="logs_empty">尚無傳輸紀錄。</string>
+    <string name="log_server_started">伺服器已啟動：%1$s</string>
+    <string name="log_server_stopped">伺服器已停止</string>
+    <string name="log_text_received">瀏覽器更新了文字（%1$s）</string>
+    <string name="log_text_updated">手機更新了文字（%1$s）</string>
+    <string name="log_file_uploaded">瀏覽器上傳了 %1$s</string>
+    <string name="log_file_downloaded">瀏覽器下載了 %1$s</string>
+    <string name="log_file_deleted">已刪除 %1$s</string>
+    <string name="log_file_added_local">手機新增了 %1$s</string>
+    <string name="log_auth_failed">已攔截未授權請求（%1$s）</string>
+
+    <string name="web_subtitle">區域網路文字與檔案快傳</string>
+    <string name="web_pin_prompt">請輸入手機畫面顯示的 4 位數 PIN 碼</string>
+    <string name="web_pin_placeholder">4 位數 PIN 碼</string>
+    <string name="web_pin_unlock">解鎖</string>
+    <string name="web_pin_invalid">PIN 碼不正確，請確認手機上的 PIN 碼後重試。</string>
+    <string name="web_text_title">共用文字板</string>
+    <string name="web_text_placeholder">輸入或貼上文字並傳送至手機…</string>
+    <string name="web_text_send">傳送至手機</string>
+    <string name="web_text_refresh">重新整理</string>
+    <string name="web_text_copy">複製</string>
+    <string name="web_text_saved">已同步至手機</string>
+    <string name="web_text_copied">已複製</string>
+    <string name="web_upload_title">上傳檔案至手機</string>
+    <string name="web_upload_drop_hint">拖曳檔案到此處，或點擊選擇檔案</string>
+    <string name="web_upload_choose">選擇檔案</string>
+    <string name="web_upload_uploading">正在上傳…</string>
+    <string name="web_upload_done">上傳完成</string>
+    <string name="web_upload_failed">上傳失敗</string>
+    <string name="web_files_title">共用檔案清單</string>
+    <string name="web_files_empty">尚無共用檔案。</string>
+    <string name="web_files_download">下載</string>
+    <string name="web_files_delete">刪除</string>
+    <string name="web_lan_notice">僅限本機區域網路 HTTP 傳輸，資料不會經過外部伺服器。</string>
+</resources>
