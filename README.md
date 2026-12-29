@@ -1,22 +1,25 @@
-# Joker
+# Joker盒子（JokerBox）
+
+> **语言 / Language**: **简体中文** | [English](doc/README.en.md) | [繁體中文（台灣）](doc/README.zh-TW.md)
 
 面向测试机与日常调试场景的 Android 多模块工具集。
 
 ## 模块概览
 
-本项目采用 **「`app` 主应用 + `core` 公共库 + `feature/*` 11 个独立功能库 + `build-logic` 约定插件」** 架构：所有功能模块高内聚拆分、零重复代码，最终由 `:app` 统一聚合打包为单个全功能 **Joker** APK，支持英文（默认）、简体中文（中国大陆）与繁體中文（台灣）三语切换。
+本项目采用 **「`app` 主应用 + `core` 公共库 + `feature/*` 11 个独立功能库 + `build-logic` 约定插件」** 架构：所有功能模块高内聚拆分、零重复代码，最终由 `:app` 统一聚合打包为单个全功能 **Joker盒子（JokerBox）** APK（`com.jerryteam.jokerbox`），支持英文（默认）、简体中文（中国大陆）与繁體中文（台灣）三语切换。
 
 ```text
 Joker/
-├── app/           # 唯一主应用入口（主页、设置、关于与统一 FileProvider）
+├── app/           # 唯一主应用入口（主页、设置、关于、统一 FileProvider 与自适应图标）
 ├── core/          # 公共 UI 导航组件与通用资源
 ├── feature/       # 11 个独立 Android Library 功能模块
-└── build-logic/   # 统一 Gradle 约定插件（SDK 版本与 Compose 公共基线）
+├── build-logic/   # 统一 Gradle 约定插件（SDK 版本与 Compose 公共基线）
+└── doc/           # 多语言文档（英文与繁体中文）
 ```
 
 | 模块 | 类型 / 命名空间 | 说明 |
 |---|---|---|
-| `:app` | Application (`com.jerryteam.jokerbox`) | **Joker 聚合主应用**：2 列/单列卡片主页、顶部实时搜索、设置与关于页、统一 `FileProvider` 与多语言配置 |
+| `:app` | Application (`com.jerryteam.jokerbox`) | **Joker盒子 聚合主应用**：图标同源 Material 3 主题、2 列/单列一键切换、胶囊搜索、分类筛选、最近使用快捷栏、设置与关于页、统一 `FileProvider` 与多语言配置 |
 | `:core` | Library (`com.jerryteam.jokerbox.core`) | 公共导航组件（Material 3 矢量返回与菜单按钮） |
 | `:feature:displayj` | Library (`com.jerryteam.displayj`) | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
 | `:feature:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
@@ -235,13 +238,14 @@ DeepLink 与 Intent 现场调试工具，支持三语本地化。
 
 ---
 
-### 12. App (`:app`) — Joker 统一入口
+### 12. App (`:app`) — Joker盒子 统一入口
 
 主应用壳模块（`com.jerryteam.jokerbox`），负责聚合全部 11 个功能库：
 
-- 提供 2 列卡片网格主页（展示各工具图标、名称与简介）及顶部关键词实时搜索过滤，并支持通过右上角菜单进入**设置**（主题模式、动态取色、双列/单列布局、应用内三语切换、缓存清理及系统权限快捷入口）与**关于应用**（包名、版本、SDK、签名 `SHA-256`、安装/更新时间、协议与仓库地址）。
-- 点击任意卡片无缝进入对应工具页，支持顶部返回按钮与系统返回键返回主页。
-- 统一管理 `FileProvider`（同时覆盖 `:appinspector` 的 APK 分享目录与 `:lanbridge` 的文件目录）、`locales_config.xml` 三语切换以及退出时的内存压力释放与局域网服务关闭。
+- **图标同源现代界面**：采用源自 Joker盒子 图标的靛蓝至宝蓝 Material 3 配色（配青蓝/暖金/珊瑚粉点缀），支持浅色/深色模式及可选 Material You 动态取色。
+- **高效检索与快捷入口**：提供胶囊搜索栏、顶栏一键切换双列网格 / 单列列表、分类筛选标签（「全部 / 设备检测 / 网络传输 / 开发调试」）以及「最近使用」快捷启动栏。
+- **设置与关于页**：支持主题模式、品牌配色预览、动态取色、布局切换、应用内三语切换、缓存清理、系统权限快捷入口，以及展示包名、版本、SDK、签名 `SHA-256`、安装/更新时间、协议与仓库地址的品牌渐变关于页。
+- **统一基础设施**：统一管理 `FileProvider`（同时覆盖 `:feature:appinspector` 的 APK 分享目录与 `:feature:lanbridge` 的文件目录）、`locales_config.xml` 三语切换以及退出时的内存压力释放与局域网服务关闭。
 
 ---
 
