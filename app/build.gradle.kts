@@ -32,17 +32,17 @@ android {
 }
 
 dependencies {
-    implementation(project(":displayj"))
-    implementation(project(":deviceinfo"))
-    implementation(project(":nettest"))
-    implementation(project(":appinspector"))
-    implementation(project(":intentlab"))
-    implementation(project(":screentest"))
-    implementation(project(":stresstest"))
-    implementation(project(":sensorlab"))
-    implementation(project(":lanbridge"))
-    implementation(project(":notiflog"))
-    implementation(project(":devcodec"))
+    implementation(project(":feature:displayj"))
+    implementation(project(":feature:deviceinfo"))
+    implementation(project(":feature:nettest"))
+    implementation(project(":feature:appinspector"))
+    implementation(project(":feature:intentlab"))
+    implementation(project(":feature:screentest"))
+    implementation(project(":feature:stresstest"))
+    implementation(project(":feature:sensorlab"))
+    implementation(project(":feature:lanbridge"))
+    implementation(project(":feature:notiflog"))
+    implementation(project(":feature:devcodec"))
 
     implementation(libs.androidx.activity.compose)
 }

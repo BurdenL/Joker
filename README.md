@@ -4,22 +4,31 @@
 
 ## 模块概览
 
-本项目采用 **「主壳应用 `:app` + 11 个独立 Android Library 功能模块」** 架构：所有功能模块高内聚拆分、零重复代码，最终由 `:app` 统一聚合打包为单个全功能 **Joker** APK，支持英文（默认）、简体中文（中国大陆）与繁體中文（台灣）三语切换。
+本项目采用 **「`app` 主应用 + `core` 公共库 + `feature/*` 11 个独立功能库 + `build-logic` 约定插件」** 架构：所有功能模块高内聚拆分、零重复代码，最终由 `:app` 统一聚合打包为单个全功能 **Joker** APK，支持英文（默认）、简体中文（中国大陆）与繁體中文（台灣）三语切换。
+
+```text
+Joker/
+├── app/           # 唯一主应用入口（主页、设置、关于与统一 FileProvider）
+├── core/          # 公共 UI 导航组件与通用资源
+├── feature/       # 11 个独立 Android Library 功能模块
+└── build-logic/   # 统一 Gradle 约定插件（SDK 版本与 Compose 公共基线）
+```
 
 | 模块 | 类型 / 命名空间 | 说明 |
 |---|---|---|
-| `:app` | Application (`com.jerryteam.joker`) | **Joker 聚合主应用**：2 列卡片网格主页、顶部实时搜索、11 项工具统一路由、统一 `FileProvider` 与多语言配置 |
-| `:displayj` | Library (`com.jerryteam.displayj`) | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
-| `:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
-| `:nettest` | Library (`com.jerryteam.nettest`) | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
-| `:appinspector` | Library (`com.jerryteam.appinspector`) | 应用包与签名分析器：已安装应用检索、MD5/SHA-1/SHA-256 签名指纹、权限/导出组件与 APK 分享导出 |
-| `:intentlab` | Library (`com.jerryteam.intentlab`) | DeepLink / Intent 调试器：自定义 Action/URI/Extras 拉起、匹配应用查询、`adb` 命令生成与收藏历史 |
-| `:screentest` | Library (`com.jerryteam.screentest`) | 屏幕与触控检测工具：全屏纯色坏点检测、多点触控画板、实时 FPS/刷新率监测与安全区/挖孔可视化 |
-| `:stresstest` | Library (`com.jerryteam.stresstest`) | 设备稳定性与压测工具：屏幕常亮（含 OLED 防烧屏与定时）、可控内存分配模拟与缓存空间占位清理 |
-| `:sensorlab` | Library (`com.jerryteam.sensorlab`) | 传感器与 GNSS 定位面板：全硬件传感器实时波形、指南针与水平仪、GPS/GNSS 卫星状态与 TTFF |
-| `:lanbridge` | Library (`com.jerryteam.lanbridge`) | 局域网文字与文件快传：内置轻量 HTTP 服务，电脑浏览器双向剪贴板同步与文件上传/下载（支持 PIN） |
-| `:notiflog` | Library (`com.jerryteam.notiflog`) | 通知记录与推送排查器：基于通知监听服务持久记录历史通知，支持搜索、按应用筛选与纯文本/JSON 导出 |
-| `:devcodec` | Library (`com.jerryteam.devcodec`) | 离线开发编解码工具箱：Base64/URL、MD5/SHA 哈希、JWT 明文解析、时间戳/UUID 与 JSON 格式化校验 |
+| `:app` | Application (`com.jerryteam.joker`) | **Joker 聚合主应用**：2 列/单列卡片主页、顶部实时搜索、设置与关于页、统一 `FileProvider` 与多语言配置 |
+| `:core` | Library (`com.jerryteam.joker.core`) | 公共导航组件（Material 3 矢量返回与菜单按钮） |
+| `:feature:displayj` | Library (`com.jerryteam.displayj`) | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
+| `:feature:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
+| `:feature:nettest` | Library (`com.jerryteam.nettest`) | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
+| `:feature:appinspector` | Library (`com.jerryteam.appinspector`) | 应用包与签名分析器：已安装应用检索、MD5/SHA-1/SHA-256 签名指纹、权限/导出组件与 APK 分享导出 |
+| `:feature:intentlab` | Library (`com.jerryteam.intentlab`) | DeepLink / Intent 调试器：自定义 Action/URI/Extras 拉起、匹配应用查询、`adb` 命令生成与收藏历史 |
+| `:feature:screentest` | Library (`com.jerryteam.screentest`) | 屏幕与触控检测工具：全屏纯色坏点检测、多点触控画板、实时 FPS/刷新率监测与安全区/挖孔可视化 |
+| `:feature:stresstest` | Library (`com.jerryteam.stresstest`) | 设备稳定性与压测工具：屏幕常亮（含 OLED 防烧屏与定时）、可控内存分配模拟与缓存空间占位清理 |
+| `:feature:sensorlab` | Library (`com.jerryteam.sensorlab`) | 传感器与 GNSS 定位面板：全硬件传感器实时波形、指南针与水平仪、GPS/GNSS 卫星状态与 TTFF |
+| `:feature:lanbridge` | Library (`com.jerryteam.lanbridge`) | 局域网文字与文件快传：内置轻量 HTTP 服务，电脑浏览器双向剪贴板同步与文件上传/下载（支持 PIN） |
+| `:feature:notiflog` | Library (`com.jerryteam.notiflog`) | 通知记录与推送排查器：基于通知监听服务持久记录历史通知，支持搜索、按应用筛选与纯文本/JSON 导出 |
+| `:feature:devcodec` | Library (`com.jerryteam.devcodec`) | 离线开发编解码工具箱：Base64/URL、MD5/SHA 哈希、JWT 明文解析、时间戳/UUID 与 JSON 格式化校验 |
 
 ---
 
@@ -48,7 +57,7 @@
 #### 目录结构
 
 ```text
-displayj/src/main/java/com/jerryteam/displayj/
+feature/displayj/src/main/java/com/jerryteam/displayj/
 ├── MainActivity.kt              # Compose 界面：文本输入、获取GAID、应用按钮
 └── label/
     ├── LabelImageGenerator.kt   # 文本 -> 居中排版位图
@@ -85,7 +94,7 @@ displayj/src/main/java/com/jerryteam/displayj/
 #### 目录结构
 
 ```text
-deviceinfo/src/main/
+feature/deviceinfo/src/main/
 ├── java/com/jerryteam/deviceinfo/
 │   ├── MainActivity.kt                          # 应用入口
 │   ├── model/
@@ -133,7 +142,7 @@ deviceinfo/src/main/
 #### 目录结构
 
 ```text
-nettest/src/main/
+feature/nettest/src/main/
 ├── java/com/jerryteam/nettest/
 │   ├── MainActivity.kt                          # 应用入口
 │   ├── engine/
