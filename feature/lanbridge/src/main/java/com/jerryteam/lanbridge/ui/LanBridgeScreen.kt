@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -300,7 +301,9 @@ private fun BridgeControlTab(server: LanBridgeServer) {
                             onClick = {
                                 if (url != null) {
                                     copyToClipboard(context, urlClipLabel, url)
-                                    Toast.makeText(context, urlCopiedMsg, Toast.LENGTH_SHORT).show()
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                        Toast.makeText(context, urlCopiedMsg, Toast.LENGTH_SHORT).show()
+                                    }
                                 }
                             }
                         ) {
@@ -407,7 +410,9 @@ private fun BridgeControlTab(server: LanBridgeServer) {
                         enabled = editorText.isNotEmpty(),
                         onClick = {
                             copyToClipboard(context, textClipLabel, editorText)
-                            Toast.makeText(context, textCopiedMsg, Toast.LENGTH_SHORT).show()
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                Toast.makeText(context, textCopiedMsg, Toast.LENGTH_SHORT).show()
+                            }
                         }
                     ) {
                         Text(stringResource(R.string.text_action_copy))

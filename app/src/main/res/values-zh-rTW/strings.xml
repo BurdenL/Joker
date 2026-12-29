@@ -65,8 +65,10 @@
     <string name="joker_lang_zh_tw">繁體中文（台灣）</string>
     <string name="joker_settings_section_storage_system">儲存空間與系統捷徑</string>
     <string name="joker_settings_cache_size">應用程式快取大小</string>
+    <string name="joker_settings_cache_calculating">正在計算…</string>
     <string name="joker_settings_clear_cache">清除快取</string>
     <string name="joker_settings_cache_cleared">已清除 %1$s 快取</string>
+    <string name="joker_error_open_external_activity">無法開啟目標頁面，找不到可用的應用程式</string>
     <string name="joker_settings_open_app_info">系統應用程式資訊</string>
     <string name="joker_settings_open_app_info_desc">管理權限、通知與儲存空間</string>
     <string name="joker_settings_open_notif_access">通知存取權設定</string>

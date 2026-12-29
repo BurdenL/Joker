@@ -1266,7 +1266,9 @@ private fun GnssTab() {
                             if (lat != null && lon != null) {
                                 val text = SensorMath.formatLatLonPair(lat, lon)
                                 copyToClipboard(context, clipLabel, text)
-                                Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                    Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                                }
                             }
                         }
                     ) {

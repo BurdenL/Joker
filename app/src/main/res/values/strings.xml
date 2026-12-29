@@ -65,8 +65,10 @@
     <string name="joker_lang_zh_tw">繁體中文（台灣）</string>
     <string name="joker_settings_section_storage_system">Storage &amp; System</string>
     <string name="joker_settings_cache_size">App Cache Size</string>
+    <string name="joker_settings_cache_calculating">Calculating…</string>
     <string name="joker_settings_clear_cache">Clear Cache</string>
     <string name="joker_settings_cache_cleared">Cleared %1$s of cache</string>
+    <string name="joker_error_open_external_activity">No app available to open this page</string>
     <string name="joker_settings_open_app_info">System App Settings</string>
     <string name="joker_settings_open_app_info_desc">Manage permissions, notifications &amp; storage</string>
     <string name="joker_settings_open_notif_access">Notification Access</string>

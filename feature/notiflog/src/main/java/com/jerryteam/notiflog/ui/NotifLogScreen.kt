@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -673,7 +674,9 @@ private fun copyToClipboard(
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     try {
         clipboard.setPrimaryClip(ClipData.newPlainText(label, content))
-        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+        }
     } catch (_: RuntimeException) {
         Toast.makeText(
             context,

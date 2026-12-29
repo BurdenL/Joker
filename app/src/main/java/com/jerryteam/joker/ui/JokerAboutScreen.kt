@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -302,6 +303,12 @@ fun JokerAboutScreen(
                                         context.startActivity(
                                             Intent(Intent.ACTION_VIEW, Uri.parse(JokerAppInfoProvider.REPOSITORY_URL))
                                         )
+                                    }.onFailure {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.joker_error_open_external_activity),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
                                     }
                                 }
                             ) {
@@ -347,5 +354,7 @@ private fun copyToClipboard(
 ) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    }
 }

@@ -5,6 +5,7 @@ import com.jerryteam.joker.core.ui.JokerClearButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -1321,7 +1322,9 @@ private fun copyToClipboard(context: Context, text: String) {
         clipboard.setPrimaryClip(
             ClipData.newPlainText(context.getString(R.string.clipboard_label_result), text)
         )
-        Toast.makeText(context, context.getString(R.string.toast_copied), Toast.LENGTH_SHORT).show()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, context.getString(R.string.toast_copied), Toast.LENGTH_SHORT).show()
+        }
     } catch (_: RuntimeException) {
         Toast.makeText(
             context,

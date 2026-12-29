@@ -3,6 +3,7 @@ package com.jerryteam.screentest.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -180,11 +181,13 @@ fun SafeAreaTab(
                                             report
                                         )
                                     )
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.toast_report_copied),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.toast_report_copied),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
                                 }
                             },
                             modifier = Modifier.weight(1f)

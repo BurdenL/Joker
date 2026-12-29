@@ -63,7 +63,7 @@ fun JokerSettingsScreen(
     val scope = rememberCoroutineScope()
     val settings by JokerPreferences.state.collectAsState()
 
-    var cacheBytes by remember { mutableLongStateOf(0L) }
+    var cacheBytes by remember { mutableStateOf<Long?>(null) }
     var isClearingCache by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -248,7 +248,8 @@ fun JokerSettingsScreen(
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Text(
-                                    text = JokerSettingsFormatters.formatBytes(cacheBytes),
+                                    text = cacheBytes?.let { JokerSettingsFormatters.formatBytes(it) }
+                                        ?: stringResource(R.string.joker_settings_cache_calculating),
                                     style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -290,7 +291,13 @@ fun JokerSettingsScreen(
                                     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                                         data = Uri.fromParts("package", context.packageName, null)
                                     }
-                                    runCatching { context.startActivity(intent) }
+                                    runCatching { context.startActivity(intent) }.onFailure {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.joker_error_open_external_activity),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
                                 }
                                 .padding(vertical = 4.dp)
                         ) {
@@ -318,6 +325,12 @@ fun JokerSettingsScreen(
                                         context.startActivity(
                                             Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
                                         )
+                                    }.onFailure {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.joker_error_open_external_activity),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
                                     }
                                 }
                                 .padding(vertical = 4.dp)
