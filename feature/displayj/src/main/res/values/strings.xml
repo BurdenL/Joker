@@ -16,4 +16,6 @@
     <string name="displayj_gaid_gms_missing">Google Play Services is not installed</string>
     <string name="displayj_gaid_gms_repairable">Google Play Services is unavailable and needs an update</string>
     <string name="displayj_gaid_failed">Failed to fetch GAID: %1$s</string>
+    <string name="displayj_clear_button">Clear Notification &amp; Saved Label</string>
+    <string name="displayj_clear_success">Cleared notification and saved label</string>
 </resources>

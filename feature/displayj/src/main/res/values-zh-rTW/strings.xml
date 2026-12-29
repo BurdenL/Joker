@@ -16,4 +16,6 @@
     <string name="displayj_gaid_gms_missing">裝置未安裝 Google Play 服務</string>
     <string name="displayj_gaid_gms_repairable">Google Play 服務無法使用，需要更新</string>
     <string name="displayj_gaid_failed">取得 GAID 失敗：%1$s</string>
+    <string name="displayj_clear_button">清除常駐通知與已儲存標籤</string>
+    <string name="displayj_clear_success">已清除通知與儲存的標籤</string>
 </resources>

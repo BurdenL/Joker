@@ -18,6 +18,10 @@ object LabelStore {
         return prefs(context).getString(KEY_LABEL_TEXT, null)
     }
 
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY_LABEL_TEXT).apply()
+    }
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

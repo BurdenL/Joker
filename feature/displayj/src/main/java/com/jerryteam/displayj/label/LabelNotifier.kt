@@ -3,6 +3,7 @@ package com.jerryteam.displayj.label
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -24,7 +25,17 @@ object LabelNotifier {
 
         ensureChannel(context)
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val contentIntent = launchIntent?.let { intent ->
+            PendingIntent.getActivity(
+                context,
+                NOTIFICATION_ID,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(context.getString(R.string.notification_title))
             .setContentText(text)
@@ -32,11 +43,18 @@ object LabelNotifier {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+        if (contentIntent != null) {
+            builder.setContentIntent(contentIntent)
+        }
 
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.notify(NOTIFICATION_ID, notification)
+        manager.notify(NOTIFICATION_ID, builder.build())
         return true
+    }
+
+    fun cancel(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager?.cancel(NOTIFICATION_ID)
     }
 
     fun hasNotificationPermission(context: Context): Boolean {

@@ -52,8 +52,10 @@ object LabelImageGenerator {
             layout = buildStaticLayout(text, textPaint, layoutWidth, textSize)
         }
 
+        val verticalPadding = height * 0.05f
+        val topY = ((height - layout.height) / 2f).coerceAtLeast(verticalPadding)
         canvas.save()
-        canvas.translate(horizontalPadding, (height - layout.height) / 2f)
+        canvas.translate(horizontalPadding, topY)
         layout.draw(canvas)
         canvas.restore()
 

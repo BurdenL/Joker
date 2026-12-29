@@ -11,12 +11,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -103,6 +106,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -111,7 +115,8 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             onValueChange = { text = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.label_input_hint)) },
-            minLines = 3
+            minLines = 3,
+            maxLines = 6
         )
         OutlinedButton(
             onClick = {
@@ -161,6 +166,22 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(if (isApplying) R.string.apply_applying else R.string.apply_button))
+        }
+        TextButton(
+            onClick = {
+                LabelNotifier.cancel(context)
+                LabelStore.clear(context)
+                text = ""
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.displayj_clear_success),
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
+            enabled = !isApplying,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.displayj_clear_button))
         }
     }
 }
