@@ -257,17 +257,20 @@ fun JokerSettingsScreen(
                                 onClick = {
                                     scope.launch {
                                         isClearingCache = true
-                                        val cleared = JokerAppInfoProvider.clearAppCache(context)
-                                        cacheBytes = JokerAppInfoProvider.calculateCacheSizeBytes(context)
-                                        isClearingCache = false
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(
-                                                R.string.joker_settings_cache_cleared,
-                                                JokerSettingsFormatters.formatBytes(cleared)
-                                            ),
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                        try {
+                                            val cleared = JokerAppInfoProvider.clearAppCache(context)
+                                            cacheBytes = JokerAppInfoProvider.calculateCacheSizeBytes(context)
+                                            Toast.makeText(
+                                                context,
+                                                context.getString(
+                                                    R.string.joker_settings_cache_cleared,
+                                                    JokerSettingsFormatters.formatBytes(cleared)
+                                                ),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } finally {
+                                            isClearingCache = false
+                                        }
                                     }
                                 },
                                 enabled = !isClearingCache

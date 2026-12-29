@@ -3,6 +3,7 @@ package com.jerryteam.joker.settings
 import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
@@ -32,17 +33,24 @@ object JokerPreferences {
     @Volatile
     private var initialized = false
 
+    @Volatile
+    private var initialSystemLocale: Locale? = null
+
     fun ensureLoaded(context: Context) {
-        if (initialized) return
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val lang = readCurrentLanguage(context, prefs)
-        _state.value = JokerSettingsState(
-            themeMode = ThemeMode.fromStorage(prefs.getString(KEY_THEME_MODE, null)),
-            dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, true),
-            dashboardLayout = DashboardLayout.fromStorage(prefs.getString(KEY_DASHBOARD_LAYOUT, null)),
-            appLanguage = lang
-        )
-        initialized = true
+        if (!initialized) {
+            _state.value = JokerSettingsState(
+                themeMode = ThemeMode.fromStorage(prefs.getString(KEY_THEME_MODE, null)),
+                dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, true),
+                dashboardLayout = DashboardLayout.fromStorage(prefs.getString(KEY_DASHBOARD_LAYOUT, null)),
+                appLanguage = lang
+            )
+            initialized = true
+        } else if (_state.value.appLanguage != lang) {
+            // Re-sync if per-app language was changed in Android 13+ system settings
+            _state.value = _state.value.copy(appLanguage = lang)
+        }
     }
 
     fun setThemeMode(context: Context, mode: ThemeMode) {
@@ -72,21 +80,37 @@ object JokerPreferences {
                 LocaleList.forLanguageTags(language.tag)
             }
         } else {
-            (context as? Activity)?.recreate()
+            findActivity(context)?.recreate()
         }
     }
 
     fun wrapBaseContext(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
+        if (initialSystemLocale == null) {
+            val systemLocales = base.resources.configuration.locales
+            initialSystemLocale = if (!systemLocales.isEmpty) systemLocales[0] else Locale.getDefault()
+        }
         val prefs = base.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val language = AppLanguage.fromTag(prefs.getString(KEY_APP_LANGUAGE, null))
-        if (language == AppLanguage.SYSTEM) return base
+        if (language == AppLanguage.SYSTEM) {
+            initialSystemLocale?.let { Locale.setDefault(it) }
+            return base
+        }
 
         val locale = Locale.forLanguageTag(language.tag)
         Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         config.setLocales(LocaleList(locale))
         return base.createConfigurationContext(config)
+    }
+
+    private fun findActivity(context: Context): Activity? {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is Activity) return current
+            current = current.baseContext
+        }
+        return null
     }
 
     private fun readCurrentLanguage(
