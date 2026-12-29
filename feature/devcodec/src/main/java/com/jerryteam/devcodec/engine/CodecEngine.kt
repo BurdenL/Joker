@@ -324,20 +324,35 @@ object CodecEngine {
         )
     }
 
+    private val FRACTIONAL_SECONDS_PATTERN = Regex("\\.(\\d{1,9})(?=(?:Z|[+-]\\d{2}:?\\d{2})?\$)")
+
     fun parseUnixTimestamp(
         input: String,
         unit: TimestampUnit = TimestampUnit.AUTO,
         localTimeZone: TimeZone = TimeZone.getDefault()
     ): TimestampConversion? {
         val raw = input.trim().toLongOrNull() ?: return null
+        val maxSeconds = Long.MAX_VALUE / 1000L
+        val minSeconds = Long.MIN_VALUE / 1000L
         val epochMillis = when (unit) {
-            TimestampUnit.SECONDS -> raw * 1000L
+            TimestampUnit.SECONDS -> {
+                if (raw > maxSeconds || raw < minSeconds) return null
+                raw * 1000L
+            }
             TimestampUnit.MILLISECONDS -> raw
             TimestampUnit.AUTO -> {
-                if (abs(raw) >= 100_000_000_000L) raw else raw * 1000L
+                val isMillis = raw <= -100_000_000_000L || raw >= 100_000_000_000L
+                if (isMillis) raw else raw * 1000L
             }
         }
         return convertEpochMillis(epochMillis, localTimeZone)
+    }
+
+    private fun normalizeFractionalSeconds(raw: String): String {
+        return FRACTIONAL_SECONDS_PATTERN.replace(raw) { match ->
+            val digits = match.groupValues[1]
+            "." + digits.padEnd(3, '0').take(3)
+        }
     }
 
     fun parseDateString(
@@ -346,6 +361,7 @@ object CodecEngine {
     ): TimestampConversion? {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return null
+        val normalized = normalizeFractionalSeconds(trimmed)
 
         val patterns: List<Pair<String, TimeZone?>> = listOf(
             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" to UTC_TIME_ZONE,
@@ -371,8 +387,8 @@ object CodecEngine {
             }
             val parsed = runCatching {
                 val parsePos = java.text.ParsePosition(0)
-                val date = sdf.parse(trimmed, parsePos)
-                if (date != null && parsePos.index == trimmed.length) date else null
+                val date = sdf.parse(normalized, parsePos)
+                if (date != null && parsePos.index == normalized.length) date else null
             }.getOrNull()
             if (parsed != null) {
                 return convertEpochMillis(parsed.time, localTimeZone)

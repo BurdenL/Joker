@@ -163,6 +163,31 @@ class CodecEngineTest {
 
         assertNull(CodecEngine.parseUnixTimestamp("abc", TimestampUnit.AUTO, utc))
         assertNull(CodecEngine.parseDateString("not-a-date", utc))
+
+        // Fractional seconds normalization (1-digit, 2-digit, micro/nanoseconds)
+        val halfSec = CodecEngine.parseDateString("2023-11-14T22:13:20.5Z", utc)
+        assertNotNull(halfSec)
+        assertEquals(1_700_000_000_500L, halfSec!!.epochMillis)
+
+        val microSec = CodecEngine.parseDateString("2023-11-14T22:13:20.123456Z", utc)
+        assertNotNull(microSec)
+        assertEquals(1_700_000_000_123L, microSec!!.epochMillis)
+
+        val twoDigit = CodecEngine.parseDateString("2023-11-14 22:13:20.05", utc)
+        assertNotNull(twoDigit)
+        assertEquals(1_700_000_000_050L, twoDigit!!.epochMillis)
+
+        // Overflow and Long.MIN_VALUE safety
+        val minAuto = CodecEngine.parseUnixTimestamp(Long.MIN_VALUE.toString(), TimestampUnit.AUTO, utc)
+        assertNotNull(minAuto)
+        assertEquals(Long.MIN_VALUE, minAuto!!.epochMillis)
+
+        assertNull(CodecEngine.parseUnixTimestamp(Long.MIN_VALUE.toString(), TimestampUnit.SECONDS, utc))
+        assertNull(CodecEngine.parseUnixTimestamp(Long.MAX_VALUE.toString(), TimestampUnit.SECONDS, utc))
+
+        val negativeSec = CodecEngine.parseUnixTimestamp("-86400", TimestampUnit.AUTO, utc)
+        assertNotNull(negativeSec)
+        assertEquals(-86_400_000L, negativeSec!!.epochMillis)
     }
 
     @Test

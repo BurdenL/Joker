@@ -209,6 +209,7 @@ private fun Base64UrlTab() {
                             output = it
                             errorRes = null
                         }.onFailure {
+                            output = ""
                             errorRes = R.string.error_invalid_base64
                         }
                     }
@@ -233,6 +234,7 @@ private fun Base64UrlTab() {
                             output = it
                             errorRes = null
                         }.onFailure {
+                            output = ""
                             errorRes = R.string.error_invalid_url_encoding
                         }
                     }
@@ -677,7 +679,7 @@ private fun TimeUuidTab() {
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text(stringResource(R.string.time_to_date_hint)) },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                         textStyle = monoTextStyle()
                     )
                     FlowRow(
@@ -1003,6 +1005,7 @@ private fun JsonTab() {
                 OutlinedButton(
                     onClick = {
                         if (input.isBlank()) {
+                            output = ""
                             statusMessage = emptyMsg
                             isStatusError = true
                         } else {
@@ -1013,6 +1016,7 @@ private fun JsonTab() {
                                 }
 
                                 is JsonValidationResult.Invalid -> {
+                                    output = ""
                                     statusMessage = context.getString(
                                         R.string.json_invalid_status,
                                         res.line,
