@@ -2,7 +2,10 @@
     <string name="displayj_title">裝置標籤桌布</string>
     <string name="label_input_hint">輸入裝置標籤文字</string>
     <string name="apply_button">套用</string>
+    <string name="apply_applying">正在套用…</string>
     <string name="apply_success">桌布與通知已更新</string>
+    <string name="apply_wallpaper_only">桌布已更新（未授予通知權限）</string>
+    <string name="apply_failed">套用桌布失敗：%1$s</string>
     <string name="apply_empty_error">請輸入文字</string>
     <string name="notification_channel_name">裝置標籤</string>
     <string name="notification_channel_description">在通知列常駐顯示目前裝置標籤</string>

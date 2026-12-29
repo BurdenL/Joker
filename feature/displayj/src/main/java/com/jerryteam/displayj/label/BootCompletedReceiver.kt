@@ -13,7 +13,15 @@ class BootCompletedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
 
-        val text = LabelStore.load(context)?.takeIf { it.isNotBlank() } ?: return
-        LabelApplier.apply(context, text, persist = false)
+        val appContext = context.applicationContext
+        val text = LabelStore.load(appContext)?.takeIf { it.isNotBlank() } ?: return
+        val pendingResult = goAsync()
+        Thread {
+            try {
+                LabelApplier.apply(appContext, text, persist = false)
+            } finally {
+                pendingResult.finish()
+            }
+        }.start()
     }
 }

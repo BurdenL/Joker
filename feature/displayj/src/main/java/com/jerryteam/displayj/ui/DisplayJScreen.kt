@@ -2,7 +2,6 @@ package com.jerryteam.displayj.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
 import android.Manifest
-import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -62,13 +61,42 @@ fun LabelScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var text by rememberSaveable { mutableStateOf(LabelStore.load(context) ?: "") }
-    var pendingApplyText by remember { mutableStateOf<String?>(null) }
+    var pendingApplyText by rememberSaveable { mutableStateOf<String?>(null) }
     var isFetchingGaid by remember { mutableStateOf(false) }
+    var isApplying by remember { mutableStateOf(false) }
+
+    fun launchApply(label: String) {
+        if (isApplying) return
+        coroutineScope.launch {
+            isApplying = true
+            try {
+                when (val result = LabelApplier.applyAsync(context, label)) {
+                    is LabelApplier.ApplyResult.Success -> {
+                        val msgRes = if (result.notificationShown) {
+                            R.string.apply_success
+                        } else {
+                            R.string.apply_wallpaper_only
+                        }
+                        Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_SHORT).show()
+                    }
+                    is LabelApplier.ApplyResult.Failure -> {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.apply_failed, result.message),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            } finally {
+                isApplying = false
+            }
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
-        pendingApplyText?.let { applyLabel(context, it) }
+        pendingApplyText?.let { launchApply(it) }
         pendingApplyText = null
     }
 
@@ -89,19 +117,22 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             onClick = {
                 isFetchingGaid = true
                 coroutineScope.launch {
-                    when (val result = GaidProvider.fetch(context)) {
-                        is GaidProvider.Result.Success -> {
-                            text = if (text.isBlank()) result.gaid else "$text\n${result.gaid}"
-                        }
+                    try {
+                        when (val result = GaidProvider.fetch(context)) {
+                            is GaidProvider.Result.Success -> {
+                                text = if (text.isBlank()) result.gaid else "$text\n${result.gaid}"
+                            }
 
-                        is GaidProvider.Result.Failure -> {
-                            Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
+                            is GaidProvider.Result.Failure -> {
+                                Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
+                            }
                         }
+                    } finally {
+                        isFetchingGaid = false
                     }
-                    isFetchingGaid = false
                 }
             },
-            enabled = !isFetchingGaid,
+            enabled = !isFetchingGaid && !isApplying,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(if (isFetchingGaid) R.string.gaid_fetching else R.string.gaid_button))
@@ -123,17 +154,13 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                     pendingApplyText = label
                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
-                    applyLabel(context, label)
+                    launchApply(label)
                 }
             },
+            enabled = !isApplying,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(stringResource(R.string.apply_button))
+            Text(stringResource(if (isApplying) R.string.apply_applying else R.string.apply_button))
         }
     }
-}
-
-private fun applyLabel(context: Context, text: String) {
-    LabelApplier.apply(context, text)
-    Toast.makeText(context, context.getString(R.string.apply_success), Toast.LENGTH_SHORT).show()
 }

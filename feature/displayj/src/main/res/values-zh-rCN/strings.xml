@@ -2,7 +2,10 @@
     <string name="displayj_title">设备标识壁纸</string>
     <string name="label_input_hint">输入设备标签文本</string>
     <string name="apply_button">应用</string>
+    <string name="apply_applying">正在应用…</string>
     <string name="apply_success">壁纸和通知已更新</string>
+    <string name="apply_wallpaper_only">壁纸已更新（未授予通知权限）</string>
+    <string name="apply_failed">应用壁纸失败：%1$s</string>
     <string name="apply_empty_error">请输入文本</string>
     <string name="notification_channel_name">设备标签</string>
     <string name="notification_channel_description">在通知栏常驻显示当前设备标签</string>

@@ -1,17 +1,17 @@
 package com.jerryteam.displayj.label
 
 import android.content.Context
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
-import android.os.Build
+import android.hardware.display.DisplayManager
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.util.DisplayMetrics
-import android.view.WindowManager
+import android.view.Display
 
 /**
  * Renders a label's text centered on a solid-color bitmap sized to the
@@ -85,14 +85,14 @@ object LabelImageGenerator {
      * so there is nothing left to pan.
      */
     private fun screenSize(context: Context): Pair<Int, Int> {
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val bounds = windowManager.currentWindowMetrics.bounds
-            return bounds.width() to bounds.height()
+        val displayManager = context.applicationContext.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+        val mode = runCatching {
+            displayManager?.getDisplay(Display.DEFAULT_DISPLAY)?.mode
+        }.getOrNull()
+        if (mode != null && mode.physicalWidth > 0 && mode.physicalHeight > 0) {
+            return mode.physicalWidth to mode.physicalHeight
         }
-        val displayMetrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        windowManager.defaultDisplay.getRealMetrics(displayMetrics)
-        return displayMetrics.widthPixels to displayMetrics.heightPixels
+        val sysMetrics = Resources.getSystem().displayMetrics
+        return sysMetrics.widthPixels.coerceAtLeast(1) to sysMetrics.heightPixels.coerceAtLeast(1)
     }
 }

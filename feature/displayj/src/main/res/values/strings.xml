@@ -2,7 +2,10 @@
     <string name="displayj_title">Device Label</string>
     <string name="label_input_hint">Enter device label text</string>
     <string name="apply_button">Apply</string>
+    <string name="apply_applying">Applying…</string>
     <string name="apply_success">Wallpaper and notification updated</string>
+    <string name="apply_wallpaper_only">Wallpaper updated (notification permission denied)</string>
+    <string name="apply_failed">Failed to apply wallpaper: %1$s</string>
     <string name="apply_empty_error">Please enter label text</string>
     <string name="notification_channel_name">Device Label</string>
     <string name="notification_channel_description">Keep the current device label pinned in the notification shade</string>

@@ -23,7 +23,7 @@ object GaidProvider {
 
     suspend fun fetch(context: Context): Result = withContext(Dispatchers.IO) {
         try {
-            val info = AdvertisingIdClient.getAdvertisingIdInfo(context)
+            val info = AdvertisingIdClient.getAdvertisingIdInfo(context.applicationContext)
             val id = info.id
             if (id.isNullOrBlank()) {
                 Result.Failure(context.getString(R.string.displayj_gaid_empty))
@@ -36,8 +36,12 @@ object GaidProvider {
             Result.Failure(context.getString(R.string.displayj_gaid_gms_repairable))
         } catch (e: IOException) {
             Result.Failure(context.getString(R.string.displayj_gaid_failed, e.message ?: ""))
+        } catch (e: SecurityException) {
+            Result.Failure(context.getString(R.string.displayj_gaid_failed, e.message ?: "SecurityException"))
         } catch (e: IllegalStateException) {
             Result.Failure(context.getString(R.string.displayj_gaid_failed, e.message ?: ""))
+        } catch (e: Exception) {
+            Result.Failure(context.getString(R.string.displayj_gaid_failed, e.message ?: e.javaClass.simpleName))
         }
     }
 }
