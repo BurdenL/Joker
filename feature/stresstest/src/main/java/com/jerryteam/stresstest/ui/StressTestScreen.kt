@@ -1,6 +1,6 @@
 package com.jerryteam.stresstest.ui
 
-import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.jokerbox.core.ui.JokerBackButton
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper

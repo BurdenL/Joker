@@ -16,8 +16,8 @@ Joker/
 
 | 模块 | 类型 / 命名空间 | 说明 |
 |---|---|---|
-| `:app` | Application (`com.jerryteam.joker`) | **Joker 聚合主应用**：2 列/单列卡片主页、顶部实时搜索、设置与关于页、统一 `FileProvider` 与多语言配置 |
-| `:core` | Library (`com.jerryteam.joker.core`) | 公共导航组件（Material 3 矢量返回与菜单按钮） |
+| `:app` | Application (`com.jerryteam.jokerbox`) | **Joker 聚合主应用**：2 列/单列卡片主页、顶部实时搜索、设置与关于页、统一 `FileProvider` 与多语言配置 |
+| `:core` | Library (`com.jerryteam.jokerbox.core`) | 公共导航组件（Material 3 矢量返回与菜单按钮） |
 | `:feature:displayj` | Library (`com.jerryteam.displayj`) | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
 | `:feature:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
 | `:feature:nettest` | Library (`com.jerryteam.nettest`) | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
@@ -237,7 +237,7 @@ DeepLink 与 Intent 现场调试工具，支持三语本地化。
 
 ### 12. App (`:app`) — Joker 统一入口
 
-主应用壳模块（`com.jerryteam.joker`），负责聚合全部 11 个功能库：
+主应用壳模块（`com.jerryteam.jokerbox`），负责聚合全部 11 个功能库：
 
 - 提供 2 列卡片网格主页（展示各工具图标、名称与简介）及顶部关键词实时搜索过滤，并支持通过右上角菜单进入**设置**（主题模式、动态取色、双列/单列布局、应用内三语切换、缓存清理及系统权限快捷入口）与**关于应用**（包名、版本、SDK、签名 `SHA-256`、安装/更新时间、协议与仓库地址）。
 - 点击任意卡片无缝进入对应工具页，支持顶部返回按钮与系统返回键返回主页。

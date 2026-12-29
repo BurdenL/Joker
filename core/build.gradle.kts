@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "com.jerryteam.joker.core"
+    namespace = "com.jerryteam.jokerbox.core"
 }

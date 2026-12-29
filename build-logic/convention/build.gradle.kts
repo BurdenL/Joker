@@ -15,11 +15,11 @@ gradlePlugin {
     plugins {
         register("androidApplicationCompose") {
             id = "joker.android.application.compose"
-            implementationClass = "com.jerryteam.joker.buildlogic.JokerAndroidApplicationComposePlugin"
+            implementationClass = "com.jerryteam.jokerbox.buildlogic.JokerAndroidApplicationComposePlugin"
         }
         register("androidLibraryCompose") {
             id = "joker.android.library.compose"
-            implementationClass = "com.jerryteam.joker.buildlogic.JokerAndroidLibraryComposePlugin"
+            implementationClass = "com.jerryteam.jokerbox.buildlogic.JokerAndroidLibraryComposePlugin"
         }
     }
 }

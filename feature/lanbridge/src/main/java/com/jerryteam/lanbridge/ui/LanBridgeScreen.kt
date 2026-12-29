@@ -1,6 +1,6 @@
 package com.jerryteam.lanbridge.ui
 
-import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.jokerbox.core.ui.JokerBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context

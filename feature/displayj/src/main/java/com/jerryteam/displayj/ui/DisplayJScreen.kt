@@ -1,7 +1,7 @@
 package com.jerryteam.displayj.ui
 
-import com.jerryteam.joker.core.ui.JokerBackButton
-import com.jerryteam.joker.core.ui.JokerClearButton
+import com.jerryteam.jokerbox.core.ui.JokerBackButton
+import com.jerryteam.jokerbox.core.ui.JokerClearButton
 import android.Manifest
 import android.os.Build
 import android.widget.Toast

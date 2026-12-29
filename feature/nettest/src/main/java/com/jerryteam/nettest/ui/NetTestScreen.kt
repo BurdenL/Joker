@@ -1,7 +1,7 @@
 package com.jerryteam.nettest.ui
 
-import com.jerryteam.joker.core.ui.JokerBackButton
-import com.jerryteam.joker.core.ui.JokerClearButton
+import com.jerryteam.jokerbox.core.ui.JokerBackButton
+import com.jerryteam.jokerbox.core.ui.JokerClearButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context

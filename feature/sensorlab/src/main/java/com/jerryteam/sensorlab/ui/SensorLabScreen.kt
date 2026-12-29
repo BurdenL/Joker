@@ -1,7 +1,7 @@
 package com.jerryteam.sensorlab.ui
 
-import com.jerryteam.joker.core.ui.JokerBackButton
-import com.jerryteam.joker.core.ui.JokerClearButton
+import com.jerryteam.jokerbox.core.ui.JokerBackButton
+import com.jerryteam.jokerbox.core.ui.JokerClearButton
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData

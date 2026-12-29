@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Joker</string>
+    <string name="app_name">Joker盒子</string>
     <string name="joker_subtitle">Android 除錯與測試工具箱（%1$d 項）</string>
     <string name="joker_search_hint">搜尋工具（如 Ping、GAID、簽章、JWT）</string>
     <string name="joker_empty_search">找不到符合的工具</string>
@@ -75,7 +75,7 @@
     <string name="joker_settings_open_notif_access_desc">為「通知紀錄」開啟或管理系統監聽權限</string>
 
     <!-- About / App Info -->
-    <string name="joker_about_title">關於 Joker</string>
+    <string name="joker_about_title">關於 Joker盒子</string>
     <string name="joker_about_tagline">專為測試機與研發除錯打造的一體化 Android 工具箱</string>
     <string name="joker_about_version_badge">v%1$s (%2$d)</string>
     <string name="joker_about_copy_info">複製</string>

@@ -1,6 +1,6 @@
 package com.jerryteam.screentest.ui
 
-import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.jokerbox.core.ui.JokerBackButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
