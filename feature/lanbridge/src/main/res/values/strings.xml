@@ -89,4 +89,5 @@
     <string name="web_files_download">Download</string>
     <string name="web_files_delete">Delete</string>
     <string name="web_lan_notice">Local network HTTP transfer only — files stay on your LAN.</string>
+    <string name="web_connection_lost">Connection to phone lost — waiting to reconnect…</string>
 </resources>

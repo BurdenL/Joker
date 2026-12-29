@@ -89,4 +89,5 @@
     <string name="web_files_download">下载</string>
     <string name="web_files_delete">删除</string>
     <string name="web_lan_notice">仅限本地局域网 HTTP 传输，数据不会经过外部服务器。</string>
+    <string name="web_connection_lost">与手机连接已断开，正在尝试重连…</string>
 </resources>

@@ -33,6 +33,7 @@ object LanBridgeWebPage {
         val filesDownload = LanBridgeUtils.escapeJson(context.getString(R.string.web_files_download))
         val filesDelete = LanBridgeUtils.escapeJson(context.getString(R.string.web_files_delete))
         val lanNotice = LanBridgeUtils.escapeHtml(context.getString(R.string.web_lan_notice))
+        val connLost = LanBridgeUtils.escapeJson(context.getString(R.string.web_connection_lost))
 
         return """
 <!DOCTYPE html>
@@ -264,11 +265,14 @@ object LanBridgeWebPage {
     uploadFailed: "$uploadFailed",
     filesEmpty: "$filesEmpty",
     download: "$filesDownload",
-    del: "$filesDelete"
+    del: "$filesDelete",
+    connLost: "$connLost"
   };
 
   let currentPin = "";
   let isEditingText = false;
+  let hasUnsentText = false;
+  let lastSyncedText = "";
 
   const pinCard = document.getElementById("pinCard");
   const mainApp = document.getElementById("mainApp");
@@ -317,31 +321,52 @@ object LanBridgeWebPage {
 
   textBoard.addEventListener("focus", () => { isEditingText = true; });
   textBoard.addEventListener("blur", () => { isEditingText = false; });
+  textBoard.addEventListener("input", () => {
+    hasUnsentText = (textBoard.value !== lastSyncedText);
+  });
 
   async function fetchText(force) {
-    const res = await fetch("/api/text", { headers: authHeaders() });
-    if (res.status === 401) {
-      showPinGate(STR.pinInvalid);
+    try {
+      const res = await fetch("/api/text", { headers: authHeaders() });
+      if (res.status === 401) {
+        showPinGate(STR.pinInvalid);
+        return false;
+      }
+      if (!res.ok) return false;
+      const data = await res.json();
+      const serverText = data.text || "";
+      lastSyncedText = serverText;
+      if (force || (!isEditingText && !hasUnsentText)) {
+        textBoard.value = serverText;
+        hasUnsentText = false;
+      }
+      if (textStatus.textContent === STR.connLost) {
+        textStatus.textContent = "";
+      }
+      return true;
+    } catch (_) {
+      textStatus.textContent = STR.connLost;
       return false;
     }
-    if (!res.ok) return false;
-    const data = await res.json();
-    if (force || !isEditingText) {
-      textBoard.value = data.text || "";
-    }
-    return true;
   }
 
   document.getElementById("sendTextBtn").addEventListener("click", async () => {
-    const res = await fetch("/api/text", {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
-      body: textBoard.value
-    });
-    if (res.status === 401) { showPinGate(STR.pinInvalid); return; }
-    if (res.ok) {
-      textStatus.textContent = STR.textSaved;
-      setTimeout(() => { textStatus.textContent = ""; }, 2500);
+    try {
+      const payload = textBoard.value;
+      const res = await fetch("/api/text", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
+        body: payload
+      });
+      if (res.status === 401) { showPinGate(STR.pinInvalid); return; }
+      if (res.ok) {
+        lastSyncedText = payload;
+        hasUnsentText = false;
+        textStatus.textContent = STR.textSaved;
+        setTimeout(() => { textStatus.textContent = ""; }, 2500);
+      }
+    } catch (_) {
+      textStatus.textContent = STR.connLost;
     }
   });
 
@@ -356,6 +381,7 @@ object LanBridgeWebPage {
       textBoard.select();
       document.execCommand("copy");
       textStatus.textContent = STR.textCopied;
+      setTimeout(() => { textStatus.textContent = ""; }, 2000);
     }
   });
 
@@ -369,67 +395,75 @@ object LanBridgeWebPage {
   }
 
   async function fetchFiles() {
-    const res = await fetch("/api/files", { headers: authHeaders() });
-    if (res.status === 401) {
-      showPinGate(STR.pinInvalid);
+    try {
+      const res = await fetch("/api/files", { headers: authHeaders() });
+      if (res.status === 401) {
+        showPinGate(STR.pinInvalid);
+        return false;
+      }
+      if (!res.ok) return false;
+      const data = await res.json();
+      const files = data.files || [];
+      fileList.innerHTML = "";
+      if (files.length === 0) {
+        const li = document.createElement("li");
+        li.className = "status";
+        li.style.marginLeft = "0";
+        li.textContent = STR.filesEmpty;
+        fileList.appendChild(li);
+        return true;
+      }
+      files.forEach((f) => {
+        const li = document.createElement("li");
+        li.className = "file-item";
+
+        const meta = document.createElement("div");
+        meta.className = "file-meta";
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "file-name";
+        nameDiv.textContent = f.name;
+        const sizeDiv = document.createElement("div");
+        sizeDiv.className = "file-size";
+        sizeDiv.textContent = formatBytes(f.size);
+        meta.appendChild(nameDiv);
+        meta.appendChild(sizeDiv);
+
+        const actions = document.createElement("div");
+        actions.className = "file-actions";
+
+        const dl = document.createElement("a");
+        dl.className = "btn";
+        const pinQuery = currentPin ? ("?pin=" + encodeURIComponent(currentPin)) : "";
+        dl.href = "/files/" + encodeURIComponent(f.name) + pinQuery;
+        dl.textContent = STR.download;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger";
+        delBtn.type = "button";
+        delBtn.textContent = STR.del;
+        delBtn.addEventListener("click", async () => {
+          try {
+            const delRes = await fetch("/files/" + encodeURIComponent(f.name), {
+              method: "DELETE",
+              headers: authHeaders()
+            });
+            if (delRes.status === 401) { showPinGate(STR.pinInvalid); return; }
+            fetchFiles();
+          } catch (_) {
+            uploadStatus.textContent = STR.connLost;
+          }
+        });
+
+        actions.appendChild(dl);
+        actions.appendChild(delBtn);
+        li.appendChild(meta);
+        li.appendChild(actions);
+        fileList.appendChild(li);
+      });
+      return true;
+    } catch (_) {
       return false;
     }
-    if (!res.ok) return false;
-    const data = await res.json();
-    const files = data.files || [];
-    fileList.innerHTML = "";
-    if (files.length === 0) {
-      const li = document.createElement("li");
-      li.className = "status";
-      li.style.marginLeft = "0";
-      li.textContent = STR.filesEmpty;
-      fileList.appendChild(li);
-      return true;
-    }
-    files.forEach((f) => {
-      const li = document.createElement("li");
-      li.className = "file-item";
-
-      const meta = document.createElement("div");
-      meta.className = "file-meta";
-      const nameDiv = document.createElement("div");
-      nameDiv.className = "file-name";
-      nameDiv.textContent = f.name;
-      const sizeDiv = document.createElement("div");
-      sizeDiv.className = "file-size";
-      sizeDiv.textContent = formatBytes(f.size);
-      meta.appendChild(nameDiv);
-      meta.appendChild(sizeDiv);
-
-      const actions = document.createElement("div");
-      actions.className = "file-actions";
-
-      const dl = document.createElement("a");
-      dl.className = "btn";
-      const pinQuery = currentPin ? ("?pin=" + encodeURIComponent(currentPin)) : "";
-      dl.href = "/files/" + encodeURIComponent(f.name) + pinQuery;
-      dl.textContent = STR.download;
-
-      const delBtn = document.createElement("button");
-      delBtn.className = "danger";
-      delBtn.type = "button";
-      delBtn.textContent = STR.del;
-      delBtn.addEventListener("click", async () => {
-        const delRes = await fetch("/files/" + encodeURIComponent(f.name), {
-          method: "DELETE",
-          headers: authHeaders()
-        });
-        if (delRes.status === 401) { showPinGate(STR.pinInvalid); return; }
-        fetchFiles();
-      });
-
-      actions.appendChild(dl);
-      actions.appendChild(delBtn);
-      li.appendChild(meta);
-      li.appendChild(actions);
-      fileList.appendChild(li);
-    });
-    return true;
   }
 
   function uploadSingleFile(file) {

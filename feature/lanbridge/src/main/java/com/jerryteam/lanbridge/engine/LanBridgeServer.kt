@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -66,6 +67,8 @@ class LanBridgeServer(private val appContext: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val running = AtomicBoolean(false)
+    private val lifecycleLock = Any()
+    private val fileAllocLock = Any()
     private val logIdGen = AtomicLong(1L)
     private val activeSockets = Collections.synchronizedSet(mutableSetOf<Socket>())
 
@@ -151,11 +154,26 @@ class LanBridgeServer(private val appContext: Context) {
         return deleted
     }
 
+    private fun reserveUniqueTargetFile(safeName: String): File? {
+        synchronized(fileAllocLock) {
+            storageDir.mkdirs()
+            val candidate = LanBridgeUtils.uniqueTargetFile(storageDir, safeName)
+            val verified = LanBridgeUtils.resolveSafeFile(storageDir, candidate.name) ?: return null
+            return if (runCatching { verified.createNewFile() }.getOrDefault(false)) {
+                verified
+            } else {
+                // Retry once with unique fallback if a concurrent non-managed file appeared
+                val retry = LanBridgeUtils.uniqueTargetFile(storageDir, "${System.nanoTime()}_$safeName")
+                val verifiedRetry = LanBridgeUtils.resolveSafeFile(storageDir, retry.name) ?: return null
+                if (runCatching { verifiedRetry.createNewFile() }.getOrDefault(false)) verifiedRetry else null
+            }
+        }
+    }
+
     fun importLocalFile(displayName: String, input: InputStream): String? {
-        storageDir.mkdirs()
         val safeName = LanBridgeUtils.sanitizeFileName(displayName) ?: "shared_file.bin"
-        val target = LanBridgeUtils.uniqueTargetFile(storageDir, safeName)
-        val tempFile = File(storageDir, "${target.name}.$TEMP_SUFFIX")
+        val target = reserveUniqueTargetFile(safeName) ?: return null
+        val tempFile = File(storageDir, "${target.name}.${System.nanoTime()}.$TEMP_SUFFIX")
         return try {
             FileOutputStream(tempFile).use { out ->
                 val buffer = ByteArray(STREAM_BUFFER_SIZE)
@@ -178,6 +196,7 @@ class LanBridgeServer(private val appContext: Context) {
             target.name
         } catch (_: Exception) {
             tempFile.delete()
+            target.delete()
             null
         }
     }
@@ -186,11 +205,23 @@ class LanBridgeServer(private val appContext: Context) {
         if (!running.compareAndSet(false, true)) return
 
         scope.launch {
+            var boundSocket: ServerSocket? = null
             try {
-                val (boundSocket, fallbackUsed) = bindWithFallback(preferredPort)
-                serverSocket = boundSocket
+                val (socket, fallbackUsed) = bindWithFallback(preferredPort)
+                boundSocket = socket
+                val shouldRun = synchronized(lifecycleLock) {
+                    if (!running.get()) {
+                        runCatching { socket.close() }
+                        false
+                    } else {
+                        serverSocket = socket
+                        true
+                    }
+                }
+                if (!shouldRun) return@launch
+
                 val ip = LocalNetworkHelper.findLocalIpv4Address()
-                val actualPort = boundSocket.localPort
+                val actualPort = socket.localPort
                 _status.value = ServerStatus.Running(
                     ipAddress = ip,
                     port = actualPort,
@@ -199,10 +230,13 @@ class LanBridgeServer(private val appContext: Context) {
                 val endpoint = if (ip != null) "http://$ip:$actualPort" else ":$actualPort"
                 appendLog(TransferLogAction.SERVER_STARTED, endpoint)
 
-                while (running.get() && !boundSocket.isClosed) {
+                while (running.get() && !socket.isClosed) {
                     val client = try {
-                        boundSocket.accept()
-                    } catch (_: IOException) {
+                        socket.accept()
+                    } catch (e: IOException) {
+                        if (running.compareAndSet(true, false)) {
+                            _status.value = ServerStatus.Error(e.message ?: e.javaClass.simpleName)
+                        }
                         break
                     }
                     activeSockets.add(client)
@@ -218,16 +252,28 @@ class LanBridgeServer(private val appContext: Context) {
                     }
                 }
             } catch (e: Exception) {
-                running.set(false)
-                _status.value = ServerStatus.Error(e.message ?: e.javaClass.simpleName)
+                if (running.compareAndSet(true, false)) {
+                    _status.value = ServerStatus.Error(e.message ?: e.javaClass.simpleName)
+                }
+            } finally {
+                synchronized(lifecycleLock) {
+                    if (serverSocket === boundSocket) {
+                        serverSocket = null
+                    }
+                }
+                runCatching { boundSocket?.close() }
             }
         }
     }
 
     fun stop() {
         val wasRunning = running.getAndSet(false)
-        runCatching { serverSocket?.close() }
-        serverSocket = null
+        val socketToClose = synchronized(lifecycleLock) {
+            val s = serverSocket
+            serverSocket = null
+            s
+        }
+        runCatching { socketToClose?.close() }
         synchronized(activeSockets) {
             activeSockets.forEach { runCatching { it.close() } }
             activeSockets.clear()
@@ -258,12 +304,31 @@ class LanBridgeServer(private val appContext: Context) {
         return ephemeral to true
     }
 
+    private sealed interface HeaderReadResult {
+        data class Ok(val lines: List<String>) : HeaderReadResult
+        data object TooLarge : HeaderReadResult
+        data object Eof : HeaderReadResult
+    }
+
     private fun handleClient(socket: Socket) {
         socket.soTimeout = SOCKET_TIMEOUT_MS
         val input = BufferedInputStream(socket.getInputStream(), STREAM_BUFFER_SIZE)
         val output = BufferedOutputStream(socket.getOutputStream(), STREAM_BUFFER_SIZE)
 
-        val headerLines = readHeaderLines(input) ?: return
+        val headerLines = when (val res = readHeaderLines(input)) {
+            is HeaderReadResult.Ok -> res.lines
+            HeaderReadResult.TooLarge -> {
+                writeTextResponse(
+                    output,
+                    431,
+                    "Request Header Fields Too Large",
+                    "text/plain; charset=utf-8",
+                    "Request Header Fields Too Large"
+                )
+                return
+            }
+            HeaderReadResult.Eof -> return
+        }
         val request = LanBridgeUtils.parseHttpRequestHead(headerLines)
         if (request == null) {
             writeTextResponse(output, 400, "Bad Request", "text/plain; charset=utf-8", "Bad Request")
@@ -362,6 +427,7 @@ class LanBridgeServer(private val appContext: Context) {
             writeJsonResponse(output, 413, "Payload Too Large", """{"error":"payload_too_large"}""")
             return
         }
+        sendContinueIfExpected(request, output)
         val bytes = readExactBytes(input, contentLength.toInt())
         if (bytes == null) {
             writeJsonResponse(output, 400, "Bad Request", """{"error":"incomplete_body"}""")
@@ -396,15 +462,15 @@ class LanBridgeServer(private val appContext: Context) {
             return
         }
 
-        storageDir.mkdirs()
-        val target = LanBridgeUtils.uniqueTargetFile(storageDir, safeName)
-        val verifiedTarget = LanBridgeUtils.resolveSafeFile(storageDir, target.name)
+        val verifiedTarget = reserveUniqueTargetFile(safeName)
         if (verifiedTarget == null) {
             writeJsonResponse(output, 400, "Bad Request", """{"error":"invalid_path"}""")
             return
         }
 
-        val tempFile = File(storageDir, "${verifiedTarget.name}.$TEMP_SUFFIX")
+        sendContinueIfExpected(request, output)
+
+        val tempFile = File(storageDir, "${verifiedTarget.name}.${System.nanoTime()}.$TEMP_SUFFIX")
         try {
             var remaining = contentLength
             val buffer = ByteArray(STREAM_BUFFER_SIZE)
@@ -435,7 +501,15 @@ class LanBridgeServer(private val appContext: Context) {
             writeJsonResponse(output, 200, "OK", """{"name":"$escapedName","size":$contentLength}""")
         } catch (_: IOException) {
             tempFile.delete()
+            verifiedTarget.delete()
             writeJsonResponse(output, 500, "Internal Server Error", """{"error":"upload_failed"}""")
+        }
+    }
+
+    private fun sendContinueIfExpected(request: ParsedHttpRequest, output: OutputStream) {
+        if (request.headers["expect"]?.equals("100-continue", ignoreCase = true) == true) {
+            output.write("HTTP/1.1 100 Continue\r\n\r\n".toByteArray(StandardCharsets.US_ASCII))
+            output.flush()
         }
     }
 
@@ -482,23 +556,44 @@ class LanBridgeServer(private val appContext: Context) {
         output.flush()
     }
 
-    private fun readHeaderLines(input: InputStream): List<String>? {
-        val lines = ArrayList<String>(16)
-        while (lines.size < MAX_HEADER_LINES) {
-            val line = readAsciiLine(input) ?: return if (lines.isEmpty()) null else lines
-            if (line.isEmpty()) break
-            lines.add(line)
-        }
-        return if (lines.isEmpty()) null else lines
+    private sealed interface LineReadResult {
+        data class Line(val text: String) : LineReadResult
+        data object TooLong : LineReadResult
+        data object Eof : LineReadResult
     }
 
-    private fun readAsciiLine(input: InputStream): String? {
+    private fun readHeaderLines(input: InputStream): HeaderReadResult {
+        val lines = ArrayList<String>(16)
+        while (true) {
+            when (val res = readAsciiLine(input)) {
+                is LineReadResult.Line -> {
+                    if (res.text.isEmpty()) {
+                        return if (lines.isEmpty()) HeaderReadResult.Eof else HeaderReadResult.Ok(lines)
+                    }
+                    if (lines.size >= MAX_HEADER_LINES) {
+                        return HeaderReadResult.TooLarge
+                    }
+                    lines.add(res.text)
+                }
+                LineReadResult.TooLong -> return HeaderReadResult.TooLarge
+                LineReadResult.Eof -> {
+                    return if (lines.isEmpty()) HeaderReadResult.Eof else HeaderReadResult.Ok(lines)
+                }
+            }
+        }
+    }
+
+    private fun readAsciiLine(input: InputStream): LineReadResult {
         val out = ByteArrayOutputStream(128)
         var count = 0
         while (count < MAX_HEADER_LINE_LENGTH) {
             val b = input.read()
             if (b == -1) {
-                return if (out.size() == 0) null else String(out.toByteArray(), StandardCharsets.ISO_8859_1)
+                return if (out.size() == 0) {
+                    LineReadResult.Eof
+                } else {
+                    LineReadResult.Line(String(out.toByteArray(), StandardCharsets.ISO_8859_1))
+                }
             }
             if (b == '\n'.code) {
                 val bytes = out.toByteArray()
@@ -507,12 +602,12 @@ class LanBridgeServer(private val appContext: Context) {
                 } else {
                     bytes.size
                 }
-                return String(bytes, 0, len, StandardCharsets.ISO_8859_1)
+                return LineReadResult.Line(String(bytes, 0, len, StandardCharsets.ISO_8859_1))
             }
             out.write(b)
             count++
         }
-        return null
+        return LineReadResult.TooLong
     }
 
     private fun readExactBytes(input: InputStream, length: Int): ByteArray? {
@@ -566,13 +661,14 @@ class LanBridgeServer(private val appContext: Context) {
             action = action,
             detail = detail
         )
-        val current = _logs.value
-        val updated = ArrayList<TransferLogEntry>(minOf(current.size + 1, MAX_LOG_ENTRIES))
-        updated.add(entry)
-        for (i in 0 until minOf(current.size, MAX_LOG_ENTRIES - 1)) {
-            updated.add(current[i])
+        _logs.update { current ->
+            val updated = ArrayList<TransferLogEntry>(minOf(current.size + 1, MAX_LOG_ENTRIES))
+            updated.add(entry)
+            for (i in 0 until minOf(current.size, MAX_LOG_ENTRIES - 1)) {
+                updated.add(current[i])
+            }
+            updated
         }
-        _logs.value = updated
     }
 
     companion object {

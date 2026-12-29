@@ -19,12 +19,14 @@ class LanBridgeUtilsTest {
         assertNull(LanBridgeUtils.sanitizeFileName("../etc/passwd"))
         assertNull(LanBridgeUtils.sanitizeFileName("..\\windows\\win.ini"))
         assertNull(LanBridgeUtils.sanitizeFileName("subdir/../../secret.txt"))
+        assertNull(LanBridgeUtils.sanitizeFileName("subdir/./secret.txt"))
         assertNull(LanBridgeUtils.sanitizeFileName("safe\u0000evil.txt"))
     }
 
     @Test
     fun sanitizeFileName_stripsDirectoryPrefixesAndKeepsValidNames() {
         assertEquals("report.pdf", LanBridgeUtils.sanitizeFileName("report.pdf"))
+        assertEquals("notes..v2.txt", LanBridgeUtils.sanitizeFileName("notes..v2.txt"))
         assertEquals("photo 2026.jpg", LanBridgeUtils.sanitizeFileName("/tmp/uploads/photo 2026.jpg"))
         assertEquals("notes.txt", LanBridgeUtils.sanitizeFileName("C:\\Users\\demo\\notes.txt"))
         assertEquals("测试文档.txt", LanBridgeUtils.sanitizeFileName("测试文档.txt"))

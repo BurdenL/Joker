@@ -32,10 +32,9 @@ object LanBridgeUtils {
         if (rawName.indexOf('\u0000') >= 0) return null
 
         val trimmed = rawName.trim()
-        // Reject any explicit path traversal sequence anywhere in the input
+        // Reject explicit dot/parent path traversal segments while allowing filenames like "notes..v2.txt"
         val rawSegments = trimmed.split('/', '\\')
-        if (rawSegments.any { it == ".." }) return null
-        if (trimmed.contains("..")) return null
+        if (rawSegments.any { it == "." || it == ".." }) return null
 
         // Keep only the final path segment after stripping any directory prefix
         val baseSegment = rawSegments.lastOrNull { it.isNotEmpty() } ?: return null
