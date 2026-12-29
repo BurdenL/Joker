@@ -477,15 +477,16 @@ object LanBridgeWebPage {
   chooseBtn.addEventListener("click", (e) => { e.stopPropagation(); fileInput.click(); });
   dropzone.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", () => {
-    handleFiles(fileInput.files);
+    const selectedFiles = Array.from(fileInput.files || []);
     fileInput.value = "";
+    handleFiles(selectedFiles);
   });
   dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
   dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
   dropzone.addEventListener("drop", (e) => {
     e.preventDefault();
     dropzone.classList.remove("dragover");
-    handleFiles(e.dataTransfer.files);
+    handleFiles(Array.from((e.dataTransfer && e.dataTransfer.files) || []));
   });
 
   async function refreshAll(forceText) {
