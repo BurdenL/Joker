@@ -1,0 +1,1005 @@
+package com.jerryteam.nettest.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.jerryteam.nettest.R
+import com.jerryteam.nettest.engine.ConnectivityProber
+import com.jerryteam.nettest.engine.DnsAndPublicIpProber
+import com.jerryteam.nettest.engine.DnsLookupResult
+import com.jerryteam.nettest.engine.DownloadSpeedTester
+import com.jerryteam.nettest.engine.EnvItem
+import com.jerryteam.nettest.engine.HttpProbeResult
+import com.jerryteam.nettest.engine.NetTestFormatters
+import com.jerryteam.nettest.engine.NetworkEnvironmentCollector
+import com.jerryteam.nettest.engine.PingResult
+import com.jerryteam.nettest.engine.PublicIpResult
+import com.jerryteam.nettest.engine.SpeedProgress
+import com.jerryteam.nettest.engine.SpeedTestOutcome
+import com.jerryteam.nettest.engine.TcpProbeResult
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+private enum class NetTestTab(val titleRes: Int) {
+    ENVIRONMENT(R.string.tab_environment),
+    CONNECTIVITY(R.string.tab_connectivity),
+    DNS_IP(R.string.tab_dns_ip),
+    SPEED(R.string.tab_speed)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NetTestScreen() {
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val tabs = NetTestTab.entries
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.title_net_test)) }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selectedTabIndex,
+                edgePadding = 12.dp
+            ) {
+                tabs.forEachIndexed { index, tab ->
+                    Tab(
+                        selected = selectedTabIndex == index,
+                        onClick = { selectedTabIndex = index },
+                        text = { Text(stringResource(tab.titleRes)) }
+                    )
+                }
+            }
+
+            when (tabs[selectedTabIndex]) {
+                NetTestTab.ENVIRONMENT -> EnvironmentTab()
+                NetTestTab.CONNECTIVITY -> ConnectivityTab()
+                NetTestTab.DNS_IP -> DnsPublicIpTab()
+                NetTestTab.SPEED -> SpeedTestTab()
+            }
+        }
+    }
+}
+
+@Composable
+private fun EnvironmentTab() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var items by remember { mutableStateOf<List<EnvItem>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
+
+    fun reload() {
+        scope.launch {
+            isLoading = true
+            items = NetworkEnvironmentCollector.collect(context)
+            isLoading = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        items = NetworkEnvironmentCollector.collect(context)
+        isLoading = false
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.env_section_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Row {
+                            TextButton(onClick = { reload() }, enabled = !isLoading) {
+                                Text(stringResource(R.string.action_refresh))
+                            }
+                            TextButton(
+                                onClick = {
+                                    val report = items.joinToString("\n") { "${it.key}: ${it.value}" }
+                                    copyToClipboard(
+                                        context,
+                                        "NetworkEnvironment",
+                                        report,
+                                        context.getString(R.string.copied_all_toast)
+                                    )
+                                },
+                                enabled = items.isNotEmpty()
+                            ) {
+                                Text(stringResource(R.string.action_copy_all))
+                            }
+                        }
+                    }
+
+                    if (isLoading) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+
+                    Text(
+                        text = stringResource(R.string.tap_to_copy_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+
+                    items.forEachIndexed { index, item ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                        }
+                        CopyableKeyValueRow(
+                            label = item.key,
+                            value = item.value,
+                            onCopy = {
+                                copyToClipboard(
+                                    context,
+                                    item.key,
+                                    item.value,
+                                    context.getString(R.string.copied_toast, item.key)
+                                )
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ConnectivityTab() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var pingHost by rememberSaveable { mutableStateOf("1.1.1.1") }
+    var pingCountText by rememberSaveable { mutableStateOf("4") }
+    var pingJob by remember { mutableStateOf<Job?>(null) }
+    var pingResult by remember { mutableStateOf<PingResult?>(null) }
+
+    var tcpHost by rememberSaveable { mutableStateOf("1.1.1.1") }
+    var tcpPortText by rememberSaveable { mutableStateOf("443") }
+    var isTcpTesting by remember { mutableStateOf(false) }
+    var tcpResult by remember { mutableStateOf<TcpProbeResult?>(null) }
+
+    var httpUrl by rememberSaveable { mutableStateOf("https://www.cloudflare.com") }
+    var isHttpTesting by remember { mutableStateOf(false) }
+    var httpResult by remember { mutableStateOf<HttpProbeResult?>(null) }
+
+    val quickHosts = listOf("1.1.1.1", "8.8.8.8", "www.google.com", "www.baidu.com")
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // ICMP Ping Card
+        item {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.conn_ping_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        quickHosts.forEach { preset ->
+                            AssistChip(
+                                onClick = {
+                                    pingHost = preset
+                                    tcpHost = preset
+                                },
+                                label = { Text(preset) }
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = pingHost,
+                            onValueChange = { pingHost = it },
+                            label = { Text(stringResource(R.string.conn_host_label)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = pingCountText,
+                            onValueChange = { pingCountText = it.filter(Char::isDigit).take(2) },
+                            label = { Text(stringResource(R.string.conn_ping_count_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.width(88.dp)
+                        )
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val safeHost = NetTestFormatters.sanitizeHost(pingHost)
+                                if (safeHost == null) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.error_invalid_host),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@Button
+                                }
+                                val count = pingCountText.toIntOrNull()?.coerceIn(1, 10) ?: 4
+                                pingJob?.cancel()
+                                pingResult = null
+                                pingJob = scope.launch {
+                                    pingResult = ConnectivityProber.runPing(safeHost, count)
+                                    pingJob = null
+                                }
+                            },
+                            enabled = pingJob == null,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (pingJob != null) R.string.action_testing else R.string.conn_ping_run
+                                )
+                            )
+                        }
+                        if (pingJob != null) {
+                            OutlinedButton(onClick = {
+                                pingJob?.cancel()
+                                pingJob = null
+                            }) {
+                                Text(stringResource(R.string.action_stop))
+                            }
+                        }
+                    }
+
+                    if (pingJob != null) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+
+                    when (val result = pingResult) {
+                        is PingResult.Success -> {
+                            val summary = stringResource(
+                                R.string.conn_ping_summary,
+                                result.stats.transmitted,
+                                result.stats.received,
+                                NetTestFormatters.formatPercent(result.stats.lossPercent)
+                            )
+                            val rtt = stringResource(
+                                R.string.conn_ping_rtt,
+                                NetTestFormatters.formatLatencyMs(result.stats.minMs),
+                                NetTestFormatters.formatLatencyMs(result.stats.avgMs),
+                                NetTestFormatters.formatLatencyMs(result.stats.maxMs)
+                            )
+                            Text(
+                                text = summary,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = rtt,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+                            )
+                            Text(
+                                text = result.rawOutput,
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.clickable {
+                                    copyToClipboard(
+                                        context,
+                                        "Ping",
+                                        result.rawOutput,
+                                        context.getString(R.string.copied_toast, "Ping")
+                                    )
+                                }
+                            )
+                        }
+                        is PingResult.Failure -> {
+                            Text(
+                                text = stringResource(R.string.conn_ping_failed, result.message),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        null -> Unit
+                    }
+                }
+            }
+        }
+
+        // TCP Port Probe Card
+        item {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.conn_tcp_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = tcpHost,
+                            onValueChange = { tcpHost = it },
+                            label = { Text(stringResource(R.string.conn_host_label)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = tcpPortText,
+                            onValueChange = { tcpPortText = it.filter(Char::isDigit).take(5) },
+                            label = { Text(stringResource(R.string.conn_port_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.width(104.dp)
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            val safeHost = NetTestFormatters.sanitizeHost(tcpHost)
+                            if (safeHost == null) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.error_invalid_host),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                return@Button
+                            }
+                            val port = tcpPortText.toIntOrNull()
+                            if (port == null || port !in 1..65535) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.error_invalid_port),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                return@Button
+                            }
+                            scope.launch {
+                                isTcpTesting = true
+                                tcpResult = ConnectivityProber.probeTcp(safeHost, port)
+                                isTcpTesting = false
+                            }
+                        },
+                        enabled = !isTcpTesting,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            stringResource(
+                                if (isTcpTesting) R.string.action_testing else R.string.conn_tcp_run
+                            )
+                        )
+                    }
+
+                    when (val result = tcpResult) {
+                        is TcpProbeResult.Success -> {
+                            Text(
+                                text = stringResource(
+                                    R.string.conn_tcp_success,
+                                    result.target,
+                                    NetTestFormatters.formatLatencyMs(result.latencyMs)
+                                ),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        is TcpProbeResult.Failure -> {
+                            Text(
+                                text = stringResource(R.string.conn_tcp_failed, result.target, result.message),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        null -> Unit
+                    }
+                }
+            }
+        }
+
+        // HTTP(S) Probe Card
+        item {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.conn_http_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    OutlinedTextField(
+                        value = httpUrl,
+                        onValueChange = { httpUrl = it },
+                        label = { Text(stringResource(R.string.conn_url_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Button(
+                        onClick = {
+                            val normalized = NetTestFormatters.normalizeHttpUrl(httpUrl)
+                            if (normalized == null) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.error_invalid_url),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                return@Button
+                            }
+                            httpUrl = normalized
+                            scope.launch {
+                                isHttpTesting = true
+                                httpResult = ConnectivityProber.probeHttp(normalized)
+                                isHttpTesting = false
+                            }
+                        },
+                        enabled = !isHttpTesting,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            stringResource(
+                                if (isHttpTesting) R.string.action_testing else R.string.conn_http_run
+                            )
+                        )
+                    }
+
+                    when (val result = httpResult) {
+                        is HttpProbeResult.Success -> {
+                            val unknown = stringResource(R.string.value_unknown)
+                            val rows = listOf(
+                                stringResource(R.string.conn_http_status) to
+                                    "${result.statusCode} ${result.responseMessage}".trim(),
+                                stringResource(R.string.conn_http_ttfb) to
+                                    NetTestFormatters.formatLatencyMs(result.ttfbMs),
+                                stringResource(R.string.conn_http_total) to
+                                    NetTestFormatters.formatLatencyMs(result.totalMs),
+                                stringResource(R.string.conn_http_final_url) to result.finalUrl,
+                                stringResource(R.string.conn_http_content_type) to
+                                    (result.contentType?.ifBlank { unknown } ?: unknown),
+                                stringResource(R.string.conn_http_content_length) to
+                                    if (result.contentLength >= 0L) NetTestFormatters.formatBytes(result.contentLength) else unknown
+                            )
+                            rows.forEachIndexed { idx, (label, value) ->
+                                if (idx > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                }
+                                CopyableKeyValueRow(
+                                    label = label,
+                                    value = value,
+                                    horizontalPadding = 0.dp,
+                                    onCopy = {
+                                        copyToClipboard(
+                                            context,
+                                            label,
+                                            value,
+                                            context.getString(R.string.copied_toast, label)
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                        is HttpProbeResult.Failure -> {
+                            Text(
+                                text = stringResource(R.string.conn_http_failed, result.message),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        null -> Unit
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DnsPublicIpTab() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var domain by rememberSaveable { mutableStateOf("www.cloudflare.com") }
+    var isResolving by remember { mutableStateOf(false) }
+    var dnsResult by remember { mutableStateOf<DnsLookupResult?>(null) }
+
+    var isDetectingIp by remember { mutableStateOf(false) }
+    var publicIpResult by remember { mutableStateOf<PublicIpResult?>(null) }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // DNS Resolution Card
+        item {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.dns_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    OutlinedTextField(
+                        value = domain,
+                        onValueChange = { domain = it },
+                        label = { Text(stringResource(R.string.dns_domain_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Button(
+                        onClick = {
+                            val safeHost = NetTestFormatters.sanitizeHost(domain)
+                            if (safeHost == null) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.error_invalid_host),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                return@Button
+                            }
+                            domain = safeHost
+                            scope.launch {
+                                isResolving = true
+                                dnsResult = DnsAndPublicIpProber.resolveDns(safeHost)
+                                isResolving = false
+                            }
+                        },
+                        enabled = !isResolving,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            stringResource(if (isResolving) R.string.action_testing else R.string.dns_run)
+                        )
+                    }
+
+                    when (val result = dnsResult) {
+                        is DnsLookupResult.Success -> {
+                            val none = stringResource(R.string.value_none)
+                            val rows = listOf(
+                                stringResource(R.string.dns_latency) to
+                                    NetTestFormatters.formatLatencyMs(result.latencyMs),
+                                stringResource(R.string.dns_ipv4_records) to
+                                    result.ipv4.ifEmpty { listOf(none) }.joinToString("\n"),
+                                stringResource(R.string.dns_ipv6_records) to
+                                    result.ipv6.ifEmpty { listOf(none) }.joinToString("\n")
+                            )
+                            rows.forEachIndexed { idx, (label, value) ->
+                                if (idx > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                }
+                                CopyableKeyValueRow(
+                                    label = label,
+                                    value = value,
+                                    horizontalPadding = 0.dp,
+                                    onCopy = {
+                                        copyToClipboard(
+                                            context,
+                                            label,
+                                            value,
+                                            context.getString(R.string.copied_toast, label)
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                        is DnsLookupResult.Failure -> {
+                            Text(
+                                text = stringResource(R.string.dns_failed, result.message),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        null -> Unit
+                    }
+                }
+            }
+        }
+
+        // Public IP Card
+        item {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.public_ip_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                isDetectingIp = true
+                                publicIpResult = DnsAndPublicIpProber.detectPublicIp()
+                                isDetectingIp = false
+                            }
+                        },
+                        enabled = !isDetectingIp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            stringResource(
+                                if (isDetectingIp) R.string.action_testing else R.string.public_ip_run
+                            )
+                        )
+                    }
+
+                    when (val result = publicIpResult) {
+                        is PublicIpResult.Success -> {
+                            val rows = listOf(
+                                stringResource(R.string.public_ip_address) to result.ip,
+                                stringResource(R.string.public_ip_source) to result.endpoint,
+                                stringResource(R.string.public_ip_latency) to
+                                    NetTestFormatters.formatLatencyMs(result.latencyMs)
+                            )
+                            rows.forEachIndexed { idx, (label, value) ->
+                                if (idx > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    )
+                                }
+                                CopyableKeyValueRow(
+                                    label = label,
+                                    value = value,
+                                    horizontalPadding = 0.dp,
+                                    onCopy = {
+                                        copyToClipboard(
+                                            context,
+                                            label,
+                                            value,
+                                            context.getString(R.string.copied_toast, label)
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                        is PublicIpResult.Failure -> {
+                            Text(
+                                text = stringResource(R.string.public_ip_failed, result.message),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        null -> Unit
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SpeedTestTab() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var testUrl by rememberSaveable { mutableStateOf(DownloadSpeedTester.PRESET_URL_10MB) }
+    var progress by remember { mutableStateOf(SpeedProgress()) }
+    var outcome by remember { mutableStateOf<SpeedTestOutcome?>(null) }
+    var speedJob by remember { mutableStateOf<Job?>(null) }
+
+    val isRunning = speedJob != null
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.speed_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Text(
+                        text = stringResource(R.string.speed_presets_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AssistChip(
+                            onClick = { testUrl = DownloadSpeedTester.PRESET_URL_10MB },
+                            enabled = !isRunning,
+                            label = { Text(stringResource(R.string.speed_preset_10mb)) }
+                        )
+                        AssistChip(
+                            onClick = { testUrl = DownloadSpeedTester.PRESET_URL_25MB },
+                            enabled = !isRunning,
+                            label = { Text(stringResource(R.string.speed_preset_25mb)) }
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = testUrl,
+                        onValueChange = { testUrl = it },
+                        label = { Text(stringResource(R.string.speed_url_label)) },
+                        singleLine = true,
+                        enabled = !isRunning,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val normalized = NetTestFormatters.normalizeHttpUrl(testUrl)
+                                if (normalized == null) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.error_invalid_url),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@Button
+                                }
+                                testUrl = normalized
+                                progress = SpeedProgress()
+                                outcome = null
+                                speedJob = scope.launch {
+                                    val result = DownloadSpeedTester.runDownloadTest(
+                                        urlString = normalized,
+                                        onProgress = { progress = it }
+                                    )
+                                    outcome = result
+                                    speedJob = null
+                                }
+                            },
+                            enabled = !isRunning,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                stringResource(if (isRunning) R.string.action_testing else R.string.action_start)
+                            )
+                        }
+
+                        if (isRunning) {
+                            OutlinedButton(
+                                onClick = {
+                                    speedJob?.cancel()
+                                    speedJob = null
+                                    outcome = SpeedTestOutcome.Cancelled(progress)
+                                }
+                            ) {
+                                Text(stringResource(R.string.action_stop))
+                            }
+                        }
+                    }
+
+                    if (isRunning) {
+                        if (progress.totalBytes > 0L) {
+                            val fraction = (progress.downloadedBytes.toFloat() / progress.totalBytes.toFloat())
+                                .coerceIn(0f, 1f)
+                            LinearProgressIndicator(
+                                progress = { fraction },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+
+                    val statusText = when {
+                        isRunning -> stringResource(R.string.speed_status_running)
+                        outcome is SpeedTestOutcome.Completed -> stringResource(R.string.speed_status_completed)
+                        outcome is SpeedTestOutcome.Cancelled -> stringResource(R.string.speed_status_cancelled)
+                        outcome is SpeedTestOutcome.Failed -> stringResource(
+                            R.string.speed_status_failed,
+                            (outcome as SpeedTestOutcome.Failed).message
+                        )
+                        else -> stringResource(R.string.speed_status_idle)
+                    }
+
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (outcome is SpeedTestOutcome.Failed) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                    val downloadedText = if (progress.totalBytes > 0L) {
+                        "${NetTestFormatters.formatBytes(progress.downloadedBytes)} / ${NetTestFormatters.formatBytes(progress.totalBytes)}"
+                    } else {
+                        NetTestFormatters.formatBytes(progress.downloadedBytes)
+                    }
+
+                    val elapsedText = String.format(Locale.US, "%.2f s", progress.elapsedMs / 1000.0)
+
+                    val metrics = listOf(
+                        stringResource(R.string.speed_current) to
+                            "${NetTestFormatters.formatSpeedMbps(progress.currentBytesPerSec)} (${NetTestFormatters.formatBytesPerSec(progress.currentBytesPerSec)})",
+                        stringResource(R.string.speed_average) to
+                            "${NetTestFormatters.formatSpeedMbps(progress.averageBytesPerSec)} (${NetTestFormatters.formatBytesPerSec(progress.averageBytesPerSec)})",
+                        stringResource(R.string.speed_peak) to
+                            "${NetTestFormatters.formatSpeedMbps(progress.peakBytesPerSec)} (${NetTestFormatters.formatBytesPerSec(progress.peakBytesPerSec)})",
+                        stringResource(R.string.speed_downloaded) to downloadedText,
+                        stringResource(R.string.speed_elapsed) to elapsedText
+                    )
+
+                    metrics.forEachIndexed { idx, (label, value) ->
+                        if (idx > 0) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                        }
+                        CopyableKeyValueRow(
+                            label = label,
+                            value = value,
+                            horizontalPadding = 0.dp,
+                            onCopy = {
+                                copyToClipboard(
+                                    context,
+                                    label,
+                                    value,
+                                    context.getString(R.string.copied_toast, label)
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CopyableKeyValueRow(
+    label: String,
+    value: String,
+    horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp,
+    onCopy: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onCopy)
+            .padding(horizontal = horizontalPadding, vertical = 10.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+private fun copyToClipboard(
+    context: Context,
+    label: String,
+    text: String,
+    toastMessage: String
+) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+}

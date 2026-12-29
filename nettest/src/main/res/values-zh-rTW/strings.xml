@@ -1,0 +1,116 @@
+<resources>
+    <string name="app_name">網路測試</string>
+    <string name="title_net_test">網路測試</string>
+
+    <!-- Tabs -->
+    <string name="tab_environment">網路環境</string>
+    <string name="tab_connectivity">連線測試</string>
+    <string name="tab_dns_ip">DNS 與公網</string>
+    <string name="tab_speed">下載測速</string>
+
+    <!-- Common Actions & Messages -->
+    <string name="action_refresh">重新整理</string>
+    <string name="action_copy">複製</string>
+    <string name="action_copy_all">全部複製</string>
+    <string name="action_start">開始</string>
+    <string name="action_stop">停止</string>
+    <string name="action_testing">測試中…</string>
+    <string name="copied_toast">已複製：%1$s</string>
+    <string name="copied_all_toast">已複製全部項目</string>
+    <string name="tap_to_copy_hint">點擊任意項目即可複製其內容</string>
+    <string name="value_none">無</string>
+    <string name="value_unknown">未知</string>
+    <string name="value_yes">是</string>
+    <string name="value_no">否</string>
+    <string name="error_invalid_host">請輸入有效的網域或 IP 位址</string>
+    <string name="error_invalid_port">連接埠號須介於 1 至 65535 之間</string>
+    <string name="error_invalid_url">請輸入有效的 HTTP(S) 網址</string>
+
+    <!-- Network Environment -->
+    <string name="env_section_title">目前網路環境</string>
+    <string name="env_active_network">目前網路</string>
+    <string name="env_internet_status">網際網路能力</string>
+    <string name="env_metered">計量付費網路</string>
+    <string name="env_vpn_status">VPN 狀態</string>
+    <string name="env_vpn_active">已連線</string>
+    <string name="env_vpn_inactive">未連線</string>
+    <string name="env_interface">網路介面</string>
+    <string name="env_bandwidth">系統回報頻寬</string>
+    <string name="env_bandwidth_format">下行 %1$s / 上行 %2$s</string>
+    <string name="env_local_ipv4">本機 IPv4</string>
+    <string name="env_local_ipv6">本機 IPv6</string>
+    <string name="env_dns_servers">DNS 伺服器</string>
+    <string name="env_gateways">預設閘道</string>
+    <string name="env_proxy">HTTP 代理伺服器</string>
+    <string name="env_proxy_none">直連（無代理）</string>
+    <string name="net_disconnected">無網路連線</string>
+    <string name="net_wifi">Wi-Fi</string>
+    <string name="net_cellular">行動網路</string>
+    <string name="net_ethernet">乙太網路</string>
+    <string name="net_vpn">VPN</string>
+    <string name="net_bluetooth">藍牙網路</string>
+    <string name="net_other">其他網路</string>
+    <string name="net_cap_validated">已驗證（可連線網際網路）</string>
+    <string name="net_cap_internet">已連線（尚未驗證網際網路）</string>
+    <string name="net_cap_none">無法存取網際網路</string>
+
+    <!-- Connectivity Tab -->
+    <string name="conn_ping_title">ICMP Ping 測試</string>
+    <string name="conn_host_label">目標主機或 IP</string>
+    <string name="conn_ping_count_label">封包數</string>
+    <string name="conn_ping_run">開始 Ping</string>
+    <string name="conn_ping_summary">已傳送 %1$d、已接收 %2$d、遺失率 %3$s</string>
+    <string name="conn_ping_rtt">最小 %1$s / 平均 %2$s / 最大 %3$s</string>
+    <string name="conn_ping_output">原始輸出</string>
+    <string name="conn_ping_failed">Ping 失敗：%1$s</string>
+
+    <string name="conn_tcp_title">TCP 連接埠探測</string>
+    <string name="conn_port_label">連接埠</string>
+    <string name="conn_tcp_run">探測連接埠</string>
+    <string name="conn_tcp_success">連線成功（%1$s）— %2$s</string>
+    <string name="conn_tcp_failed">連線失敗（%1$s）：%2$s</string>
+
+    <string name="conn_http_title">HTTP(S) 請求測試</string>
+    <string name="conn_url_label">請求網址</string>
+    <string name="conn_http_run">發送請求</string>
+    <string name="conn_http_status">HTTP 狀態碼</string>
+    <string name="conn_http_ttfb">首位元組延遲 (TTFB)</string>
+    <string name="conn_http_total">總耗時</string>
+    <string name="conn_http_final_url">最終網址</string>
+    <string name="conn_http_content_type">內容類型 (Content-Type)</string>
+    <string name="conn_http_content_length">回應大小 (Content-Length)</string>
+    <string name="conn_http_failed">請求失敗：%1$s</string>
+
+    <!-- DNS & Public IP Tab -->
+    <string name="dns_title">DNS 網域解析</string>
+    <string name="dns_domain_label">目標網域</string>
+    <string name="dns_run">解析網域</string>
+    <string name="dns_latency">解析耗時</string>
+    <string name="dns_ipv4_records">IPv4 (A 記錄)</string>
+    <string name="dns_ipv6_records">IPv6 (AAAA 記錄)</string>
+    <string name="dns_failed">解析失敗：%1$s</string>
+
+    <string name="public_ip_title">公網出口 IP 偵測</string>
+    <string name="public_ip_run">偵測公網 IP</string>
+    <string name="public_ip_address">公網 IP</string>
+    <string name="public_ip_source">偵測節點</string>
+    <string name="public_ip_latency">回應耗時</string>
+    <string name="public_ip_failed">偵測失敗：%1$s</string>
+
+    <!-- Speed Test Tab -->
+    <string name="speed_title">下載吞吐測速</string>
+    <string name="speed_url_label">測速下載網址</string>
+    <string name="speed_presets_label">快速預設</string>
+    <string name="speed_preset_10mb">Cloudflare 10 MB</string>
+    <string name="speed_preset_25mb">Cloudflare 25 MB</string>
+    <string name="speed_current">即時速率</string>
+    <string name="speed_average">平均速率</string>
+    <string name="speed_peak">峰值速率</string>
+    <string name="speed_downloaded">已下載</string>
+    <string name="speed_elapsed">耗時</string>
+    <string name="speed_status_idle">準備就緒</string>
+    <string name="speed_status_running">正在下載測速…</string>
+    <string name="speed_status_completed">測速完成</string>
+    <string name="speed_status_cancelled">已取消</string>
+    <string name="speed_status_failed">測速失敗：%1$s</string>
+</resources>
