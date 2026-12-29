@@ -9,6 +9,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 data class SpeedProgress(
     val downloadedBytes: Long = 0L,
@@ -19,16 +20,30 @@ data class SpeedProgress(
     val elapsedMs: Long = 0L
 )
 
+enum class SpeedTestFailureReason {
+    HTTP_ERROR,
+    TOO_MANY_REDIRECTS,
+    INVALID_REDIRECT,
+    EXCEPTION
+}
+
 sealed class SpeedTestOutcome {
     data class Completed(val finalProgress: SpeedProgress) : SpeedTestOutcome()
     data class Cancelled(val lastProgress: SpeedProgress) : SpeedTestOutcome()
-    data class Failed(val message: String, val lastProgress: SpeedProgress) : SpeedTestOutcome()
+    data class Failed(
+        val reason: SpeedTestFailureReason,
+        val lastProgress: SpeedProgress,
+        val httpCode: Int = 0,
+        val detail: String = ""
+    ) : SpeedTestOutcome()
 }
 
 object DownloadSpeedTester {
 
     const val PRESET_URL_10MB = "https://speed.cloudflare.com/__down?bytes=10485760"
     const val PRESET_URL_25MB = "https://speed.cloudflare.com/__down?bytes=26214400"
+    private const val MAX_REDIRECTS = 5
+    private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
 
     suspend fun runDownloadTest(
         urlString: String,
@@ -42,25 +57,60 @@ object DownloadSpeedTester {
             if (cause != null) runCatching { connection?.disconnect() }
         }
         try {
-            connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = connectTimeoutMs
-                readTimeout = readTimeoutMs
-                instanceFollowRedirects = true
-                useCaches = false
-                setRequestProperty("User-Agent", "JokerNetTest/1.0")
-                setRequestProperty("Accept-Encoding", "identity")
+            var currentUrl = urlString
+            var redirects = 0
+            var code: Int
+
+            while (true) {
+                coroutineContext.ensureActive()
+                connection?.disconnect()
+                connection = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = connectTimeoutMs
+                    readTimeout = readTimeoutMs
+                    instanceFollowRedirects = false
+                    useCaches = false
+                    setRequestProperty("User-Agent", "JokerNetTest/1.0")
+                    setRequestProperty("Accept-Encoding", "identity")
+                }
+
+                code = connection.responseCode
+                if (code in REDIRECT_CODES) {
+                    val location = connection.getHeaderField("Location")
+                    if (location.isNullOrBlank()) break
+                    if (redirects >= MAX_REDIRECTS) {
+                        return@withContext SpeedTestOutcome.Failed(
+                            reason = SpeedTestFailureReason.TOO_MANY_REDIRECTS,
+                            lastProgress = lastProgress
+                        )
+                    }
+                    val resolved = runCatching { URL(URL(currentUrl), location) }.getOrNull()
+                    val scheme = resolved?.protocol?.lowercase(Locale.ROOT)
+                    if (resolved == null || (scheme != "http" && scheme != "https")) {
+                        return@withContext SpeedTestOutcome.Failed(
+                            reason = SpeedTestFailureReason.INVALID_REDIRECT,
+                            lastProgress = lastProgress,
+                            detail = location
+                        )
+                    }
+                    currentUrl = resolved.toString()
+                    redirects++
+                } else {
+                    break
+                }
             }
 
-            val code = connection.responseCode
+            val finalConn = connection!!
             if (code !in 200..299) {
                 return@withContext SpeedTestOutcome.Failed(
-                    message = "HTTP $code ${connection.responseMessage.orEmpty()}".trim(),
-                    lastProgress = lastProgress
+                    reason = SpeedTestFailureReason.HTTP_ERROR,
+                    lastProgress = lastProgress,
+                    httpCode = code,
+                    detail = finalConn.responseMessage.orEmpty()
                 )
             }
 
-            val totalBytes = connection.contentLengthLong
+            val totalBytes = finalConn.contentLengthLong
             val buffer = ByteArray(16_384)
             val startNanos = System.nanoTime()
             var windowStartNanos = startNanos
@@ -68,7 +118,7 @@ object DownloadSpeedTester {
             var totalDownloaded = 0L
             var peakBps = 0.0
 
-            connection.inputStream.use { input ->
+            finalConn.inputStream.use { input ->
                 while (currentCoroutineContext().isActive) {
                     val read = input.read(buffer)
                     if (read == -1) break
@@ -124,8 +174,9 @@ object DownloadSpeedTester {
         } catch (e: Exception) {
             coroutineContext.ensureActive()
             SpeedTestOutcome.Failed(
-                message = e.message ?: e.javaClass.simpleName,
-                lastProgress = lastProgress
+                reason = SpeedTestFailureReason.EXCEPTION,
+                lastProgress = lastProgress,
+                detail = e.message ?: e.javaClass.simpleName
             )
         } finally {
             cancelHandle.dispose()

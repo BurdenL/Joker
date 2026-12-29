@@ -14,7 +14,8 @@ data class PingStats(
 
 object NetTestFormatters {
 
-    private val HOST_PATTERN = Regex("^[a-zA-Z0-9._:\\-]+$")
+    private val HOSTNAME_PATTERN = Regex("^[a-zA-Z0-9._\\-]+$")
+    private val IPV6_PATTERN = Regex("^[0-9a-fA-F:.]+$")
     private val PACKETS_PATTERN = Regex("(\\d+)\\s+packets transmitted,\\s+(\\d+)\\s+received.*?(\\d+(?:\\.\\d+)?)%\\s+packet loss")
     private val RTT_PATTERN = Regex("min/avg/max(?:/[a-z]+)?\\s*=\\s*([0-9.]+)/([0-9.]+)/([0-9.]+)")
     private val LINE_TIME_PATTERN = Regex("time=([0-9.]+)\\s*ms")
@@ -22,14 +23,32 @@ object NetTestFormatters {
     fun sanitizeHost(raw: String): String? {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
-        val candidate = if (trimmed.contains("://")) {
-            runCatching { URI(trimmed).host }.getOrNull().orEmpty()
-        } else {
-            trimmed.substringBefore('/').substringBefore('?')
+        val candidate = when {
+            trimmed.contains("://") -> runCatching { URI(trimmed).host }.getOrNull().orEmpty()
+            trimmed.startsWith("[") -> {
+                val closeIdx = trimmed.indexOf(']')
+                if (closeIdx <= 1) return null
+                trimmed.substring(1, closeIdx)
+            }
+            else -> trimmed.substringBefore('/').substringBefore('?')
         }.trim().removePrefix("[").removeSuffix("]")
 
         if (candidate.isEmpty() || candidate.startsWith("-")) return null
-        return candidate.takeIf { HOST_PATTERN.matches(it) }
+
+        return if (candidate.contains(':')) {
+            candidate.takeIf { isValidIpv6Literal(it) }
+        } else {
+            candidate.takeIf { HOSTNAME_PATTERN.matches(it) }
+        }
+    }
+
+    private fun isValidIpv6Literal(value: String): Boolean {
+        val colonCount = value.count { it == ':' }
+        if (colonCount < 2) return false
+        if (!IPV6_PATTERN.matches(value)) return false
+        if (value.contains(":::")) return false
+        val doubleColonCount = value.windowed(2).count { it == "::" }
+        return doubleColonCount <= 1
     }
 
     fun normalizeHttpUrl(raw: String): String? {

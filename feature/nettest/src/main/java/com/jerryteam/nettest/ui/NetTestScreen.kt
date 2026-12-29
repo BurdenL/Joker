@@ -58,14 +58,19 @@ import com.jerryteam.nettest.engine.DnsAndPublicIpProber
 import com.jerryteam.nettest.engine.DnsLookupResult
 import com.jerryteam.nettest.engine.DownloadSpeedTester
 import com.jerryteam.nettest.engine.EnvItem
+import com.jerryteam.nettest.engine.HttpFailureReason
 import com.jerryteam.nettest.engine.HttpProbeResult
 import com.jerryteam.nettest.engine.NetTestFormatters
 import com.jerryteam.nettest.engine.NetworkEnvironmentCollector
+import com.jerryteam.nettest.engine.PingFailureReason
 import com.jerryteam.nettest.engine.PingResult
+import com.jerryteam.nettest.engine.PublicIpFailureReason
 import com.jerryteam.nettest.engine.PublicIpResult
 import com.jerryteam.nettest.engine.SpeedProgress
+import com.jerryteam.nettest.engine.SpeedTestFailureReason
 import com.jerryteam.nettest.engine.SpeedTestOutcome
 import com.jerryteam.nettest.engine.TcpProbeResult
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -77,11 +82,61 @@ private enum class NetTestTab(val titleRes: Int) {
     SPEED(R.string.tab_speed)
 }
 
+private class NetTestSessionState {
+    // Environment
+    var envItems by mutableStateOf<List<EnvItem>>(emptyList())
+    var envLoading by mutableStateOf(true)
+    var envLoadedOnce by mutableStateOf(false)
+
+    // Connectivity
+    var pingJob by mutableStateOf<Job?>(null)
+    var pingResult by mutableStateOf<PingResult?>(null)
+    var isTcpTesting by mutableStateOf(false)
+    var tcpResult by mutableStateOf<TcpProbeResult?>(null)
+    var isHttpTesting by mutableStateOf(false)
+    var httpResult by mutableStateOf<HttpProbeResult?>(null)
+
+    // DNS & Public IP
+    var isResolving by mutableStateOf(false)
+    var dnsResult by mutableStateOf<DnsLookupResult?>(null)
+    var isDetectingIp by mutableStateOf(false)
+    var publicIpResult by mutableStateOf<PublicIpResult?>(null)
+
+    // Speed Test
+    var speedProgress by mutableStateOf(SpeedProgress())
+    var speedOutcome by mutableStateOf<SpeedTestOutcome?>(null)
+    var speedJob by mutableStateOf<Job?>(null)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetTestScreen(onBack: (() -> Unit)? = null) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val session = remember { NetTestSessionState() }
+
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var pingHost by rememberSaveable { mutableStateOf("1.1.1.1") }
+    var pingCountText by rememberSaveable { mutableStateOf("4") }
+    var tcpHost by rememberSaveable { mutableStateOf("1.1.1.1") }
+    var tcpPortText by rememberSaveable { mutableStateOf("443") }
+    var httpUrl by rememberSaveable { mutableStateOf("https://www.cloudflare.com") }
+    var domain by rememberSaveable { mutableStateOf("www.cloudflare.com") }
+    var testUrl by rememberSaveable { mutableStateOf(DownloadSpeedTester.PRESET_URL_10MB) }
+
     val tabs = NetTestTab.entries
+
+    LaunchedEffect(Unit) {
+        if (!session.envLoadedOnce) {
+            session.envLoading = true
+            try {
+                session.envItems = NetworkEnvironmentCollector.collect(context)
+                session.envLoadedOnce = true
+            } finally {
+                session.envLoading = false
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -115,33 +170,60 @@ fun NetTestScreen(onBack: (() -> Unit)? = null) {
             }
 
             when (tabs[selectedTabIndex]) {
-                NetTestTab.ENVIRONMENT -> EnvironmentTab()
-                NetTestTab.CONNECTIVITY -> ConnectivityTab()
-                NetTestTab.DNS_IP -> DnsPublicIpTab()
-                NetTestTab.SPEED -> SpeedTestTab()
+                NetTestTab.ENVIRONMENT -> EnvironmentTab(
+                    scope = scope,
+                    session = session
+                )
+                NetTestTab.CONNECTIVITY -> ConnectivityTab(
+                    scope = scope,
+                    session = session,
+                    pingHost = pingHost,
+                    onPingHostChange = { pingHost = it },
+                    pingCountText = pingCountText,
+                    onPingCountChange = { pingCountText = it },
+                    tcpHost = tcpHost,
+                    onTcpHostChange = { tcpHost = it },
+                    tcpPortText = tcpPortText,
+                    onTcpPortChange = { tcpPortText = it },
+                    httpUrl = httpUrl,
+                    onHttpUrlChange = { httpUrl = it }
+                )
+                NetTestTab.DNS_IP -> DnsPublicIpTab(
+                    scope = scope,
+                    session = session,
+                    domain = domain,
+                    onDomainChange = { domain = it }
+                )
+                NetTestTab.SPEED -> SpeedTestTab(
+                    scope = scope,
+                    session = session,
+                    testUrl = testUrl,
+                    onTestUrlChange = { testUrl = it }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun EnvironmentTab() {
+private fun EnvironmentTab(
+    scope: CoroutineScope,
+    session: NetTestSessionState
+) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var items by remember { mutableStateOf<List<EnvItem>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
+    val items = session.envItems
+    val isLoading = session.envLoading
 
     fun reload() {
         scope.launch {
-            isLoading = true
-            items = NetworkEnvironmentCollector.collect(context)
-            isLoading = false
+            session.envLoading = true
+            try {
+                session.envItems = NetworkEnvironmentCollector.collect(context)
+                session.envLoadedOnce = true
+            } finally {
+                session.envLoading = false
+            }
         }
-    }
-
-    LaunchedEffect(Unit) {
-        items = NetworkEnvironmentCollector.collect(context)
-        isLoading = false
     }
 
     LazyColumn(
@@ -226,23 +308,28 @@ private fun EnvironmentTab() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ConnectivityTab() {
+private fun ConnectivityTab(
+    scope: CoroutineScope,
+    session: NetTestSessionState,
+    pingHost: String,
+    onPingHostChange: (String) -> Unit,
+    pingCountText: String,
+    onPingCountChange: (String) -> Unit,
+    tcpHost: String,
+    onTcpHostChange: (String) -> Unit,
+    tcpPortText: String,
+    onTcpPortChange: (String) -> Unit,
+    httpUrl: String,
+    onHttpUrlChange: (String) -> Unit
+) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
-    var pingHost by rememberSaveable { mutableStateOf("1.1.1.1") }
-    var pingCountText by rememberSaveable { mutableStateOf("4") }
-    var pingJob by remember { mutableStateOf<Job?>(null) }
-    var pingResult by remember { mutableStateOf<PingResult?>(null) }
-
-    var tcpHost by rememberSaveable { mutableStateOf("1.1.1.1") }
-    var tcpPortText by rememberSaveable { mutableStateOf("443") }
-    var isTcpTesting by remember { mutableStateOf(false) }
-    var tcpResult by remember { mutableStateOf<TcpProbeResult?>(null) }
-
-    var httpUrl by rememberSaveable { mutableStateOf("https://www.cloudflare.com") }
-    var isHttpTesting by remember { mutableStateOf(false) }
-    var httpResult by remember { mutableStateOf<HttpProbeResult?>(null) }
+    val pingJob = session.pingJob
+    val pingResult = session.pingResult
+    val isTcpTesting = session.isTcpTesting
+    val tcpResult = session.tcpResult
+    val isHttpTesting = session.isHttpTesting
+    val httpResult = session.httpResult
 
     val quickHosts = listOf("1.1.1.1", "8.8.8.8", "www.google.com", "www.baidu.com")
 
@@ -271,8 +358,8 @@ private fun ConnectivityTab() {
                         quickHosts.forEach { preset ->
                             AssistChip(
                                 onClick = {
-                                    pingHost = preset
-                                    tcpHost = preset
+                                    onPingHostChange(preset)
+                                    onTcpHostChange(preset)
                                 },
                                 label = { Text(preset) }
                             )
@@ -285,14 +372,14 @@ private fun ConnectivityTab() {
                     ) {
                         OutlinedTextField(
                             value = pingHost,
-                            onValueChange = { pingHost = it },
+                            onValueChange = onPingHostChange,
                             label = { Text(stringResource(R.string.conn_host_label)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = pingCountText,
-                            onValueChange = { pingCountText = it.filter(Char::isDigit).take(2) },
+                            onValueChange = { onPingCountChange(it.filter(Char::isDigit).take(2)) },
                             label = { Text(stringResource(R.string.conn_ping_count_label)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -313,11 +400,14 @@ private fun ConnectivityTab() {
                                     return@Button
                                 }
                                 val count = pingCountText.toIntOrNull()?.coerceIn(1, 10) ?: 4
-                                pingJob?.cancel()
-                                pingResult = null
-                                pingJob = scope.launch {
-                                    pingResult = ConnectivityProber.runPing(safeHost, count)
-                                    pingJob = null
+                                session.pingJob?.cancel()
+                                session.pingResult = null
+                                session.pingJob = scope.launch {
+                                    try {
+                                        session.pingResult = ConnectivityProber.runPing(safeHost, count)
+                                    } finally {
+                                        session.pingJob = null
+                                    }
                                 }
                             },
                             enabled = pingJob == null,
@@ -331,8 +421,8 @@ private fun ConnectivityTab() {
                         }
                         if (pingJob != null) {
                             OutlinedButton(onClick = {
-                                pingJob?.cancel()
-                                pingJob = null
+                                session.pingJob?.cancel()
+                                session.pingJob = null
                             }) {
                                 Text(stringResource(R.string.action_stop))
                             }
@@ -381,8 +471,12 @@ private fun ConnectivityTab() {
                             )
                         }
                         is PingResult.Failure -> {
+                            val reasonText = when (result.reason) {
+                                PingFailureReason.NO_OUTPUT -> stringResource(R.string.nettest_error_no_ping_output)
+                                PingFailureReason.EXCEPTION -> result.detail
+                            }
                             Text(
-                                text = stringResource(R.string.conn_ping_failed, result.message),
+                                text = stringResource(R.string.conn_ping_failed, reasonText),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -415,14 +509,14 @@ private fun ConnectivityTab() {
                     ) {
                         OutlinedTextField(
                             value = tcpHost,
-                            onValueChange = { tcpHost = it },
+                            onValueChange = onTcpHostChange,
                             label = { Text(stringResource(R.string.conn_host_label)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = tcpPortText,
-                            onValueChange = { tcpPortText = it.filter(Char::isDigit).take(5) },
+                            onValueChange = { onTcpPortChange(it.filter(Char::isDigit).take(5)) },
                             label = { Text(stringResource(R.string.conn_port_label)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -451,9 +545,12 @@ private fun ConnectivityTab() {
                                 return@Button
                             }
                             scope.launch {
-                                isTcpTesting = true
-                                tcpResult = ConnectivityProber.probeTcp(safeHost, port)
-                                isTcpTesting = false
+                                session.isTcpTesting = true
+                                try {
+                                    session.tcpResult = ConnectivityProber.probeTcp(safeHost, port)
+                                } finally {
+                                    session.isTcpTesting = false
+                                }
                             }
                         },
                         enabled = !isTcpTesting,
@@ -509,7 +606,7 @@ private fun ConnectivityTab() {
 
                     OutlinedTextField(
                         value = httpUrl,
-                        onValueChange = { httpUrl = it },
+                        onValueChange = onHttpUrlChange,
                         label = { Text(stringResource(R.string.conn_url_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -526,11 +623,14 @@ private fun ConnectivityTab() {
                                 ).show()
                                 return@Button
                             }
-                            httpUrl = normalized
+                            onHttpUrlChange(normalized)
                             scope.launch {
-                                isHttpTesting = true
-                                httpResult = ConnectivityProber.probeHttp(normalized)
-                                isHttpTesting = false
+                                session.isHttpTesting = true
+                                try {
+                                    session.httpResult = ConnectivityProber.probeHttp(normalized)
+                                } finally {
+                                    session.isHttpTesting = false
+                                }
                             }
                         },
                         enabled = !isHttpTesting,
@@ -581,8 +681,15 @@ private fun ConnectivityTab() {
                             }
                         }
                         is HttpProbeResult.Failure -> {
+                            val reasonText = when (result.reason) {
+                                HttpFailureReason.TOO_MANY_REDIRECTS ->
+                                    stringResource(R.string.nettest_error_too_many_redirects)
+                                HttpFailureReason.INVALID_REDIRECT ->
+                                    stringResource(R.string.nettest_error_invalid_redirect, result.detail)
+                                HttpFailureReason.EXCEPTION -> result.detail
+                            }
                             Text(
-                                text = stringResource(R.string.conn_http_failed, result.message),
+                                text = stringResource(R.string.conn_http_failed, reasonText),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -596,16 +703,18 @@ private fun ConnectivityTab() {
 }
 
 @Composable
-private fun DnsPublicIpTab() {
+private fun DnsPublicIpTab(
+    scope: CoroutineScope,
+    session: NetTestSessionState,
+    domain: String,
+    onDomainChange: (String) -> Unit
+) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
-    var domain by rememberSaveable { mutableStateOf("www.cloudflare.com") }
-    var isResolving by remember { mutableStateOf(false) }
-    var dnsResult by remember { mutableStateOf<DnsLookupResult?>(null) }
-
-    var isDetectingIp by remember { mutableStateOf(false) }
-    var publicIpResult by remember { mutableStateOf<PublicIpResult?>(null) }
+    val isResolving = session.isResolving
+    val dnsResult = session.dnsResult
+    val isDetectingIp = session.isDetectingIp
+    val publicIpResult = session.publicIpResult
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -630,7 +739,7 @@ private fun DnsPublicIpTab() {
 
                     OutlinedTextField(
                         value = domain,
-                        onValueChange = { domain = it },
+                        onValueChange = onDomainChange,
                         label = { Text(stringResource(R.string.dns_domain_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -647,11 +756,14 @@ private fun DnsPublicIpTab() {
                                 ).show()
                                 return@Button
                             }
-                            domain = safeHost
+                            onDomainChange(safeHost)
                             scope.launch {
-                                isResolving = true
-                                dnsResult = DnsAndPublicIpProber.resolveDns(safeHost)
-                                isResolving = false
+                                session.isResolving = true
+                                try {
+                                    session.dnsResult = DnsAndPublicIpProber.resolveDns(safeHost)
+                                } finally {
+                                    session.isResolving = false
+                                }
                             }
                         },
                         enabled = !isResolving,
@@ -726,9 +838,12 @@ private fun DnsPublicIpTab() {
                     Button(
                         onClick = {
                             scope.launch {
-                                isDetectingIp = true
-                                publicIpResult = DnsAndPublicIpProber.detectPublicIp()
-                                isDetectingIp = false
+                                session.isDetectingIp = true
+                                try {
+                                    session.publicIpResult = DnsAndPublicIpProber.detectPublicIp()
+                                } finally {
+                                    session.isDetectingIp = false
+                                }
                             }
                         },
                         enabled = !isDetectingIp,
@@ -771,8 +886,17 @@ private fun DnsPublicIpTab() {
                             }
                         }
                         is PublicIpResult.Failure -> {
+                            val reasonText = when (result.reason) {
+                                PublicIpFailureReason.UNAVAILABLE ->
+                                    stringResource(R.string.nettest_error_public_ip_unavailable)
+                                PublicIpFailureReason.UNEXPECTED_RESPONSE ->
+                                    stringResource(R.string.nettest_error_public_ip_unexpected, result.endpoint)
+                                PublicIpFailureReason.HTTP_ERROR ->
+                                    stringResource(R.string.nettest_error_public_ip_http, result.httpCode, result.endpoint)
+                                PublicIpFailureReason.EXCEPTION -> result.detail
+                            }
                             Text(
-                                text = stringResource(R.string.public_ip_failed, result.message),
+                                text = stringResource(R.string.public_ip_failed, reasonText),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -787,16 +911,17 @@ private fun DnsPublicIpTab() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SpeedTestTab() {
+private fun SpeedTestTab(
+    scope: CoroutineScope,
+    session: NetTestSessionState,
+    testUrl: String,
+    onTestUrlChange: (String) -> Unit
+) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
-    var testUrl by rememberSaveable { mutableStateOf(DownloadSpeedTester.PRESET_URL_10MB) }
-    var progress by remember { mutableStateOf(SpeedProgress()) }
-    var outcome by remember { mutableStateOf<SpeedTestOutcome?>(null) }
-    var speedJob by remember { mutableStateOf<Job?>(null) }
-
-    val isRunning = speedJob != null
+    val progress = session.speedProgress
+    val outcome = session.speedOutcome
+    val isRunning = session.speedJob != null
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -826,12 +951,12 @@ private fun SpeedTestTab() {
 
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         AssistChip(
-                            onClick = { testUrl = DownloadSpeedTester.PRESET_URL_10MB },
+                            onClick = { onTestUrlChange(DownloadSpeedTester.PRESET_URL_10MB) },
                             enabled = !isRunning,
                             label = { Text(stringResource(R.string.speed_preset_10mb)) }
                         )
                         AssistChip(
-                            onClick = { testUrl = DownloadSpeedTester.PRESET_URL_25MB },
+                            onClick = { onTestUrlChange(DownloadSpeedTester.PRESET_URL_25MB) },
                             enabled = !isRunning,
                             label = { Text(stringResource(R.string.speed_preset_25mb)) }
                         )
@@ -839,7 +964,7 @@ private fun SpeedTestTab() {
 
                     OutlinedTextField(
                         value = testUrl,
-                        onValueChange = { testUrl = it },
+                        onValueChange = onTestUrlChange,
                         label = { Text(stringResource(R.string.speed_url_label)) },
                         singleLine = true,
                         enabled = !isRunning,
@@ -858,16 +983,19 @@ private fun SpeedTestTab() {
                                     ).show()
                                     return@Button
                                 }
-                                testUrl = normalized
-                                progress = SpeedProgress()
-                                outcome = null
-                                speedJob = scope.launch {
-                                    val result = DownloadSpeedTester.runDownloadTest(
-                                        urlString = normalized,
-                                        onProgress = { progress = it }
-                                    )
-                                    outcome = result
-                                    speedJob = null
+                                onTestUrlChange(normalized)
+                                session.speedProgress = SpeedProgress()
+                                session.speedOutcome = null
+                                session.speedJob = scope.launch {
+                                    try {
+                                        val result = DownloadSpeedTester.runDownloadTest(
+                                            urlString = normalized,
+                                            onProgress = { session.speedProgress = it }
+                                        )
+                                        session.speedOutcome = result
+                                    } finally {
+                                        session.speedJob = null
+                                    }
                                 }
                             },
                             enabled = !isRunning,
@@ -881,9 +1009,9 @@ private fun SpeedTestTab() {
                         if (isRunning) {
                             OutlinedButton(
                                 onClick = {
-                                    speedJob?.cancel()
-                                    speedJob = null
-                                    outcome = SpeedTestOutcome.Cancelled(progress)
+                                    session.speedJob?.cancel()
+                                    session.speedJob = null
+                                    session.speedOutcome = SpeedTestOutcome.Cancelled(session.speedProgress)
                                 }
                             ) {
                                 Text(stringResource(R.string.action_stop))
@@ -908,10 +1036,19 @@ private fun SpeedTestTab() {
                         isRunning -> stringResource(R.string.speed_status_running)
                         outcome is SpeedTestOutcome.Completed -> stringResource(R.string.speed_status_completed)
                         outcome is SpeedTestOutcome.Cancelled -> stringResource(R.string.speed_status_cancelled)
-                        outcome is SpeedTestOutcome.Failed -> stringResource(
-                            R.string.speed_status_failed,
-                            (outcome as SpeedTestOutcome.Failed).message
-                        )
+                        outcome is SpeedTestOutcome.Failed -> {
+                            val fail = outcome
+                            val reasonText = when (fail.reason) {
+                                SpeedTestFailureReason.HTTP_ERROR ->
+                                    stringResource(R.string.nettest_error_http_status, fail.httpCode, fail.detail).trim()
+                                SpeedTestFailureReason.TOO_MANY_REDIRECTS ->
+                                    stringResource(R.string.nettest_error_too_many_redirects)
+                                SpeedTestFailureReason.INVALID_REDIRECT ->
+                                    stringResource(R.string.nettest_error_invalid_redirect, fail.detail)
+                                SpeedTestFailureReason.EXCEPTION -> fail.detail
+                            }
+                            stringResource(R.string.speed_status_failed, reasonText)
+                        }
                         else -> stringResource(R.string.speed_status_idle)
                     }
 

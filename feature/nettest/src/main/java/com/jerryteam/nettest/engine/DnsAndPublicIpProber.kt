@@ -2,12 +2,21 @@ package com.jerryteam.nettest.engine
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.URL
+
+enum class PublicIpFailureReason {
+    UNAVAILABLE,
+    UNEXPECTED_RESPONSE,
+    HTTP_ERROR,
+    EXCEPTION
+}
 
 sealed class DnsLookupResult {
     data class Success(
@@ -27,7 +36,12 @@ sealed class PublicIpResult {
         val latencyMs: Double
     ) : PublicIpResult()
 
-    data class Failure(val message: String) : PublicIpResult()
+    data class Failure(
+        val reason: PublicIpFailureReason,
+        val endpoint: String = "",
+        val httpCode: Int = 0,
+        val detail: String = ""
+    ) : PublicIpResult()
 }
 
 object DnsAndPublicIpProber {
@@ -67,9 +81,13 @@ object DnsAndPublicIpProber {
     }
 
     suspend fun detectPublicIp(timeoutMs: Int = 5_000): PublicIpResult = withContext(Dispatchers.IO) {
-        var lastError = "Unavailable"
+        var lastFailure = PublicIpResult.Failure(PublicIpFailureReason.UNAVAILABLE)
         for (endpoint in PUBLIC_IP_ENDPOINTS) {
+            coroutineContext.ensureActive()
             var conn: HttpURLConnection? = null
+            val cancelHandle = coroutineContext.job.invokeOnCompletion { cause ->
+                if (cause != null) runCatching { conn?.disconnect() }
+            }
             try {
                 val startNanos = System.nanoTime()
                 conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
@@ -90,19 +108,32 @@ object DnsAndPublicIpProber {
                             latencyMs = latencyMs
                         )
                     } else {
-                        lastError = "Unexpected response from $endpoint"
+                        lastFailure = PublicIpResult.Failure(
+                            reason = PublicIpFailureReason.UNEXPECTED_RESPONSE,
+                            endpoint = endpoint
+                        )
                     }
                 } else {
-                    lastError = "HTTP $code from $endpoint"
+                    lastFailure = PublicIpResult.Failure(
+                        reason = PublicIpFailureReason.HTTP_ERROR,
+                        endpoint = endpoint,
+                        httpCode = code
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                lastError = e.message ?: e.javaClass.simpleName
+                coroutineContext.ensureActive()
+                lastFailure = PublicIpResult.Failure(
+                    reason = PublicIpFailureReason.EXCEPTION,
+                    endpoint = endpoint,
+                    detail = e.message ?: e.javaClass.simpleName
+                )
             } finally {
+                cancelHandle.dispose()
                 conn?.disconnect()
             }
         }
-        PublicIpResult.Failure(lastError)
+        lastFailure
     }
 }

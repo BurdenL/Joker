@@ -25,6 +25,13 @@
     <string name="error_invalid_host">请输入有效的域名或 IP 地址</string>
     <string name="error_invalid_port">端口号需在 1 到 65535 之间</string>
     <string name="error_invalid_url">请输入有效的 HTTP(S) 链接</string>
+    <string name="nettest_error_no_ping_output">Ping 未返回任何输出</string>
+    <string name="nettest_error_too_many_redirects">重定向次数过多</string>
+    <string name="nettest_error_invalid_redirect">无效的重定向目标：%1$s</string>
+    <string name="nettest_error_http_status">HTTP %1$d %2$s</string>
+    <string name="nettest_error_public_ip_unavailable">所有公网 IP 检测节点均不可用</string>
+    <string name="nettest_error_public_ip_unexpected">节点 %1$s 返回了异常响应</string>
+    <string name="nettest_error_public_ip_http">节点 %2$s 返回 HTTP %1$d</string>
 
     <!-- Network Environment -->
     <string name="env_section_title">当前网络环境</string>

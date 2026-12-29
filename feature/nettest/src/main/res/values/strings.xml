@@ -25,6 +25,13 @@
     <string name="error_invalid_host">Please enter a valid host or IP</string>
     <string name="error_invalid_port">Port must be between 1 and 65535</string>
     <string name="error_invalid_url">Please enter a valid HTTP(S) URL</string>
+    <string name="nettest_error_no_ping_output">No output from ping</string>
+    <string name="nettest_error_too_many_redirects">Too many redirects</string>
+    <string name="nettest_error_invalid_redirect">Invalid redirect target: %1$s</string>
+    <string name="nettest_error_http_status">HTTP %1$d %2$s</string>
+    <string name="nettest_error_public_ip_unavailable">All public IP endpoints unavailable</string>
+    <string name="nettest_error_public_ip_unexpected">Unexpected response from %1$s</string>
+    <string name="nettest_error_public_ip_http">HTTP %1$d from %2$s</string>
 
     <!-- Network Environment -->
     <string name="env_section_title">Network Environment</string>

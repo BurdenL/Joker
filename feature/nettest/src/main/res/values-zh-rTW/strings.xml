@@ -25,6 +25,13 @@
     <string name="error_invalid_host">請輸入有效的網域或 IP 位址</string>
     <string name="error_invalid_port">連接埠號須介於 1 至 65535 之間</string>
     <string name="error_invalid_url">請輸入有效的 HTTP(S) 網址</string>
+    <string name="nettest_error_no_ping_output">Ping 未傳回任何輸出</string>
+    <string name="nettest_error_too_many_redirects">重新導向次數過多</string>
+    <string name="nettest_error_invalid_redirect">無效的重新導向目標：%1$s</string>
+    <string name="nettest_error_http_status">HTTP %1$d %2$s</string>
+    <string name="nettest_error_public_ip_unavailable">所有公網 IP 偵測節點皆無法使用</string>
+    <string name="nettest_error_public_ip_unexpected">節點 %1$s 傳回異常回應</string>
+    <string name="nettest_error_public_ip_http">節點 %2$s 傳回 HTTP %1$d</string>
 
     <!-- Network Environment -->
     <string name="env_section_title">目前網路環境</string>
