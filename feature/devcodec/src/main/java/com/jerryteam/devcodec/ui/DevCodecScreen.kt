@@ -710,9 +710,14 @@ private fun TimeUuidTab() {
                         }
                         OutlinedButton(
                             onClick = {
-                                val nowSec = System.currentTimeMillis() / 1000L
-                                tsInput = nowSec.toString()
-                                tsResult = CodecEngine.parseUnixTimestamp(tsInput, TimestampUnit.entries[tsUnitOrdinal])
+                                val unit = TimestampUnit.entries[tsUnitOrdinal]
+                                val nowMillis = System.currentTimeMillis()
+                                tsInput = if (unit == TimestampUnit.MILLISECONDS) {
+                                    nowMillis.toString()
+                                } else {
+                                    (nowMillis / 1000L).toString()
+                                }
+                                tsResult = CodecEngine.parseUnixTimestamp(tsInput, unit)
                                 tsError = false
                             }
                         ) {
