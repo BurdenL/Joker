@@ -1,16 +1,16 @@
 <resources>
     <string name="displayj_title">Device Label</string>
     <string name="label_input_hint">Enter device label text</string>
-    <string name="apply_button">Apply</string>
+    <string name="apply_button">Apply Label</string>
     <string name="apply_applying">Applying…</string>
     <string name="apply_success">Wallpaper and notification updated</string>
     <string name="apply_wallpaper_only">Wallpaper updated (notification permission denied)</string>
-    <string name="apply_failed">Failed to apply wallpaper: %1$s</string>
-    <string name="apply_empty_error">Please enter label text</string>
+    <string name="apply_failed">Failed to apply label: %1$s</string>
+    <string name="apply_empty_error">Please enter a headline or detail text</string>
     <string name="notification_channel_name">Device Label</string>
     <string name="notification_channel_description">Keep the current device label pinned in the notification shade</string>
     <string name="notification_title">Device Label</string>
-    <string name="gaid_button">Fetch GAID</string>
+    <string name="gaid_button">GAID</string>
     <string name="gaid_fetching">Fetching GAID…</string>
     <string name="displayj_gaid_empty">GAID is empty</string>
     <string name="displayj_gaid_gms_missing">Google Play Services is not installed</string>
@@ -18,4 +18,56 @@
     <string name="displayj_gaid_failed">Failed to fetch GAID: %1$s</string>
     <string name="displayj_clear_button">Clear Notification &amp; Saved Label</string>
     <string name="displayj_clear_success">Cleared notification and saved label</string>
+
+    <!-- New structured & preview controls -->
+    <string name="displayj_preview_title">Live Wallpaper Preview</string>
+    <string name="displayj_preview_placeholder_title">QA-01</string>
+    <string name="displayj_preview_placeholder_body">Enter headline or details below</string>
+    <string name="displayj_section_content">Label Content</string>
+    <string name="displayj_headline_hint">Headline (large text, e.g. QA-01)</string>
+    <string name="displayj_details_hint">Details (model, owner, notes, GAID…)</string>
+    <string name="displayj_quick_fill_label">Quick insert into details</string>
+    <string name="displayj_chip_model">+ Model</string>
+    <string name="displayj_chip_android">+ Android</string>
+    <string name="displayj_chip_ip">+ LAN IP</string>
+    <string name="displayj_chip_android_id">+ Android ID</string>
+    <string name="displayj_chip_gaid">+ GAID</string>
+    <string name="displayj_ip_unavailable">No active LAN IPv4 address found</string>
+    <string name="displayj_android_id_unavailable">Unable to read Android ID</string>
+
+    <string name="displayj_section_style">Appearance &amp; Placement</string>
+    <string name="displayj_color_label">Wallpaper Background Color</string>
+    <string name="displayj_position_label">Text Position (avoid clock / dock)</string>
+    <string name="displayj_pos_top">Top</string>
+    <string name="displayj_pos_center">Center</string>
+    <string name="displayj_pos_bottom">Bottom</string>
+    <string name="displayj_qr_toggle">Embed QR Code on Wallpaper</string>
+    <string name="displayj_qr_desc">Encodes label text locally so scanners can read IDs or GAID</string>
+
+    <string name="displayj_section_delivery">Apply Targets</string>
+    <string name="displayj_apply_wallpaper_toggle">Update Wallpaper</string>
+    <string name="displayj_apply_wallpaper_desc">Render and set the label image as wallpaper</string>
+    <string name="displayj_target_label">Wallpaper Target</string>
+    <string name="displayj_target_both">Home &amp; Lock</string>
+    <string name="displayj_target_lock">Lock Screen</string>
+    <string name="displayj_target_home">Home Screen</string>
+    <string name="displayj_show_notif_toggle">Pin Ongoing Notification</string>
+    <string name="displayj_show_notif_desc">Visible on lock screen with quick Copy Label &amp; Copy GAID actions</string>
+    <string name="displayj_no_target_error">Enable at least Wallpaper or Ongoing Notification</string>
+    <string name="displayj_apply_wallpaper_done">Wallpaper updated</string>
+    <string name="displayj_apply_notif_done">Ongoing notification updated</string>
+    <string name="displayj_apply_notif_denied">Notification permission denied</string>
+
+    <!-- Notification actions -->
+    <string name="displayj_notif_action_copy_label">Copy Label</string>
+    <string name="displayj_notif_action_copy_gaid">Copy GAID</string>
+    <string name="displayj_copied_label_toast">Device label copied</string>
+    <string name="displayj_copied_gaid_toast">GAID copied</string>
+
+    <!-- ADB batch automation -->
+    <string name="displayj_section_adb">Batch Automation (ADB)</string>
+    <string name="displayj_adb_desc">Run from a host computer to label multiple test devices at once. Supports --ez append_model / append_os / append_ip / append_gaid true.</string>
+    <string name="displayj_adb_copy_set">Copy Set Command</string>
+    <string name="displayj_adb_copy_clear">Copy Clear</string>
+    <string name="displayj_adb_copied_toast">ADB command copied</string>
 </resources>

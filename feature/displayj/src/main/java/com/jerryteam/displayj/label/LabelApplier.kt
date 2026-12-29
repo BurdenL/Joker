@@ -6,52 +6,83 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Single entry point that turns label text into the wallpaper + notification
- * pair, shared by the UI (manual apply) and the boot receiver (auto-restore).
+ * Single entry point that applies a [LabelConfig] to wallpaper and/or ongoing notification,
+ * shared by the UI, [BootCompletedReceiver], and [LabelCommandReceiver].
  */
 object LabelApplier {
 
     sealed class ApplyResult {
-        data class Success(val notificationShown: Boolean) : ApplyResult()
+        data class Success(
+            val wallpaperApplied: Boolean,
+            val notificationShown: Boolean,
+            val notificationPermissionDenied: Boolean
+        ) : ApplyResult()
+
         data class Failure(val message: String) : ApplyResult()
     }
 
     suspend fun applyAsync(
         context: Context,
-        text: String,
+        config: LabelConfig,
         persist: Boolean = true
     ): ApplyResult = withContext(Dispatchers.IO) {
-        apply(context.applicationContext, text, persist)
+        apply(context.applicationContext, config, persist)
     }
 
-    fun apply(context: Context, text: String, persist: Boolean = true): ApplyResult {
+    fun apply(context: Context, config: LabelConfig, persist: Boolean = true): ApplyResult {
         val appContext = context.applicationContext
-        val bitmap = try {
-            LabelImageGenerator.generate(appContext, text)
-        } catch (e: OutOfMemoryError) {
-            return ApplyResult.Failure(e.message ?: "OutOfMemoryError")
-        } catch (e: Exception) {
-            return ApplyResult.Failure(e.message ?: e.javaClass.simpleName)
+        val clean = config.sanitized()
+        if (!clean.hasContent()) {
+            return ApplyResult.Failure("Label text is empty")
         }
 
-        try {
-            WallpaperApplier.apply(appContext, bitmap)
-        } catch (e: IOException) {
-            return ApplyResult.Failure(e.message ?: "IOException")
-        } catch (e: SecurityException) {
-            return ApplyResult.Failure(e.message ?: "SecurityException")
-        } catch (e: Exception) {
-            return ApplyResult.Failure(e.message ?: e.javaClass.simpleName)
-        } finally {
-            if (!bitmap.isRecycled) {
-                bitmap.recycle()
+        var wallpaperApplied = false
+        if (clean.applyWallpaper) {
+            val bitmap = try {
+                LabelImageGenerator.generate(appContext, clean)
+            } catch (e: OutOfMemoryError) {
+                return ApplyResult.Failure(e.message ?: "OutOfMemoryError")
+            } catch (e: Exception) {
+                return ApplyResult.Failure(e.message ?: e.javaClass.simpleName)
+            }
+
+            try {
+                WallpaperApplier.apply(appContext, bitmap, clean.wallpaperTarget)
+                wallpaperApplied = true
+            } catch (e: IOException) {
+                return ApplyResult.Failure(e.message ?: "IOException")
+            } catch (e: SecurityException) {
+                return ApplyResult.Failure(e.message ?: "SecurityException")
+            } catch (e: Exception) {
+                return ApplyResult.Failure(e.message ?: e.javaClass.simpleName)
+            } finally {
+                if (!bitmap.isRecycled) {
+                    bitmap.recycle()
+                }
             }
         }
 
         if (persist) {
-            LabelStore.save(appContext, text)
+            LabelStore.saveConfig(appContext, clean)
         }
-        val shown = runCatching { LabelNotifier.notify(appContext, text) }.getOrDefault(false)
-        return ApplyResult.Success(notificationShown = shown)
+
+        var notificationShown = false
+        var notificationDenied = false
+        if (clean.showNotification) {
+            if (LabelNotifier.hasNotificationPermission(appContext)) {
+                notificationShown = runCatching { LabelNotifier.notify(appContext, clean) }
+                    .getOrDefault(false)
+            } else {
+                notificationDenied = true
+            }
+        } else {
+            LabelNotifier.cancel(appContext)
+        }
+
+        return ApplyResult.Success(
+            wallpaperApplied = wallpaperApplied,
+            notificationShown = notificationShown,
+            notificationPermissionDenied = notificationDenied
+        )
     }
 }

@@ -6,15 +6,22 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 
 /**
- * Applies a generated label bitmap as the device wallpaper.
+ * Applies a generated label bitmap to the requested wallpaper target
+ * (home screen, lock screen, or both).
  */
 object WallpaperApplier {
 
-    fun apply(context: Context, bitmap: Bitmap) {
-        // The bitmap is already sized to the exact screen dimensions, so the
-        // visible crop hint is the whole image: this stops the system from
-        // additionally scaling/cropping it to "fill" a different aspect ratio.
+    fun apply(
+        context: Context,
+        bitmap: Bitmap,
+        target: WallpaperTarget = WallpaperTarget.HOME_AND_LOCK
+    ) {
         val fullBitmapCrop = Rect(0, 0, bitmap.width, bitmap.height)
-        WallpaperManager.getInstance(context).setBitmap(bitmap, fullBitmapCrop, true)
+        val flags = when (target) {
+            WallpaperTarget.HOME_AND_LOCK -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+            WallpaperTarget.LOCK_ONLY -> WallpaperManager.FLAG_LOCK
+            WallpaperTarget.HOME_ONLY -> WallpaperManager.FLAG_SYSTEM
+        }
+        WallpaperManager.getInstance(context).setBitmap(bitmap, fullBitmapCrop, true, flags)
     }
 }

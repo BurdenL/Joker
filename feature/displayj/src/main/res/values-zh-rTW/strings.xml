@@ -1,16 +1,16 @@
 <resources>
-    <string name="displayj_title">裝置標籤桌布</string>
+    <string name="displayj_title">裝置標籤</string>
     <string name="label_input_hint">輸入裝置標籤文字</string>
-    <string name="apply_button">套用</string>
+    <string name="apply_button">套用標籤</string>
     <string name="apply_applying">正在套用…</string>
-    <string name="apply_success">桌布與通知已更新</string>
+    <string name="apply_success">桌布與常駐通知已更新</string>
     <string name="apply_wallpaper_only">桌布已更新（未授予通知權限）</string>
-    <string name="apply_failed">套用桌布失敗：%1$s</string>
-    <string name="apply_empty_error">請輸入文字</string>
+    <string name="apply_failed">套用標籤失敗：%1$s</string>
+    <string name="apply_empty_error">請至少輸入主標題或詳細內容</string>
     <string name="notification_channel_name">裝置標籤</string>
-    <string name="notification_channel_description">在通知列常駐顯示目前裝置標籤</string>
+    <string name="notification_channel_description">在通知列與鎖定畫面常駐顯示目前裝置標籤</string>
     <string name="notification_title">裝置標籤</string>
-    <string name="gaid_button">取得 GAID</string>
+    <string name="gaid_button">GAID</string>
     <string name="gaid_fetching">正在取得 GAID…</string>
     <string name="displayj_gaid_empty">取得的 GAID 為空</string>
     <string name="displayj_gaid_gms_missing">裝置未安裝 Google Play 服務</string>
@@ -18,4 +18,56 @@
     <string name="displayj_gaid_failed">取得 GAID 失敗：%1$s</string>
     <string name="displayj_clear_button">清除常駐通知與已儲存標籤</string>
     <string name="displayj_clear_success">已清除通知與儲存的標籤</string>
+
+    <!-- New structured & preview controls -->
+    <string name="displayj_preview_title">桌布即時預覽</string>
+    <string name="displayj_preview_placeholder_title">QA-01</string>
+    <string name="displayj_preview_placeholder_body">在下方輸入編號或裝置資訊</string>
+    <string name="displayj_section_content">標籤內容</string>
+    <string name="displayj_headline_hint">主標題（大字突顯，如 QA-01）</string>
+    <string name="displayj_details_hint">詳細資訊（機型、保管人、備註、GAID…）</string>
+    <string name="displayj_quick_fill_label">快速插入至詳細資訊</string>
+    <string name="displayj_chip_model">+ 機型</string>
+    <string name="displayj_chip_android">+ 系統版本</string>
+    <string name="displayj_chip_ip">+ 區域網路 IP</string>
+    <string name="displayj_chip_android_id">+ Android ID</string>
+    <string name="displayj_chip_gaid">+ GAID</string>
+    <string name="displayj_ip_unavailable">找不到可用的區域網路 IPv4 位址</string>
+    <string name="displayj_android_id_unavailable">無法讀取 Android ID</string>
+
+    <string name="displayj_section_style">樣式與排版位置</string>
+    <string name="displayj_color_label">桌布背景色</string>
+    <string name="displayj_position_label">文字位置（避開鎖定畫面時鐘或底欄）</string>
+    <string name="displayj_pos_top">頂部</string>
+    <string name="displayj_pos_center">置中</string>
+    <string name="displayj_pos_bottom">底部</string>
+    <string name="displayj_qr_toggle">桌布嵌入 QR Code</string>
+    <string name="displayj_qr_desc">純本機將標籤文字編碼為 QR Code，掃碼即可讀取編號或 GAID</string>
+
+    <string name="displayj_section_delivery">生效目標</string>
+    <string name="displayj_apply_wallpaper_toggle">更新桌布</string>
+    <string name="displayj_apply_wallpaper_desc">產生裝置標籤桌布並套用至系統</string>
+    <string name="displayj_target_label">桌布生效範圍</string>
+    <string name="displayj_target_both">主螢幕與鎖定畫面</string>
+    <string name="displayj_target_lock">僅鎖定畫面</string>
+    <string name="displayj_target_home">僅主螢幕</string>
+    <string name="displayj_show_notif_toggle">常駐通知列</string>
+    <string name="displayj_show_notif_desc">鎖定畫面公開顯示，支援下拉一鍵「複製標籤」與「複製 GAID」</string>
+    <string name="displayj_no_target_error">請至少開啟「更新桌布」或「常駐通知列」其中一項</string>
+    <string name="displayj_apply_wallpaper_done">桌布已更新</string>
+    <string name="displayj_apply_notif_done">常駐通知已更新</string>
+    <string name="displayj_apply_notif_denied">未授予通知權限，無法顯示常駐通知</string>
+
+    <!-- Notification actions -->
+    <string name="displayj_notif_action_copy_label">複製標籤</string>
+    <string name="displayj_notif_action_copy_gaid">複製 GAID</string>
+    <string name="displayj_copied_label_toast">已複製裝置標籤</string>
+    <string name="displayj_copied_gaid_toast">已複製 GAID</string>
+
+    <!-- ADB batch automation -->
+    <string name="displayj_section_adb">ADB 批次設標指令</string>
+    <string name="displayj_adb_desc">可於電腦端批次為多台測試機寫入標籤；支援附加參數 --ez append_model / append_os / append_ip / append_gaid true 自動擷取裝置資訊。</string>
+    <string name="displayj_adb_copy_set">複製設標指令</string>
+    <string name="displayj_adb_copy_clear">複製清除指令</string>
+    <string name="displayj_adb_copied_toast">已複製 ADB 指令</string>
 </resources>

@@ -12,7 +12,7 @@ import java.io.IOException
 /**
  * Reads the device's Google Advertising ID (GAID) through Play Services.
  * [AdvertisingIdClient.getAdvertisingIdInfo] blocks and must not run on the
- * main thread, so this wraps it on [Dispatchers.IO].
+ * main thread, so [fetch] wraps it on [Dispatchers.IO].
  */
 object GaidProvider {
 
@@ -22,7 +22,11 @@ object GaidProvider {
     }
 
     suspend fun fetch(context: Context): Result = withContext(Dispatchers.IO) {
-        try {
+        fetchBlocking(context)
+    }
+
+    fun fetchBlocking(context: Context): Result {
+        return try {
             val info = AdvertisingIdClient.getAdvertisingIdInfo(context.applicationContext)
             val id = info.id
             if (id.isNullOrBlank()) {

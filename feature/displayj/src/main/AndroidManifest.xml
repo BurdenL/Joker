@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -13,6 +14,23 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".label.LabelActionReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- Intentional exported broadcast hook for ADB test-farm batch device labeling -->
+        <receiver
+            android:name=".label.LabelCommandReceiver"
+            android:enabled="true"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="com.jerryteam.jokerbox.ACTION_SET_LABEL" />
+                <action android:name="com.jerryteam.jokerbox.ACTION_CLEAR_LABEL" />
             </intent-filter>
         </receiver>
     </application>

@@ -3,8 +3,8 @@ plugins {
 }
 
 val vMajor = 1
-val vMinor = 1
-val vPatch = 1
+val vMinor = 2
+val vPatch = 0
 val vStage = 90 // alpha: 1..49, beta: 50..79, rc: 80..89, release: 90, respin: 91..99
 
 android {

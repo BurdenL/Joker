@@ -56,14 +56,15 @@ This repository follows an **`app` host + `core` shared library + 11 independent
 
 ### 1. DisplayJ (`:feature:displayj`)
 
-A lightweight utility for labeling Android test devices. Enter any identifier text to render a centered wallpaper and pin an ongoing notification, making test-farm devices instantly distinguishable at a glance.
+A utility for labeling and batch-managing Android test devices. Compose structured device labels with a live wallpaper preview (including an optional locally generated QR code) and pin a lock-screen-visible ongoing notification so test-farm devices stay identifiable and copy-ready at a glance.
 
 #### Features
 
-- **Text-to-Wallpaper**: Automatically wraps and scales text to fit the device's physical screen resolution (`visibleCropHint` applied to avoid launcher parallax cropping).
-- **Ongoing Notification**: Displays the same label persistently in the notification shade / lock screen for quick identification. Requests notification permission on Android 13+.
-- **Boot Auto-Restore**: `BootCompletedReceiver` automatically restores the saved wallpaper and notification after device reboot.
-- **GAID Reader**: Appends the device's Google Advertising ID (GAID) to the input field when Google Play Services is installed (returns empty/zeros if ad tracking is restricted).
+- **Structured Fields & Quick-Fill Chips**: Separates a prominent large-font headline from multi-line details, with one-tap chips to append **Device Model, Android Version/API, LAN IP, Android ID, and GAID** without tedious on-device typing.
+- **Live Preview, Styling & Local QR Code**: Real-time WYSIWYG phone preview supporting 6 high-contrast status background colors (Charcoal, Indigo, Emerald, Amber, Coral, Slate), Top/Center/Bottom alignment (to avoid lock-screen clocks or home docks), and an optional offline **QR Code** embedded directly on the wallpaper for quick scanning.
+- **Flexible Delivery Targets**: Independently toggle **Update Wallpaper** and **Pin Ongoing Notification**, and choose whether the wallpaper applies to **Home & Lock, Lock Screen only, or Home Screen only** (rendered at physical screen resolution to prevent parallax cropping).
+- **Lock-Screen Notification & Quick Copy**: Ongoing notifications stay publicly visible on the lock screen with built-in **Copy Label** and **Copy GAID** action buttons, and automatically restore with the full style configuration after reboot.
+- **ADB Batch Provisioning**: Exposes an ADB broadcast hook (`com.jerryteam.jokerbox.ACTION_SET_LABEL` / `ACTION_CLEAR_LABEL`) and generates a live copyable `adb shell am broadcast` command supporting `--ez append_model / append_os / append_ip / append_gaid true` for scripting dozens of test phones at once.
 
 ---
 

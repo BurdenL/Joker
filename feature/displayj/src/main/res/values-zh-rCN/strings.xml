@@ -1,16 +1,16 @@
 <resources>
-    <string name="displayj_title">设备标识壁纸</string>
+    <string name="displayj_title">设备标签</string>
     <string name="label_input_hint">输入设备标签文本</string>
-    <string name="apply_button">应用</string>
+    <string name="apply_button">应用标签</string>
     <string name="apply_applying">正在应用…</string>
-    <string name="apply_success">壁纸和通知已更新</string>
+    <string name="apply_success">壁纸和常驻通知已更新</string>
     <string name="apply_wallpaper_only">壁纸已更新（未授予通知权限）</string>
-    <string name="apply_failed">应用壁纸失败：%1$s</string>
-    <string name="apply_empty_error">请输入文本</string>
+    <string name="apply_failed">应用标签失败：%1$s</string>
+    <string name="apply_empty_error">请至少输入主标题或详情内容</string>
     <string name="notification_channel_name">设备标签</string>
-    <string name="notification_channel_description">在通知栏常驻显示当前设备标签</string>
+    <string name="notification_channel_description">在通知栏与锁屏常驻显示当前设备标签</string>
     <string name="notification_title">设备标签</string>
-    <string name="gaid_button">获取 GAID</string>
+    <string name="gaid_button">GAID</string>
     <string name="gaid_fetching">正在获取 GAID…</string>
     <string name="displayj_gaid_empty">获取到的 GAID 为空</string>
     <string name="displayj_gaid_gms_missing">设备未安装 Google Play 服务</string>
@@ -18,4 +18,56 @@
     <string name="displayj_gaid_failed">获取 GAID 失败：%1$s</string>
     <string name="displayj_clear_button">清除常驻通知与已保存标签</string>
     <string name="displayj_clear_success">已清除通知及保存的标签</string>
+
+    <!-- New structured & preview controls -->
+    <string name="displayj_preview_title">壁纸实时预览</string>
+    <string name="displayj_preview_placeholder_title">QA-01</string>
+    <string name="displayj_preview_placeholder_body">在下方输入编号或设备信息</string>
+    <string name="displayj_section_content">标签内容</string>
+    <string name="displayj_headline_hint">主标题（大字突出，如 QA-01）</string>
+    <string name="displayj_details_hint">详情信息（机型、归属人、备注、GAID…）</string>
+    <string name="displayj_quick_fill_label">快捷插入到详情</string>
+    <string name="displayj_chip_model">+ 机型</string>
+    <string name="displayj_chip_android">+ 系统版本</string>
+    <string name="displayj_chip_ip">+ 局域网 IP</string>
+    <string name="displayj_chip_android_id">+ Android ID</string>
+    <string name="displayj_chip_gaid">+ GAID</string>
+    <string name="displayj_ip_unavailable">未检测到可用的局域网 IPv4 地址</string>
+    <string name="displayj_android_id_unavailable">无法读取 Android ID</string>
+
+    <string name="displayj_section_style">样式与排版位置</string>
+    <string name="displayj_color_label">壁纸背景色</string>
+    <string name="displayj_position_label">文字位置（避开锁屏时钟或底栏）</string>
+    <string name="displayj_pos_top">顶部</string>
+    <string name="displayj_pos_center">居中</string>
+    <string name="displayj_pos_bottom">底部</string>
+    <string name="displayj_qr_toggle">壁纸嵌入二维码</string>
+    <string name="displayj_qr_desc">纯本地将标签文本编码为二维码，扫码即可读取编号或 GAID</string>
+
+    <string name="displayj_section_delivery">生效目标</string>
+    <string name="displayj_apply_wallpaper_toggle">更新壁纸</string>
+    <string name="displayj_apply_wallpaper_desc">生成设备标签壁纸并应用到系统</string>
+    <string name="displayj_target_label">壁纸生效范围</string>
+    <string name="displayj_target_both">桌面和锁屏</string>
+    <string name="displayj_target_lock">仅锁屏</string>
+    <string name="displayj_target_home">仅桌面</string>
+    <string name="displayj_show_notif_toggle">常驻通知栏</string>
+    <string name="displayj_show_notif_desc">锁屏公开可见，支持下拉一键「复制标签」与「复制 GAID」</string>
+    <string name="displayj_no_target_error">请至少开启「更新壁纸」或「常驻通知栏」其中一项</string>
+    <string name="displayj_apply_wallpaper_done">壁纸已更新</string>
+    <string name="displayj_apply_notif_done">常驻通知已更新</string>
+    <string name="displayj_apply_notif_denied">未授予通知权限，无法显示常驻通知</string>
+
+    <!-- Notification actions -->
+    <string name="displayj_notif_action_copy_label">复制标签</string>
+    <string name="displayj_notif_action_copy_gaid">复制 GAID</string>
+    <string name="displayj_copied_label_toast">已复制设备标签</string>
+    <string name="displayj_copied_gaid_toast">已复制 GAID</string>
+
+    <!-- ADB batch automation -->
+    <string name="displayj_section_adb">ADB 批量设标命令</string>
+    <string name="displayj_adb_desc">可在电脑端批量给多台测试机写入标签；支持附加参数 --ez append_model / append_os / append_ip / append_gaid true 自动采集设备信息。</string>
+    <string name="displayj_adb_copy_set">复制设标命令</string>
+    <string name="displayj_adb_copy_clear">复制清除命令</string>
+    <string name="displayj_adb_copied_toast">已复制 ADB 命令</string>
 </resources>
