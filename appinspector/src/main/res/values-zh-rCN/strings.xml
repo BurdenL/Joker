@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">应用检查器</string>
+    <string name="title_app_inspector">应用检查器</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_back">返回</string>
+    <string name="action_clear">清除</string>
+    <string name="search_apps_label">按应用名称或包名搜索</string>
+    <string name="filter_all">全部 (%1$d)</string>
+    <string name="filter_user">用户应用 (%1$d)</string>
+    <string name="filter_system">系统应用 (%1$d)</string>
+    <string name="apps_count_summary">显示 %1$d / %2$d 个应用</string>
+    <string name="loading_apps">正在加载已安装应用…</string>
+    <string name="loading_detail">正在加载应用详情…</string>
+    <string name="empty_apps_list">未找到匹配的应用。</string>
+    <string name="badge_system">系统</string>
+    <string name="badge_user">用户</string>
+    <string name="list_item_meta">v%1$s (%2$d) · %3$s</string>
+
+    <string name="section_quick_actions">快捷操作</string>
+    <string name="action_copy_report">复制完整报告</string>
+    <string name="action_system_app_info">系统应用详情</string>
+    <string name="action_launch_app">启动应用</string>
+    <string name="action_share_apk">分享 / 导出 APK</string>
+    <string name="action_sharing_apk">正在准备 APK…</string>
+    <string name="share_apk_chooser_title">分享 APK：%1$s</string>
+
+    <string name="section_overview">应用概览</string>
+    <string name="label_app_name">应用名称</string>
+    <string name="label_package_name">包名</string>
+    <string name="label_version_name">版本名称</string>
+    <string name="label_version_code">版本号</string>
+    <string name="label_min_sdk">最低 SDK</string>
+    <string name="label_target_sdk">目标 SDK</string>
+    <string name="label_apk_size">APK 大小</string>
+    <string name="label_app_type">应用类型</string>
+    <string name="value_app_type_system">系统应用</string>
+    <string name="value_app_type_user">用户应用</string>
+    <string name="label_first_install_time">首次安装时间</string>
+    <string name="label_last_update_time">最近更新时间</string>
+    <string name="label_source_dir">APK 路径</string>
+    <string name="value_unknown">未知</string>
+    <string name="value_api_level">API %1$d</string>
+
+    <string name="section_signatures">签名证书 (%1$d)</string>
+    <string name="signature_cert_title">证书 #%1$d</string>
+    <string name="signature_md5">MD5</string>
+    <string name="signature_sha1">SHA-1</string>
+    <string name="signature_sha256">SHA-256</string>
+    <string name="signatures_empty">未获取到签名证书信息。</string>
+    <string name="tap_to_copy_hint">点击任意条目即可复制</string>
+
+    <string name="section_exported_components">导出组件 (%1$d)</string>
+    <string name="component_activities">Activities (%1$d)</string>
+    <string name="component_services">Services (%1$d)</string>
+    <string name="component_receivers">广播接收器 (%1$d)</string>
+    <string name="component_providers">内容提供者 (%1$d)</string>
+    <string name="components_none">未发现已导出的组件。</string>
+
+    <string name="section_permissions">权限信息</string>
+    <string name="permissions_declared">声明的权限 (%1$d)</string>
+    <string name="permissions_requested">请求的权限 (%1$d)</string>
+    <string name="permissions_none">无</string>
+    <string name="action_show_all">展开全部 (%1$d)</string>
+    <string name="action_collapse">收起</string>
+
+    <string name="toast_copied_item">已复制 %1$s</string>
+    <string name="toast_copied_report">已复制完整应用报告</string>
+    <string name="toast_launch_unavailable">该应用没有可启动的入口界面</string>
+    <string name="toast_launch_failed">无法启动应用：%1$s</string>
+    <string name="toast_settings_failed">无法打开系统应用设置页面</string>
+    <string name="toast_apk_export_failed">导出 APK 文件失败</string>
+    <string name="error_load_detail">无法加载 %1$s 的详细信息</string>
+
+    <string name="report_header">=== 应用检查报告 ===</string>
+    <string name="report_signatures_header">--- 签名证书 ---</string>
+    <string name="report_exported_header">--- 导出组件 ---</string>
+    <string name="report_declared_permissions_header">--- 声明的权限 ---</string>
+    <string name="report_requested_permissions_header">--- 请求的权限 ---</string>
+</resources>

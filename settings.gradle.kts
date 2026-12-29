@@ -27,4 +27,4 @@ include(":app")
 include(":displayj")
 include(":deviceinfo")
 include(":nettest")
-
+include(":appinspector")

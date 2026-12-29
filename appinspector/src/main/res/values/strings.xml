@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">App Inspector</string>
+    <string name="title_app_inspector">App Inspector</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_back">Back</string>
+    <string name="action_clear">Clear</string>
+    <string name="search_apps_label">Search by app name or package</string>
+    <string name="filter_all">All (%1$d)</string>
+    <string name="filter_user">User Apps (%1$d)</string>
+    <string name="filter_system">System Apps (%1$d)</string>
+    <string name="apps_count_summary">Showing %1$d of %2$d apps</string>
+    <string name="loading_apps">Loading installed apps…</string>
+    <string name="loading_detail">Loading package details…</string>
+    <string name="empty_apps_list">No matching apps found.</string>
+    <string name="badge_system">System</string>
+    <string name="badge_user">User</string>
+    <string name="list_item_meta">v%1$s (%2$d) · %3$s</string>
+
+    <string name="section_quick_actions">Quick Actions</string>
+    <string name="action_copy_report">Copy Full Report</string>
+    <string name="action_system_app_info">System App Info</string>
+    <string name="action_launch_app">Launch App</string>
+    <string name="action_share_apk">Share / Export APK</string>
+    <string name="action_sharing_apk">Preparing APK…</string>
+    <string name="share_apk_chooser_title">Share APK: %1$s</string>
+
+    <string name="section_overview">Package Overview</string>
+    <string name="label_app_name">App Name</string>
+    <string name="label_package_name">Package Name</string>
+    <string name="label_version_name">Version Name</string>
+    <string name="label_version_code">Version Code</string>
+    <string name="label_min_sdk">Min SDK</string>
+    <string name="label_target_sdk">Target SDK</string>
+    <string name="label_apk_size">APK Size</string>
+    <string name="label_app_type">App Type</string>
+    <string name="value_app_type_system">System App</string>
+    <string name="value_app_type_user">User App</string>
+    <string name="label_first_install_time">Installed</string>
+    <string name="label_last_update_time">Updated</string>
+    <string name="label_source_dir">APK Path</string>
+    <string name="value_unknown">Unknown</string>
+    <string name="value_api_level">API %1$d</string>
+
+    <string name="section_signatures">Signing Certificates (%1$d)</string>
+    <string name="signature_cert_title">Certificate #%1$d</string>
+    <string name="signature_md5">MD5</string>
+    <string name="signature_sha1">SHA-1</string>
+    <string name="signature_sha256">SHA-256</string>
+    <string name="signatures_empty">No signing certificate information available.</string>
+    <string name="tap_to_copy_hint">Tap any item to copy</string>
+
+    <string name="section_exported_components">Exported Components (%1$d)</string>
+    <string name="component_activities">Activities (%1$d)</string>
+    <string name="component_services">Services (%1$d)</string>
+    <string name="component_receivers">Broadcast Receivers (%1$d)</string>
+    <string name="component_providers">Content Providers (%1$d)</string>
+    <string name="components_none">No exported components found.</string>
+
+    <string name="section_permissions">Permissions</string>
+    <string name="permissions_declared">Declared Permissions (%1$d)</string>
+    <string name="permissions_requested">Requested Permissions (%1$d)</string>
+    <string name="permissions_none">None</string>
+    <string name="action_show_all">Show all (%1$d)</string>
+    <string name="action_collapse">Show less</string>
+
+    <string name="toast_copied_item">Copied %1$s</string>
+    <string name="toast_copied_report">Copied full app report</string>
+    <string name="toast_launch_unavailable">App has no launchable activity</string>
+    <string name="toast_launch_failed">Failed to launch app: %1$s</string>
+    <string name="toast_settings_failed">Unable to open system app settings</string>
+    <string name="toast_apk_export_failed">Failed to export APK file</string>
+    <string name="error_load_detail">Unable to load details for %1$s</string>
+
+    <string name="report_header">=== App Inspector Report ===</string>
+    <string name="report_signatures_header">--- Signing Certificates ---</string>
+    <string name="report_exported_header">--- Exported Components ---</string>
+    <string name="report_declared_permissions_header">--- Declared Permissions ---</string>
+    <string name="report_requested_permissions_header">--- Requested Permissions ---</string>
+</resources>
