@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DevCodec</string>
+    <string name="title_dev_codec">DevCodec</string>
+    <string name="subtitle_offline">Offline Developer Toolbox</string>
+
+    <string name="tab_base64_url">Base64 &amp; URL</string>
+    <string name="tab_hash">Hash</string>
+    <string name="tab_jwt">JWT</string>
+    <string name="tab_time_uuid">Time &amp; UUID</string>
+    <string name="tab_json">JSON</string>
+
+    <string name="label_input">Input</string>
+    <string name="label_output">Output</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_copy_output">Copy Output</string>
+    <string name="action_copy_all">Copy All</string>
+    <string name="action_swap">Swap ↑↓</string>
+    <string name="hint_tap_to_copy">Tap any value to copy</string>
+    <string name="toast_copied">Copied to clipboard</string>
+    <string name="clipboard_label_result">DevCodec Output</string>
+
+    <!-- Base64 & URL -->
+    <string name="base64_input_hint">Enter text, Base64, or URL-encoded string…</string>
+    <string name="toggle_url_safe">URL-safe (-_)</string>
+    <string name="action_base64_encode">Base64 Encode</string>
+    <string name="action_base64_decode">Base64 Decode</string>
+    <string name="action_url_encode">URL Encode</string>
+    <string name="action_url_decode">URL Decode</string>
+    <string name="error_invalid_base64">Invalid Base64 input</string>
+    <string name="error_invalid_url_encoding">Invalid URL-encoded input</string>
+
+    <!-- Hash -->
+    <string name="hash_input_hint">Enter text to compute hashes…</string>
+    <string name="toggle_uppercase">Uppercase</string>
+    <string name="hash_md5">MD5</string>
+    <string name="hash_sha1">SHA-1</string>
+    <string name="hash_sha256">SHA-256</string>
+    <string name="hash_sha512">SHA-512</string>
+
+    <!-- JWT -->
+    <string name="jwt_input_hint">Paste JWT token (header.payload.signature)…</string>
+    <string name="action_decode_jwt">Decode</string>
+    <string name="action_sample_jwt">Sample</string>
+    <string name="jwt_section_claims">Token Claims &amp; Status</string>
+    <string name="jwt_section_header">Header (JSON)</string>
+    <string name="jwt_section_payload">Payload (JSON)</string>
+    <string name="jwt_section_signature">Signature (Base64URL)</string>
+    <string name="jwt_algorithm_label">Algorithm: %1$s</string>
+    <string name="jwt_status_expired">Expired</string>
+    <string name="jwt_status_active">Active (Not Expired)</string>
+    <string name="jwt_status_not_yet_valid">Not Yet Valid (nbf in future)</string>
+    <string name="jwt_status_no_exp">No expiration claim (exp)</string>
+    <string name="jwt_claim_iat">Issued At (iat)</string>
+    <string name="jwt_claim_exp">Expires At (exp)</string>
+    <string name="jwt_claim_nbf">Not Before (nbf)</string>
+    <string name="jwt_time_local">Local: %1$s</string>
+    <string name="jwt_time_utc">UTC: %1$s</string>
+    <string name="jwt_signature_empty">(unsigned / empty)</string>
+    <string name="error_jwt_format">JWT must contain 3 dot-separated parts (header.payload.signature)</string>
+    <string name="error_jwt_header">Invalid JWT header Base64URL or JSON</string>
+    <string name="error_jwt_payload">Invalid JWT payload Base64URL or JSON</string>
+
+    <!-- Time & UUID -->
+    <string name="time_live_title">Current Unix Timestamp</string>
+    <string name="time_seconds_label">Seconds (s)</string>
+    <string name="time_millis_label">Milliseconds (ms)</string>
+    <string name="time_local_label">Local Time</string>
+    <string name="time_utc_label">UTC Time</string>
+    <string name="time_iso_utc_label">ISO-8601 (UTC)</string>
+    <string name="time_to_date_title">Timestamp → Date</string>
+    <string name="time_to_date_hint">e.g. 1700000000 or 1700000000000</string>
+    <string name="time_unit_auto">Auto</string>
+    <string name="time_unit_seconds">Seconds</string>
+    <string name="time_unit_millis">Millis</string>
+    <string name="action_convert">Convert</string>
+    <string name="action_use_now">Now</string>
+    <string name="date_to_time_title">Date / ISO → Timestamp</string>
+    <string name="date_to_time_hint">e.g. 2025-01-15T12:00:00Z or 2025-01-15 12:00:00</string>
+    <string name="error_invalid_timestamp">Enter a valid integer Unix timestamp</string>
+    <string name="error_invalid_date">Unsupported date format. Try YYYY-MM-DD HH:mm:ss or ISO-8601.</string>
+
+    <string name="uuid_title">UUID v4 Generator</string>
+    <string name="uuid_count_option">%1$d</string>
+    <string name="toggle_no_hyphens">No hyphens</string>
+    <string name="action_generate_uuid">Generate</string>
+
+    <!-- JSON -->
+    <string name="json_input_hint">Paste JSON object or array…</string>
+    <string name="action_json_pretty">Pretty Print</string>
+    <string name="action_json_minify">Minify</string>
+    <string name="action_json_validate">Validate</string>
+    <string name="json_valid_status">Valid JSON</string>
+    <string name="json_invalid_status">Invalid JSON (Line %1$d, Col %2$d): %3$s</string>
+    <string name="json_empty_input">Enter JSON text first</string>
+</resources>

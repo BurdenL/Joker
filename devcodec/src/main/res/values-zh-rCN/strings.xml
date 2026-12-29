@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">开发编解码</string>
+    <string name="title_dev_codec">开发编解码工具箱</string>
+    <string name="subtitle_offline">纯离线开发者工具箱</string>
+
+    <string name="tab_base64_url">Base64 / URL</string>
+    <string name="tab_hash">哈希</string>
+    <string name="tab_jwt">JWT</string>
+    <string name="tab_time_uuid">时间 / UUID</string>
+    <string name="tab_json">JSON</string>
+
+    <string name="label_input">输入</string>
+    <string name="label_output">输出</string>
+    <string name="action_clear">清空</string>
+    <string name="action_copy">复制</string>
+    <string name="action_copy_output">复制结果</string>
+    <string name="action_copy_all">复制全部</string>
+    <string name="action_swap">互换 ↑↓</string>
+    <string name="hint_tap_to_copy">点击任意结果即可复制</string>
+    <string name="toast_copied">已复制到剪贴板</string>
+    <string name="clipboard_label_result">DevCodec 结果</string>
+
+    <!-- Base64 & URL -->
+    <string name="base64_input_hint">输入文本、Base64 或 URL 编码内容…</string>
+    <string name="toggle_url_safe">URL 安全 (-_)</string>
+    <string name="action_base64_encode">Base64 编码</string>
+    <string name="action_base64_decode">Base64 解码</string>
+    <string name="action_url_encode">URL 编码</string>
+    <string name="action_url_decode">URL 解码</string>
+    <string name="error_invalid_base64">无效的 Base64 输入</string>
+    <string name="error_invalid_url_encoding">无效的 URL 编码输入</string>
+
+    <!-- Hash -->
+    <string name="hash_input_hint">输入文本以计算哈希值…</string>
+    <string name="toggle_uppercase">大写输出</string>
+    <string name="hash_md5">MD5</string>
+    <string name="hash_sha1">SHA-1</string>
+    <string name="hash_sha256">SHA-256</string>
+    <string name="hash_sha512">SHA-512</string>
+
+    <!-- JWT -->
+    <string name="jwt_input_hint">粘贴 JWT 令牌 (header.payload.signature)…</string>
+    <string name="action_decode_jwt">解析</string>
+    <string name="action_sample_jwt">示例</string>
+    <string name="jwt_section_claims">声明与有效状态</string>
+    <string name="jwt_section_header">头部 Header (JSON)</string>
+    <string name="jwt_section_payload">载荷 Payload (JSON)</string>
+    <string name="jwt_section_signature">签名 Signature (Base64URL)</string>
+    <string name="jwt_algorithm_label">算法：%1$s</string>
+    <string name="jwt_status_expired">已过期</string>
+    <string name="jwt_status_active">有效（未过期）</string>
+    <string name="jwt_status_not_yet_valid">尚未生效（nbf 晚于当前时间）</string>
+    <string name="jwt_status_no_exp">未包含过期时间声明 (exp)</string>
+    <string name="jwt_claim_iat">签发时间 (iat)</string>
+    <string name="jwt_claim_exp">过期时间 (exp)</string>
+    <string name="jwt_claim_nbf">生效时间 (nbf)</string>
+    <string name="jwt_time_local">本地：%1$s</string>
+    <string name="jwt_time_utc">UTC：%1$s</string>
+    <string name="jwt_signature_empty">（无签名 / 空）</string>
+    <string name="error_jwt_format">JWT 必须包含由点分隔的 3 段内容 (header.payload.signature)</string>
+    <string name="error_jwt_header">JWT 头部 Base64URL 或 JSON 格式无效</string>
+    <string name="error_jwt_payload">JWT 载荷 Base64URL 或 JSON 格式无效</string>
+
+    <!-- Time & UUID -->
+    <string name="time_live_title">当前 Unix 时间戳</string>
+    <string name="time_seconds_label">秒 (s)</string>
+    <string name="time_millis_label">毫秒 (ms)</string>
+    <string name="time_local_label">本地时间</string>
+    <string name="time_utc_label">UTC 时间</string>
+    <string name="time_iso_utc_label">ISO-8601 (UTC)</string>
+    <string name="time_to_date_title">时间戳 → 日期时间</string>
+    <string name="time_to_date_hint">例如 1700000000 或 1700000000000</string>
+    <string name="time_unit_auto">自动</string>
+    <string name="time_unit_seconds">秒</string>
+    <string name="time_unit_millis">毫秒</string>
+    <string name="action_convert">转换</string>
+    <string name="action_use_now">当前</string>
+    <string name="date_to_time_title">日期 / ISO → 时间戳</string>
+    <string name="date_to_time_hint">例如 2025-01-15T12:00:00Z 或 2025-01-15 12:00:00</string>
+    <string name="error_invalid_timestamp">请输入有效的整数 Unix 时间戳</string>
+    <string name="error_invalid_date">不支持的日期格式，请尝试 YYYY-MM-DD HH:mm:ss 或 ISO-8601。</string>
+
+    <string name="uuid_title">UUID v4 生成器</string>
+    <string name="uuid_count_option">%1$d 个</string>
+    <string name="toggle_no_hyphens">去掉连字符</string>
+    <string name="action_generate_uuid">生成</string>
+
+    <!-- JSON -->
+    <string name="json_input_hint">粘贴 JSON 对象或数组…</string>
+    <string name="action_json_pretty">格式化</string>
+    <string name="action_json_minify">压缩</string>
+    <string name="action_json_validate">校验</string>
+    <string name="json_valid_status">JSON 格式有效</string>
+    <string name="json_invalid_status">JSON 无效（第 %1$d 行，第 %2$d 列）：%3$s</string>
+    <string name="json_empty_input">请先输入 JSON 内容</string>
+</resources>
