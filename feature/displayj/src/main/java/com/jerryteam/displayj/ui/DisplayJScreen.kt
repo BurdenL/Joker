@@ -1,6 +1,7 @@
 package com.jerryteam.displayj.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.joker.core.ui.JokerClearButton
 import android.Manifest
 import android.os.Build
 import android.widget.Toast
@@ -116,7 +117,12 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.label_input_hint)) },
             minLines = 3,
-            maxLines = 6
+            maxLines = 6,
+            trailingIcon = if (text.isNotEmpty()) {
+                { JokerClearButton(onClick = { text = "" }) }
+            } else {
+                null
+            }
         )
         OutlinedButton(
             onClick = {

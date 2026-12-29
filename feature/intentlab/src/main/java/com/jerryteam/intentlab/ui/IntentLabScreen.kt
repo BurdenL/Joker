@@ -1,6 +1,7 @@
 package com.jerryteam.intentlab.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.joker.core.ui.JokerClearButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -490,6 +491,11 @@ private fun BuilderTab(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.field_action_label)) },
                         placeholder = { Text(stringResource(R.string.field_action_placeholder)) },
+                        trailingIcon = if (spec.action.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onActionChange("") }) }
+                        } else {
+                            null
+                        },
                         singleLine = true
                     )
 
@@ -499,6 +505,11 @@ private fun BuilderTab(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.field_data_uri_label)) },
                         placeholder = { Text(stringResource(R.string.field_data_uri_placeholder)) },
+                        trailingIcon = if (spec.dataUri.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onDataUriChange("") }) }
+                        } else {
+                            null
+                        },
                         singleLine = true
                     )
 
@@ -508,6 +519,11 @@ private fun BuilderTab(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.field_mime_type_label)) },
                         placeholder = { Text(stringResource(R.string.field_mime_type_placeholder)) },
+                        trailingIcon = if (spec.mimeType.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onMimeTypeChange("") }) }
+                        } else {
+                            null
+                        },
                         singleLine = true
                     )
 
@@ -517,6 +533,11 @@ private fun BuilderTab(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.field_package_label)) },
                         placeholder = { Text(stringResource(R.string.field_package_placeholder)) },
+                        trailingIcon = if (spec.packageName.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onPackageNameChange("") }) }
+                        } else {
+                            null
+                        },
                         singleLine = true
                     )
 
@@ -527,6 +548,11 @@ private fun BuilderTab(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.field_class_label)) },
                         placeholder = { Text(stringResource(R.string.field_class_placeholder)) },
+                        trailingIcon = if (spec.className.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onClassNameChange("") }) }
+                        } else {
+                            null
+                        },
                         isError = classMissingPackage,
                         supportingText = if (classMissingPackage) {
                             { Text(stringResource(R.string.intentlab_error_class_requires_package)) }

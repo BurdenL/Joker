@@ -13,6 +13,8 @@
     <string name="label_input">輸入</string>
     <string name="label_output">輸出</string>
     <string name="devcodec_action_clear">清除</string>
+    <string name="devcodec_action_paste">貼上</string>
+    <string name="devcodec_clipboard_empty">剪貼簿中沒有文字</string>
     <string name="devcodec_action_copy">複製</string>
     <string name="action_copy_output">複製結果</string>
     <string name="devcodec_action_copy_all">全部複製</string>

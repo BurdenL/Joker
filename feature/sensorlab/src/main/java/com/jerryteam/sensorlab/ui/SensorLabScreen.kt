@@ -1,6 +1,7 @@
 package com.jerryteam.sensorlab.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.joker.core.ui.JokerClearButton
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -252,7 +253,12 @@ private fun SensorsTab() {
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text(stringResource(R.string.sensors_search_hint)) }
+                    placeholder = { Text(stringResource(R.string.sensors_search_hint)) },
+                    trailingIcon = if (searchQuery.isNotEmpty()) {
+                        { JokerClearButton(onClick = { searchQuery = "" }) }
+                    } else {
+                        null
+                    }
                 )
             }
         }

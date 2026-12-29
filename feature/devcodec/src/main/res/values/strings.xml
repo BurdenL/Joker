@@ -13,6 +13,8 @@
     <string name="label_input">Input</string>
     <string name="label_output">Output</string>
     <string name="devcodec_action_clear">Clear</string>
+    <string name="devcodec_action_paste">Paste</string>
+    <string name="devcodec_clipboard_empty">Clipboard has no text</string>
     <string name="devcodec_action_copy">Copy</string>
     <string name="action_copy_output">Copy Output</string>
     <string name="devcodec_action_copy_all">Copy All</string>

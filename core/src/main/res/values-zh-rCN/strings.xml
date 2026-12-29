@@ -1,4 +1,5 @@
 <resources>
     <string name="joker_core_action_back">返回</string>
     <string name="joker_core_action_more">更多选项</string>
+    <string name="joker_core_action_clear">清除</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.jerryteam.deviceinfo.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.joker.core.ui.JokerClearButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -151,7 +152,12 @@ fun DeviceInfoScreen(onBack: (() -> Unit)? = null) {
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 placeholder = { Text(stringResource(R.string.search_hint)) },
-                singleLine = true
+                singleLine = true,
+                trailingIcon = if (searchQuery.isNotEmpty()) {
+                    { JokerClearButton(onClick = { searchQuery = "" }) }
+                } else {
+                    null
+                }
             )
 
             Text(

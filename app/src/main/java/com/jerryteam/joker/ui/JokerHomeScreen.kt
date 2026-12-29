@@ -52,6 +52,7 @@ import com.jerryteam.deviceinfo.ui.DeviceInfoScreen
 import com.jerryteam.displayj.ui.DisplayJScreen
 import com.jerryteam.intentlab.ui.IntentLabScreen
 import com.jerryteam.joker.R
+import com.jerryteam.joker.core.ui.JokerClearButton
 import com.jerryteam.joker.core.ui.JokerMoreButton
 import com.jerryteam.joker.settings.DashboardLayout
 import com.jerryteam.joker.settings.JokerPreferences
@@ -225,7 +226,12 @@ private fun JokerDashboardScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 placeholder = { Text(stringResource(R.string.joker_search_hint)) },
-                singleLine = true
+                singleLine = true,
+                trailingIcon = if (searchQuery.isNotEmpty()) {
+                    { JokerClearButton(onClick = { searchQuery = "" }) }
+                } else {
+                    null
+                }
             )
 
             if (filteredTools.isEmpty()) {

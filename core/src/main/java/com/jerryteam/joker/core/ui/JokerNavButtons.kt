@@ -51,3 +51,20 @@ fun JokerMoreButton(
         )
     }
 }
+
+@Composable
+fun JokerClearButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_joker_close),
+            contentDescription = stringResource(R.string.joker_core_action_clear),
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}

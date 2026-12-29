@@ -1,12 +1,15 @@
 package com.jerryteam.devcodec.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.joker.core.ui.JokerClearButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -18,7 +21,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -174,15 +179,28 @@ private fun Base64UrlTab() {
                     onClick = { urlSafe = !urlSafe },
                     label = { Text(stringResource(R.string.toggle_url_safe)) }
                 )
-                TextButton(
-                    enabled = input.isNotEmpty() || output.isNotEmpty(),
-                    onClick = {
-                        input = ""
-                        output = ""
-                        errorRes = null
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            val pasted = readFromClipboard(context)
+                            if (pasted != null) {
+                                input = pasted
+                                errorRes = null
+                            }
+                        }
+                    ) {
+                        Text(stringResource(R.string.devcodec_action_paste))
                     }
-                ) {
-                    Text(stringResource(R.string.devcodec_action_clear))
+                    TextButton(
+                        enabled = input.isNotEmpty() || output.isNotEmpty(),
+                        onClick = {
+                            input = ""
+                            output = ""
+                            errorRes = null
+                        }
+                    ) {
+                        Text(stringResource(R.string.devcodec_action_clear))
+                    }
                 }
             }
         }
@@ -318,7 +336,14 @@ private fun HashTab() {
                     onClick = { uppercase = !uppercase },
                     label = { Text(stringResource(R.string.toggle_uppercase)) }
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            readFromClipboard(context)?.let { input = it }
+                        }
+                    ) {
+                        Text(stringResource(R.string.devcodec_action_paste))
+                    }
                     TextButton(
                         enabled = hashes.isNotEmpty(),
                         onClick = {
@@ -419,6 +444,16 @@ private fun JwtTab() {
                     onClick = { nowEpochSeconds = System.currentTimeMillis() / 1000L }
                 ) {
                     Text(stringResource(R.string.action_decode_jwt))
+                }
+                OutlinedButton(
+                    onClick = {
+                        readFromClipboard(context)?.let {
+                            tokenInput = it
+                            nowEpochSeconds = System.currentTimeMillis() / 1000L
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.devcodec_action_paste))
                 }
                 OutlinedButton(
                     onClick = {
@@ -534,12 +569,18 @@ private fun JwtTab() {
                 }
 
                 item {
-                    val sigDisplay = result.signature.ifBlank { stringResource(R.string.jwt_signature_empty) }
+                    val hasSig = result.signature.isNotBlank()
+                    val sigDisplay = if (hasSig) result.signature else stringResource(R.string.jwt_signature_empty)
                     CodeOutputCard(
                         title = stringResource(R.string.jwt_section_signature),
                         content = sigDisplay,
                         copyButtonText = stringResource(R.string.devcodec_action_copy),
-                        onCopy = { copyToClipboard(context, result.signature) }
+                        copyEnabled = hasSig,
+                        onCopy = {
+                            if (hasSig) {
+                                copyToClipboard(context, result.signature)
+                            }
+                        }
                     )
                 }
             }
@@ -595,17 +636,23 @@ private fun TimeUuidTab() {
 
     var tsInput by rememberSaveable { mutableStateOf("") }
     var tsUnitOrdinal by rememberSaveable { mutableIntStateOf(TimestampUnit.AUTO.ordinal) }
-    var tsResult by remember { mutableStateOf<TimestampConversion?>(null) }
+    var tsResultMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     var tsError by rememberSaveable { mutableStateOf(false) }
+    val tsResult = remember(tsResultMillis) {
+        tsResultMillis?.let { CodecEngine.convertEpochMillis(it) }
+    }
 
     var dateInput by rememberSaveable { mutableStateOf("") }
-    var dateResult by remember { mutableStateOf<TimestampConversion?>(null) }
+    var dateResultMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     var dateError by rememberSaveable { mutableStateOf(false) }
+    val dateResult = remember(dateResultMillis) {
+        dateResultMillis?.let { CodecEngine.convertEpochMillis(it) }
+    }
 
     var uuidCount by rememberSaveable { mutableIntStateOf(5) }
     var uuidUppercase by rememberSaveable { mutableStateOf(false) }
     var uuidNoHyphens by rememberSaveable { mutableStateOf(false) }
-    var uuids by remember {
+    var uuids by rememberSaveable {
         mutableStateOf(CodecEngine.generateUuids(5, uppercase = false, withoutHyphens = false))
     }
 
@@ -679,6 +726,17 @@ private fun TimeUuidTab() {
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text(stringResource(R.string.time_to_date_hint)) },
                         singleLine = true,
+                        trailingIcon = if (tsInput.isNotEmpty()) {
+                            {
+                                JokerClearButton(onClick = {
+                                    tsInput = ""
+                                    tsResultMillis = null
+                                    tsError = false
+                                })
+                            }
+                        } else {
+                            null
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                         textStyle = monoTextStyle()
                     )
@@ -694,7 +752,14 @@ private fun TimeUuidTab() {
                             }
                             FilterChip(
                                 selected = tsUnitOrdinal == unit.ordinal,
-                                onClick = { tsUnitOrdinal = unit.ordinal },
+                                onClick = {
+                                    tsUnitOrdinal = unit.ordinal
+                                    if (tsInput.isNotBlank()) {
+                                        val converted = CodecEngine.parseUnixTimestamp(tsInput, unit)
+                                        tsResultMillis = converted?.epochMillis
+                                        tsError = converted == null
+                                    }
+                                },
                                 label = { Text(stringResource(labelRes)) }
                             )
                         }
@@ -704,7 +769,7 @@ private fun TimeUuidTab() {
                             onClick = {
                                 val unit = TimestampUnit.entries[tsUnitOrdinal]
                                 val converted = CodecEngine.parseUnixTimestamp(tsInput, unit)
-                                tsResult = converted
+                                tsResultMillis = converted?.epochMillis
                                 tsError = converted == null
                             }
                         ) {
@@ -719,7 +784,7 @@ private fun TimeUuidTab() {
                                 } else {
                                     (nowMillis / 1000L).toString()
                                 }
-                                tsResult = CodecEngine.parseUnixTimestamp(tsInput, unit)
+                                tsResultMillis = CodecEngine.parseUnixTimestamp(tsInput, unit)?.epochMillis
                                 tsError = false
                             }
                         ) {
@@ -762,13 +827,24 @@ private fun TimeUuidTab() {
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text(stringResource(R.string.date_to_time_hint)) },
                         singleLine = true,
+                        trailingIcon = if (dateInput.isNotEmpty()) {
+                            {
+                                JokerClearButton(onClick = {
+                                    dateInput = ""
+                                    dateResultMillis = null
+                                    dateError = false
+                                })
+                            }
+                        } else {
+                            null
+                        },
                         textStyle = monoTextStyle()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
                                 val converted = CodecEngine.parseDateString(dateInput)
-                                dateResult = converted
+                                dateResultMillis = converted?.epochMillis
                                 dateError = converted == null
                             }
                         ) {
@@ -777,7 +853,7 @@ private fun TimeUuidTab() {
                         OutlinedButton(
                             onClick = {
                                 dateInput = CodecEngine.formatIsoUtc(System.currentTimeMillis())
-                                dateResult = CodecEngine.parseDateString(dateInput)
+                                dateResultMillis = CodecEngine.parseDateString(dateInput)?.epochMillis
                                 dateError = false
                             }
                         ) {
@@ -1033,6 +1109,17 @@ private fun JsonTab() {
                 }
 
                 TextButton(
+                    onClick = {
+                        readFromClipboard(context)?.let {
+                            input = it
+                            statusMessage = null
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.devcodec_action_paste))
+                }
+
+                TextButton(
                     enabled = input.isNotEmpty() || output.isNotEmpty(),
                     onClick = {
                         input = ""
@@ -1087,7 +1174,8 @@ private fun CodeOutputCard(
     title: String,
     content: String,
     copyButtonText: String,
-    onCopy: () -> Unit
+    onCopy: () -> Unit,
+    copyEnabled: Boolean = true
 ) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -1104,20 +1192,29 @@ private fun CodeOutputCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onCopy) {
+                TextButton(
+                    onClick = onCopy,
+                    enabled = copyEnabled
+                ) {
                     Text(copyButtonText)
                 }
             }
             HorizontalDivider()
-            Text(
-                text = content,
-                style = monoTextStyle(),
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onCopy)
-            )
+                    .horizontalScroll(rememberScrollState())
+            ) {
+                SelectionContainer {
+                    Text(
+                        text = content,
+                        style = monoTextStyle()
+                    )
+                }
+            }
         }
     }
 }
@@ -1197,6 +1294,25 @@ private fun monoTextStyle(): TextStyle {
         fontSize = 13.sp,
         lineHeight = 19.sp
     )
+}
+
+private fun readFromClipboard(context: Context): String? {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
+    val clip = runCatching { clipboard.primaryClip }.getOrNull()
+    val pasted = if (clip != null && clip.itemCount > 0) {
+        clip.getItemAt(0).coerceToText(context)?.toString()
+    } else {
+        null
+    }
+    if (pasted.isNullOrEmpty()) {
+        Toast.makeText(
+            context,
+            context.getString(R.string.devcodec_clipboard_empty),
+            Toast.LENGTH_SHORT
+        ).show()
+        return null
+    }
+    return pasted
 }
 
 private fun copyToClipboard(context: Context, text: String) {

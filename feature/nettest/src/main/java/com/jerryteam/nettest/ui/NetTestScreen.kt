@@ -1,6 +1,7 @@
 package com.jerryteam.nettest.ui
 
 import com.jerryteam.joker.core.ui.JokerBackButton
+import com.jerryteam.joker.core.ui.JokerClearButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -375,6 +376,11 @@ private fun ConnectivityTab(
                             onValueChange = onPingHostChange,
                             label = { Text(stringResource(R.string.conn_host_label)) },
                             singleLine = true,
+                            trailingIcon = if (pingHost.isNotEmpty()) {
+                                { JokerClearButton(onClick = { onPingHostChange("") }) }
+                            } else {
+                                null
+                            },
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
@@ -512,6 +518,11 @@ private fun ConnectivityTab(
                             onValueChange = onTcpHostChange,
                             label = { Text(stringResource(R.string.conn_host_label)) },
                             singleLine = true,
+                            trailingIcon = if (tcpHost.isNotEmpty()) {
+                                { JokerClearButton(onClick = { onTcpHostChange("") }) }
+                            } else {
+                                null
+                            },
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
@@ -609,6 +620,11 @@ private fun ConnectivityTab(
                         onValueChange = onHttpUrlChange,
                         label = { Text(stringResource(R.string.conn_url_label)) },
                         singleLine = true,
+                        trailingIcon = if (httpUrl.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onHttpUrlChange("") }) }
+                        } else {
+                            null
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -742,6 +758,11 @@ private fun DnsPublicIpTab(
                         onValueChange = onDomainChange,
                         label = { Text(stringResource(R.string.dns_domain_label)) },
                         singleLine = true,
+                        trailingIcon = if (domain.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onDomainChange("") }) }
+                        } else {
+                            null
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -968,6 +989,11 @@ private fun SpeedTestTab(
                         label = { Text(stringResource(R.string.speed_url_label)) },
                         singleLine = true,
                         enabled = !isRunning,
+                        trailingIcon = if (!isRunning && testUrl.isNotEmpty()) {
+                            { JokerClearButton(onClick = { onTestUrlChange("") }) }
+                        } else {
+                            null
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
