@@ -15,6 +15,7 @@
     <string name="server_status_running">运行中</string>
     <string name="server_status_running_fallback">运行中（已自动切换至端口 %1$d）</string>
     <string name="server_status_error">服务启动失败</string>
+    <string name="lanbridge_server_error_detail">服务异常：%1$s</string>
     <string name="server_port_label">端口</string>
     <string name="server_port_hint">1024–65535</string>
     <string name="server_action_start">启动服务</string>
@@ -52,6 +53,10 @@
     <string name="files_add_failed_toast">无法导入所选文件</string>
     <string name="files_open_no_app">没有可用于打开此文件类型的应用</string>
     <string name="files_deleted_toast">已删除 %1$s</string>
+    <string name="lanbridge_files_importing">正在导入…</string>
+    <string name="lanbridge_delete_dialog_title">确认删除文件？</string>
+    <string name="lanbridge_delete_dialog_body">确定要从局域网快传共享列表中永久删除「%1$s」吗？</string>
+    <string name="lanbridge_action_cancel">取消</string>
 
     <string name="logs_card_title">最近传输日志</string>
     <string name="logs_action_clear">清空</string>

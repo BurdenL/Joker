@@ -27,10 +27,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -149,6 +151,13 @@ private fun BridgeControlTab(server: LanBridgeServer) {
 
     LaunchedEffect(sharedText) {
         editorText = sharedText
+    }
+
+    LaunchedEffect(status) {
+        val current = status
+        if (current is ServerStatus.Running) {
+            portInput = current.port.toString()
+        }
     }
 
     val isRunning = status is ServerStatus.Running
@@ -333,9 +342,14 @@ private fun BridgeControlTab(server: LanBridgeServer) {
                         )
                     }
                 } else if (status is ServerStatus.Error) {
+                    val errorStatus = status as ServerStatus.Error
                     HorizontalDivider()
                     Text(
-                        text = stringResource(R.string.server_status_error),
+                        text = if (errorStatus.detail.isNotBlank()) {
+                            stringResource(R.string.lanbridge_server_error_detail, errorStatus.detail)
+                        } else {
+                            stringResource(R.string.server_status_error)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -453,6 +467,8 @@ private fun FilesTab(server: LanBridgeServer) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val files by server.files.collectAsState()
+    var isImporting by remember { mutableStateOf(false) }
+    var pendingDeleteFile by remember { mutableStateOf<SharedFileItem?>(null) }
 
     val addFailedMsg = stringResource(R.string.files_add_failed_toast)
     val openNoAppMsg = stringResource(R.string.files_open_no_app)
@@ -460,24 +476,66 @@ private fun FilesTab(server: LanBridgeServer) {
     val documentPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
+        if (uri == null || isImporting) return@rememberLauncherForActivityResult
         scope.launch {
-            val importedName = withContext(Dispatchers.IO) {
-                val displayName = resolveDocumentDisplayName(context, uri) ?: "file.bin"
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    server.importLocalFile(displayName, stream)
+            isImporting = true
+            try {
+                val importedName = withContext(Dispatchers.IO) {
+                    val displayName = resolveDocumentDisplayName(context, uri) ?: "file.bin"
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        server.importLocalFile(displayName, stream)
+                    }
                 }
-            }
-            if (importedName != null) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.files_added_toast, importedName),
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                Toast.makeText(context, addFailedMsg, Toast.LENGTH_SHORT).show()
+                if (importedName != null) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.files_added_toast, importedName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(context, addFailedMsg, Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                isImporting = false
             }
         }
+    }
+
+    pendingDeleteFile?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteFile = null },
+            title = { Text(stringResource(R.string.lanbridge_delete_dialog_title)) },
+            text = { Text(stringResource(R.string.lanbridge_delete_dialog_body, target.name)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingDeleteFile = null
+                        scope.launch {
+                            val deleted = withContext(Dispatchers.IO) {
+                                server.deleteFileByName(target.name)
+                            }
+                            if (deleted) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.files_deleted_toast, target.name),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.files_action_delete),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteFile = null }) {
+                    Text(stringResource(R.string.lanbridge_action_cancel))
+                }
+            }
+        )
     }
 
     LazyColumn(
@@ -487,28 +545,40 @@ private fun FilesTab(server: LanBridgeServer) {
     ) {
         item {
             ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.files_card_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = stringResource(R.string.files_count_summary, files.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.files_card_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(R.string.files_count_summary, files.size),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = { documentPicker.launch(arrayOf("*/*")) },
+                            enabled = !isImporting
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (isImporting) R.string.lanbridge_files_importing else R.string.files_action_add
+                                )
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Button(onClick = { documentPicker.launch(arrayOf("*/*")) }) {
-                        Text(stringResource(R.string.files_action_add))
+                    if (isImporting) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -536,13 +606,7 @@ private fun FilesTab(server: LanBridgeServer) {
                         }
                     },
                     onDelete = {
-                        if (server.deleteFileByName(item.name)) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.files_deleted_toast, item.name),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
+                        pendingDeleteFile = item
                     }
                 )
             }

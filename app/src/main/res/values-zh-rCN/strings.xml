@@ -3,6 +3,9 @@
     <string name="joker_subtitle">安卓调试与测试工具箱（%1$d 项）</string>
     <string name="joker_search_hint">搜索工具（如 Ping、GAID、签名、JWT）</string>
     <string name="joker_empty_search">未找到匹配的工具</string>
+    <string name="joker_lanbridge_running_banner">局域网快传运行中：%1$s</string>
+    <string name="joker_lanbridge_action_open">打开</string>
+    <string name="joker_lanbridge_action_stop">停止</string>
 
     <string name="joker_tool_displayj_title">设备标签</string>
     <string name="joker_tool_displayj_desc">文本壁纸、常驻通知与 GAID 标记</string>

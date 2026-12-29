@@ -15,6 +15,7 @@
     <string name="server_status_running">執行中</string>
     <string name="server_status_running_fallback">執行中（已自動改用連接埠 %1$d）</string>
     <string name="server_status_error">伺服器啟動失敗</string>
+    <string name="lanbridge_server_error_detail">伺服器錯誤：%1$s</string>
     <string name="server_port_label">連接埠</string>
     <string name="server_port_hint">1024–65535</string>
     <string name="server_action_start">啟動伺服器</string>
@@ -52,6 +53,10 @@
     <string name="files_add_failed_toast">無法匯入所選檔案</string>
     <string name="files_open_no_app">沒有可用來開啟此檔案類型的應用程式</string>
     <string name="files_deleted_toast">已刪除 %1$s</string>
+    <string name="lanbridge_files_importing">正在匯入…</string>
+    <string name="lanbridge_delete_dialog_title">確認刪除檔案？</string>
+    <string name="lanbridge_delete_dialog_body">確定要從區域網路快傳共用清單中永久刪除「%1$s」嗎？</string>
+    <string name="lanbridge_action_cancel">取消</string>
 
     <string name="logs_card_title">近期傳輸紀錄</string>
     <string name="logs_action_clear">清除</string>

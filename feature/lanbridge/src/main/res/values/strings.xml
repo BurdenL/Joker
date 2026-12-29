@@ -15,6 +15,7 @@
     <string name="server_status_running">Running</string>
     <string name="server_status_running_fallback">Running (port %1$d fallback)</string>
     <string name="server_status_error">Failed to start server</string>
+    <string name="lanbridge_server_error_detail">Server error: %1$s</string>
     <string name="server_port_label">Port</string>
     <string name="server_port_hint">1024–65535</string>
     <string name="server_action_start">Start Server</string>
@@ -52,6 +53,10 @@
     <string name="files_add_failed_toast">Could not import selected file</string>
     <string name="files_open_no_app">No app available to open this file type</string>
     <string name="files_deleted_toast">Deleted %1$s</string>
+    <string name="lanbridge_files_importing">Importing…</string>
+    <string name="lanbridge_delete_dialog_title">Delete File?</string>
+    <string name="lanbridge_delete_dialog_body">Permanently remove "%1$s" from LAN Bridge shared files?</string>
+    <string name="lanbridge_action_cancel">Cancel</string>
 
     <string name="logs_card_title">Recent Transfer Logs</string>
     <string name="logs_action_clear">Clear</string>

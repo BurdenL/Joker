@@ -97,7 +97,14 @@ class LanBridgeServer(private val appContext: Context) {
     val pinState: StateFlow<Pair<Boolean, String>> = _pinState.asStateFlow()
 
     init {
-        refreshFileList()
+        scope.launch {
+            refreshFileList()
+        }
+    }
+
+    private fun updateStatus(newStatus: ServerStatus) {
+        _status.value = newStatus
+        LanBridgeRuntime.publishStatus(newStatus)
     }
 
     fun setPinEnabled(enabled: Boolean) {
@@ -124,7 +131,7 @@ class LanBridgeServer(private val appContext: Context) {
     fun refreshIpAddress() {
         val current = _status.value
         if (current is ServerStatus.Running) {
-            _status.value = current.copy(ipAddress = LocalNetworkHelper.findLocalIpv4Address())
+            updateStatus(current.copy(ipAddress = LocalNetworkHelper.findLocalIpv4Address()))
         }
     }
 
@@ -222,10 +229,12 @@ class LanBridgeServer(private val appContext: Context) {
 
                 val ip = LocalNetworkHelper.findLocalIpv4Address()
                 val actualPort = socket.localPort
-                _status.value = ServerStatus.Running(
-                    ipAddress = ip,
-                    port = actualPort,
-                    fallbackUsed = fallbackUsed
+                updateStatus(
+                    ServerStatus.Running(
+                        ipAddress = ip,
+                        port = actualPort,
+                        fallbackUsed = fallbackUsed
+                    )
                 )
                 val endpoint = if (ip != null) "http://$ip:$actualPort" else ":$actualPort"
                 appendLog(TransferLogAction.SERVER_STARTED, endpoint)
@@ -235,7 +244,7 @@ class LanBridgeServer(private val appContext: Context) {
                         socket.accept()
                     } catch (e: IOException) {
                         if (running.compareAndSet(true, false)) {
-                            _status.value = ServerStatus.Error(e.message ?: e.javaClass.simpleName)
+                            updateStatus(ServerStatus.Error(e.message ?: e.javaClass.simpleName))
                         }
                         break
                     }
@@ -253,7 +262,7 @@ class LanBridgeServer(private val appContext: Context) {
                 }
             } catch (e: Exception) {
                 if (running.compareAndSet(true, false)) {
-                    _status.value = ServerStatus.Error(e.message ?: e.javaClass.simpleName)
+                    updateStatus(ServerStatus.Error(e.message ?: e.javaClass.simpleName))
                 }
             } finally {
                 synchronized(lifecycleLock) {
@@ -278,7 +287,7 @@ class LanBridgeServer(private val appContext: Context) {
             activeSockets.forEach { runCatching { it.close() } }
             activeSockets.clear()
         }
-        _status.value = ServerStatus.Stopped
+        updateStatus(ServerStatus.Stopped)
         if (wasRunning) {
             appendLog(TransferLogAction.SERVER_STOPPED, "")
         }

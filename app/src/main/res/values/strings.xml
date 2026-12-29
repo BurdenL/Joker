@@ -3,6 +3,9 @@
     <string name="joker_subtitle">Android Debug &amp; Utility Toolbox (%1$d)</string>
     <string name="joker_search_hint">Search tools (e.g. Ping, GAID, SHA, JWT)</string>
     <string name="joker_empty_search">No matching tools found</string>
+    <string name="joker_lanbridge_running_banner">LAN Bridge active: %1$s</string>
+    <string name="joker_lanbridge_action_open">Open</string>
+    <string name="joker_lanbridge_action_stop">Stop</string>
 
     <string name="joker_tool_displayj_title">Device Label</string>
     <string name="joker_tool_displayj_desc">Text wallpaper, ongoing notification &amp; GAID</string>

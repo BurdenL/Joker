@@ -3,6 +3,9 @@
     <string name="joker_subtitle">Android 除錯與測試工具箱（%1$d 項）</string>
     <string name="joker_search_hint">搜尋工具（如 Ping、GAID、簽章、JWT）</string>
     <string name="joker_empty_search">找不到符合的工具</string>
+    <string name="joker_lanbridge_running_banner">區域網路快傳執行中：%1$s</string>
+    <string name="joker_lanbridge_action_open">開啟</string>
+    <string name="joker_lanbridge_action_stop">停止</string>
 
     <string name="joker_tool_displayj_title">裝置標籤</string>
     <string name="joker_tool_displayj_desc">文字桌布、常駐通知與 GAID 標記</string>

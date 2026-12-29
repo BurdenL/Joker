@@ -26,7 +26,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -53,6 +55,8 @@ import com.jerryteam.joker.R
 import com.jerryteam.joker.core.ui.JokerMoreButton
 import com.jerryteam.joker.settings.DashboardLayout
 import com.jerryteam.joker.settings.JokerPreferences
+import com.jerryteam.lanbridge.engine.LanBridgeRuntime
+import com.jerryteam.lanbridge.engine.ServerStatus
 import com.jerryteam.lanbridge.ui.LanBridgeScreen
 import com.jerryteam.nettest.ui.NetTestScreen
 import com.jerryteam.notiflog.ui.NotifLogScreen
@@ -120,6 +124,7 @@ private fun JokerDashboardScreen(
 ) {
     val context = LocalContext.current
     val settings by JokerPreferences.state.collectAsState()
+    val lanBridgeStatus by LanBridgeRuntime.status.collectAsState()
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -178,6 +183,41 @@ private fun JokerDashboardScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            val runningLan = lanBridgeStatus as? ServerStatus.Running
+            if (runningLan != null) {
+                val endpoint = runningLan.ipAddress?.let { "http://$it:${runningLan.port}" }
+                    ?: ":${runningLan.port}"
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.joker_lanbridge_running_banner, endpoint),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { onToolClick(JokerTool.LAN_BRIDGE) }) {
+                            Text(stringResource(R.string.joker_lanbridge_action_open))
+                        }
+                        TextButton(onClick = { LanBridgeRuntime.stopIfRunning() }) {
+                            Text(stringResource(R.string.joker_lanbridge_action_stop))
+                        }
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
