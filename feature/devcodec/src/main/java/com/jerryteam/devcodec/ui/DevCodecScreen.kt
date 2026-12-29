@@ -137,8 +137,8 @@ fun DevCodecScreen(onBack: (() -> Unit)? = null) {
 @Composable
 private fun Base64UrlTab() {
     val context = LocalContext.current
-    var input by rememberSaveable { mutableStateOf("") }
-    var output by rememberSaveable { mutableStateOf("") }
+    var input by remember { mutableStateOf("") }
+    var output by remember { mutableStateOf("") }
     var urlSafe by rememberSaveable { mutableStateOf(false) }
     var errorRes by rememberSaveable { mutableStateOf<Int?>(null) }
 
@@ -276,7 +276,7 @@ private fun Base64UrlTab() {
 @Composable
 private fun HashTab() {
     val context = LocalContext.current
-    var input by rememberSaveable { mutableStateOf("") }
+    var input by remember { mutableStateOf("") }
     var uppercase by rememberSaveable { mutableStateOf(false) }
 
     val hashes = remember(input, uppercase) {
@@ -376,7 +376,7 @@ private fun HashTab() {
 @Composable
 private fun JwtTab() {
     val context = LocalContext.current
-    var tokenInput by rememberSaveable { mutableStateOf("") }
+    var tokenInput by remember { mutableStateOf("") }
     var nowEpochSeconds by remember { mutableLongStateOf(System.currentTimeMillis() / 1000L) }
 
     val outcome = remember(tokenInput, nowEpochSeconds) {
@@ -912,8 +912,8 @@ private fun ConversionResultBlock(
 @Composable
 private fun JsonTab() {
     val context = LocalContext.current
-    var input by rememberSaveable { mutableStateOf("") }
-    var output by rememberSaveable { mutableStateOf("") }
+    var input by remember { mutableStateOf("") }
+    var output by remember { mutableStateOf("") }
     var statusMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var isStatusError by rememberSaveable { mutableStateOf(false) }
 
@@ -1197,8 +1197,16 @@ private fun monoTextStyle(): TextStyle {
 
 private fun copyToClipboard(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    clipboard.setPrimaryClip(
-        ClipData.newPlainText(context.getString(R.string.clipboard_label_result), text)
-    )
-    Toast.makeText(context, context.getString(R.string.toast_copied), Toast.LENGTH_SHORT).show()
+    try {
+        clipboard.setPrimaryClip(
+            ClipData.newPlainText(context.getString(R.string.clipboard_label_result), text)
+        )
+        Toast.makeText(context, context.getString(R.string.toast_copied), Toast.LENGTH_SHORT).show()
+    } catch (_: RuntimeException) {
+        Toast.makeText(
+            context,
+            context.getString(R.string.devcodec_toast_copy_failed),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
 }

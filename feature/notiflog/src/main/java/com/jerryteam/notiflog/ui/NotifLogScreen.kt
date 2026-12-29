@@ -620,6 +620,14 @@ private fun copyToClipboard(
     toastMessage: String
 ) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, content))
-    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    try {
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, content))
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    } catch (_: RuntimeException) {
+        Toast.makeText(
+            context,
+            context.getString(R.string.notiflog_toast_copy_failed),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
 }

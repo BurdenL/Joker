@@ -48,6 +48,7 @@
     <string name="toast_cleared">通知日志已清空</string>
     <string name="toast_refreshed">已重新加载 %1$d 条记录</string>
     <string name="toast_settings_unavailable">无法打开通知使用权设置页</string>
+    <string name="notiflog_toast_copy_failed">复制失败：内容过大，超出剪贴板限制</string>
 
     <string name="clipboard_label_details">通知详情</string>
     <string name="clipboard_label_text">通知正文</string>

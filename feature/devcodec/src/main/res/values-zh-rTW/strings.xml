@@ -19,6 +19,7 @@
     <string name="action_swap">互換 ↑↓</string>
     <string name="hint_tap_to_copy">輕觸任意數值即可複製</string>
     <string name="toast_copied">已複製到剪貼簿</string>
+    <string name="devcodec_toast_copy_failed">複製失敗：內容過大，超出剪貼簿限制</string>
     <string name="clipboard_label_result">DevCodec 輸出</string>
 
     <!-- Base64 & URL -->

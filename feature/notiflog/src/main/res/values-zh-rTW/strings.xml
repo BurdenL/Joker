@@ -48,6 +48,7 @@
     <string name="toast_cleared">已清除通知紀錄</string>
     <string name="toast_refreshed">已重新載入 %1$d 筆紀錄</string>
     <string name="toast_settings_unavailable">無法開啟通知存取權設定頁面</string>
+    <string name="notiflog_toast_copy_failed">複製失敗：內容過大，超出剪貼簿限制</string>
 
     <string name="clipboard_label_details">通知詳情</string>
     <string name="clipboard_label_text">通知內文</string>

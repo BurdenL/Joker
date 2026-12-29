@@ -19,6 +19,7 @@
     <string name="action_swap">Swap ↑↓</string>
     <string name="hint_tap_to_copy">Tap any value to copy</string>
     <string name="toast_copied">Copied to clipboard</string>
+    <string name="devcodec_toast_copy_failed">Copy failed: content is too large for clipboard</string>
     <string name="clipboard_label_result">DevCodec Output</string>
 
     <!-- Base64 & URL -->

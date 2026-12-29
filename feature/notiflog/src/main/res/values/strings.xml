@@ -48,6 +48,7 @@
     <string name="toast_cleared">Notification log cleared</string>
     <string name="toast_refreshed">Reloaded %1$d records</string>
     <string name="toast_settings_unavailable">Unable to open notification listener settings</string>
+    <string name="notiflog_toast_copy_failed">Copy failed: content is too large for clipboard</string>
 
     <string name="clipboard_label_details">Notification Details</string>
     <string name="clipboard_label_text">Notification Text</string>
