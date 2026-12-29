@@ -4,18 +4,35 @@
 
 An all-in-one, multi-module Android debugging, QA, and device utility toolbox built with Kotlin and Jetpack Compose (Material 3).
 
+## Application Introduction
+
+**JokerBox (`com.jerryteam.jokerbox`)** brings 11 everyday testing and debugging utilities together in a single lightweight app:
+
+- **Icon-Matched Modern UI**: Indigo-to-Royal-Blue Material 3 theme accented with Cyan, Gold, and Coral colors extracted from the JokerBox adaptive icon, supporting Light/Dark modes and optional Material You dynamic color.
+- **Fast Discovery & Quick Launch**: Pill search bar, one-tap 2-column grid / 1-column list toggle in the top bar, category filter chips (`All` / `Device` / `Network` / `Dev & Debug`), and a persistent **Recent** quick-launch strip.
+- **Multilingual & Self-Contained Settings**: Built-in English (default), Simplified Chinese (`zh-rCN`), and Traditional Chinese (`zh-rTW`) switching, cache inspection & one-tap cleanup, system permission shortcuts, and one-tap app info export.
+
+### Permissions
+
+The app declares only the permissions needed by specific modules (`IntentLab`, `ScreenTest`, `StressTest`, and `DevCodec` require zero permissions):
+
+| Permission | Used By | Purpose |
+|---|---|---|
+| `INTERNET` | `NetTest`, `LanBridge` | Network probes, speed tests, and local LAN HTTP server (normal permission) |
+| `ACCESS_NETWORK_STATE` | `DeviceInfo`, `NetTest`, `LanBridge` | Read active network type, interface, DNS, gateway, proxy, and link capabilities (normal permission) |
+| `SET_WALLPAPER` | `DisplayJ` | Apply the generated device-label bitmap as system wallpaper (normal permission) |
+| `RECEIVE_BOOT_COMPLETED` | `DisplayJ` | Automatically restore the saved wallpaper and ongoing notification after reboot (normal permission) |
+| `com.google.android.gms.permission.AD_ID` | `DisplayJ`, `DeviceInfo` | Read Google Advertising ID (GAID) on Android 13+ (normal permission) |
+| `QUERY_ALL_PACKAGES` | `AppInspector` | Enumerate installed packages to inspect metadata, signing certs, and permissions |
+| `POST_NOTIFICATIONS` | `DisplayJ` | Display the ongoing device-label notification on Android 13+ (requested on demand) |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | `SensorLab` | Read live GPS/GNSS coordinates and satellite status (requested only when manually starting GNSS monitoring) |
+| `BIND_NOTIFICATION_LISTENER_SERVICE` | `NotifLog` | Capture notification history (manually granted by the user in system Notification Access settings) |
+
+---
+
 ## Module Overview
 
-This repository follows a **`app` host + `core` shared library + 11 independent `feature/*` libraries + `build-logic` convention plugins** architecture. All feature modules remain cohesive and decoupled, and `:app` aggregates them into a single unified **JokerBox** APK (`com.jerryteam.jokerbox`) with built-in localization for English (default), Simplified Chinese (`zh-rCN`), and Traditional Chinese (`zh-rTW`).
-
-```text
-Joker/
-├── app/           # Unified application host (dashboard, settings, about, FileProvider, adaptive icon)
-├── core/          # Shared Material 3 navigation controls & base resources
-├── feature/       # 11 standalone Android Library feature modules
-├── build-logic/   # Shared Gradle convention plugins (SDK versions & Compose baselines)
-└── doc/           # Multilingual documentation (English & Traditional Chinese)
-```
+This repository follows an **`app` host + `core` shared library + 11 independent `feature/*` libraries + `build-logic` convention plugins** architecture. All feature modules remain cohesive and decoupled, and `:app` packages them into a single unified APK.
 
 | Module | Type / Namespace | Description |
 |---|---|---|
@@ -48,31 +65,6 @@ A lightweight utility for labeling Android test devices. Enter any identifier te
 - **Boot Auto-Restore**: `BootCompletedReceiver` automatically restores the saved wallpaper and notification after device reboot.
 - **GAID Reader**: Appends the device's Google Advertising ID (GAID) to the input field when Google Play Services is installed (returns empty/zeros if ad tracking is restricted).
 
-#### Permissions
-
-| Permission | Purpose |
-|---|---|
-| `SET_WALLPAPER` | Apply the generated label bitmap as the system wallpaper |
-| `POST_NOTIFICATIONS` | Show the ongoing notification on Android 13+ |
-| `RECEIVE_BOOT_COMPLETED` | Automatically restore wallpaper and notification after reboot |
-| `com.google.android.gms.permission.AD_ID` | Read the Google Advertising ID (GAID) |
-
-#### Directory Structure
-
-```text
-feature/displayj/src/main/java/com/jerryteam/displayj/
-├── ui/
-│   └── DisplayJScreen.kt        # Compose UI: label input, GAID button, apply action
-└── label/
-    ├── LabelImageGenerator.kt   # Text -> centered bitmap renderer
-    ├── WallpaperApplier.kt      # Wallpaper setter with visibleCropHint
-    ├── LabelNotifier.kt         # Ongoing notification creation & updates
-    ├── LabelStore.kt            # SharedPreferences persistence for last label
-    ├── LabelApplier.kt          # Orchestrates render -> wallpaper -> store -> notify
-    ├── BootCompletedReceiver.kt # Re-applies label after device boot
-    └── GaidProvider.kt          # Google Advertising ID (GAID) reader
-```
-
 ---
 
 ### 2. DeviceInfo (`:feature:deviceinfo`)
@@ -86,34 +78,6 @@ A zero-runtime-permission device specification viewer and exporter built in Kotl
 - **Network & Locale**: Active transport (Wi-Fi / Cellular / Ethernet / VPN / Bluetooth), internet validation status, local IPv4/IPv6 addresses, carrier, system language/locale, and time zone with UTC offset.
 - **Device Identifiers**: Android ID, GAID & limit-ad-tracking status, Google Play Services availability and version.
 - **Fast Interaction**: Real-time keyword filtering, tap-to-copy individual items, copy section, copy full plain-text report, and manual refresh.
-
-#### Permissions
-
-| Permission | Purpose |
-|---|---|
-| `ACCESS_NETWORK_STATE` | Read active network transport and capabilities (normal permission) |
-| `com.google.android.gms.permission.AD_ID` | Read GAID on Android 13+ |
-
-#### Directory Structure
-
-```text
-feature/deviceinfo/src/main/
-├── java/com/jerryteam/deviceinfo/
-│   ├── model/
-│   │   └── DeviceInfoModels.kt                  # Models, search filter, formatters & text export
-│   ├── collector/
-│   │   ├── SystemHardwareCollector.kt           # System, hardware, CPU, display & uptime
-│   │   ├── MemoryStorageBatteryCollector.kt     # RAM, internal storage & battery metrics
-│   │   ├── NetworkLocaleCollector.kt            # Network, local IPs, carrier, locale & timezone
-│   │   ├── IdentifierCollector.kt               # Android ID, GAID & Play Services status
-│   │   └── DeviceInfoRepository.kt              # Aggregates all collectors on Dispatchers.IO
-│   └── ui/
-│       └── DeviceInfoScreen.kt                  # Compose UI: search, cards, refresh & copy
-└── res/
-    ├── values/strings.xml                       # Default English strings
-    ├── values-zh-rCN/strings.xml                # Simplified Chinese strings
-    └── values-zh-rTW/strings.xml                # Traditional Chinese strings
-```
 
 ---
 
@@ -131,114 +95,106 @@ A mobile network diagnostics and download speed test utility with no dangerous r
 - **DNS & Public IP**: Resolves IPv4 (`A`) and IPv6 (`AAAA`) records with lookup timing, plus multi-endpoint fallback public IP & latency detection.
 - **Streaming Download Speed Test**: Streams response bytes in memory without writing to storage, offering built-in Cloudflare 10 MB / 25 MB presets or custom URLs with live current/average/peak speed (`Mbps` & `MB/s`), progress, transferred bytes, elapsed time, and cancel support.
 
-#### Permissions
-
-| Permission | Purpose |
-|---|---|
-| `INTERNET` | Run Ping, TCP, HTTP(S), DNS, public IP, and download speed tests |
-| `ACCESS_NETWORK_STATE` | Inspect current network type, interface, DNS, gateway, proxy, and link capabilities |
-
-#### Directory Structure
-
-```text
-feature/nettest/src/main/
-├── java/com/jerryteam/nettest/
-│   ├── engine/
-│   │   ├── NetworkEnvironmentCollector.kt       # Active network, IPs, DNS, gateway & proxy
-│   │   ├── ConnectivityProber.kt                # ICMP Ping, TCP port & HTTP(S) probe engine
-│   │   ├── DnsAndPublicIpProber.kt              # DNS lookup & public egress IP detection
-│   │   ├── DownloadSpeedTester.kt               # Streaming download throughput engine
-│   │   └── NetTestFormatters.kt                 # Host/URL validation, speed/latency & Ping parser
-│   └── ui/
-│       └── NetTestScreen.kt                     # 4-tab Compose UI with one-tap copy
-└── res/
-    ├── values/strings.xml                       # Default English strings
-    ├── values-zh-rCN/strings.xml                # Simplified Chinese strings
-    └── values-zh-rTW/strings.xml                # Traditional Chinese strings
-```
-
 ---
 
 ### 4. AppInspector (`:feature:appinspector`)
 
-Installed package and signing certificate analyzer (localized in `en`, `zh-rCN`, `zh-rTW`).
+A utility for inspecting installed packages and signing certificates on the device, making it effortless to verify package IDs, certificate fingerprints, exported components, and share APK files.
 
-- **Features**: Search all / user / system apps by name or package ID; inspect version, SDK levels, APK size, and install path; one-tap copy **MD5 / SHA-1 / SHA-256** signing fingerprints; review declared/requested permissions and exported components; open system app settings, launch the app, or share/export its APK via `FileProvider`.
-- **Permissions**: `QUERY_ALL_PACKAGES` (required to enumerate installed packages).
+#### Features
+
+- **App Search & Filtering**: Filter installed packages in real time by app name or package ID, and switch between All, User, and System apps.
+- **Package Metadata & Signing Fingerprints**: Displays version name/code, Target/Min SDK, APK size, and install path, with one-tap copy for **MD5 / SHA-1 / SHA-256** signing certificate fingerprints.
+- **Permissions & Exported Components**: Inspects declared/requested permissions alongside exported Activity, Service, Receiver, and Provider components.
+- **Quick Actions & APK Export**: Jump straight to system app settings, launch the target app, or export and share the local APK via `FileProvider`.
 
 ---
 
 ### 5. IntentLab (`:feature:intentlab`)
 
-On-device DeepLink and Intent debugging workbench.
+An on-device DeepLink and Android Intent debugging workbench for rapidly verifying URI schemes, navigation routing, and intent extras.
 
-- **Features**: Visual builder for `Action` (including `VIEW`, `SEND`, `DIAL`, `SETTINGS`, `APP_DETAILS` presets), `Data URI`, `MIME Type`, target package/component, and dynamic `Extras` (String/Int/Boolean); resolve matching handler apps, launch directly, track history & favorites, and copy equivalent `adb shell am start` commands.
-- **Permissions**: No dangerous runtime permissions.
+#### Features
+
+- **Visual Intent Builder**: Configure `Action` (with built-in presets such as `VIEW`, `SEND`, `DIAL`, `SETTINGS`, and `APP_DETAILS`), `Data URI`, `MIME Type`, target package/component class, and dynamic `String / Int / Boolean` extras.
+- **Activity Resolution & Launch**: Query matching apps capable of handling the intent before launching, or fire the intent directly with one tap.
+- **History & Favorites**: Automatically keeps recent test intents for one-tap reload and lets you star frequently used DeepLinks.
+- **ADB Command Generator**: Generates the equivalent `adb shell am start` command from the current form for easy copying to your desktop terminal.
 
 ---
 
 ### 6. ScreenTest (`:feature:screentest`)
 
-Zero-permission display, refresh-rate, and multi-touch verification suite.
+A zero-permission display, refresh-rate, and multi-touch verification suite for device acceptance checks, display diagnostics, and cutout adaptation testing.
 
-- **Features**: Full-screen immersive solid color / gradient / color-bar dead-pixel & burn-in check (tap to cycle, long-press or back to exit); multi-touch pointer canvas with max simultaneous touch counter; `Choreographer`-based live FPS / frame-time / jank monitor and supported display modes; status bar, navigation bar, and `DisplayCutout` pixel/dp safe-area visualization with copyable report.
-- **Permissions**: Zero permissions.
+#### Features
+
+- **Dead-Pixel & Burn-In Check**: Immersive full-screen solid colors (red/green/blue/black/white/gray), gradients, and color bars — tap to cycle and long-press or press Back to exit.
+- **Multi-Touch Canvas**: Draws live touch coordinates and pointer trails while tracking the maximum simultaneous touch count to spot touch drop-outs.
+- **FPS & Refresh-Rate Monitor**: Uses `Choreographer` to display real-time FPS, frame time, and jank ratio, plus a list of all supported display resolutions and refresh rates.
+- **Safe Area & Cutout Visualizer**: Highlights status bar, navigation bar, and `DisplayCutout` insets in both pixels and `dp`, with a one-tap copyable report.
 
 ---
 
 ### 7. StressTest (`:feature:stresstest`)
 
-Zero-permission stability and resource pressure simulator.
+A zero-permission stability and resource pressure simulator built for burn-in soak tests, low-memory recovery checks, and low-storage edge-case testing.
 
-- **Features**: Keep-awake mode (adjustable brightness, auto-stop timer, and OLED burn-in drift dimmer); OOM-safe memory pressure blocks (`+16 / +64 / +128 MB`, manual release, and automatic cleanup on exit); controlled private-cache file filler (`+50 / +200 / +500 MB`, preserving a 100 MB safety floor, one-tap cleanup).
-- **Permissions**: Zero permissions.
+#### Features
+
+- **Keep-Awake & Burn-In Protection**: Keeps the screen awake with adjustable brightness, an auto-stop countdown timer, and an OLED burn-in drift dimmer mode.
+- **Memory Pressure Simulation**: Allocates OOM-safe memory blocks (`+16 MB / +64 MB / +128 MB`) while displaying live heap and system RAM stats, with manual release and automatic cleanup on exit.
+- **Cache Storage Filler**: Writes controllable placeholder files (`+50 MB / +200 MB / +500 MB`) inside the app's private cache directory while enforcing a 100 MB free-space safety floor, plus one-tap full cleanup.
 
 ---
 
 ### 8. SensorLab (`:feature:sensorlab`)
 
-Hardware sensor monitor, compass/level, and on-demand GNSS status panel.
+A hardware sensor, compass/level, and GNSS satellite diagnostics panel for verifying on-device sensor accuracy and positioning performance.
 
-- **Features**: Lists all hardware sensors with expandable live readings and scrolling waveform charts; accelerometer + magnetometer Canvas compass and dual-axis bubble spirit level; on-demand GPS/GNSS coordinates, accuracy, speed, TTFF, and visible/used satellite counts.
-- **Permissions**: `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` (requested only when the user manually starts GNSS monitoring).
+#### Features
+
+- **Full Sensor List & Live Waveforms**: Enumerates every hardware sensor (accelerometer, gyroscope, magnetometer, light, barometer, proximity, etc.) with expandable real-time readouts and scrolling waveform graphs.
+- **Compass & Bubble Spirit Level**: Computes live azimuth, pitch, and roll from the accelerometer and magnetometer to render a smooth compass dial and dual-axis bubble level.
+- **On-Demand GNSS Monitor**: Manually start GPS/GNSS monitoring to view live coordinates, altitude, accuracy, speed, Time-to-First-Fix (TTFF), and visible/used satellite counts.
 
 ---
 
 ### 9. LanBridge (`:feature:lanbridge`)
 
-Built-in pure-Kotlin/Java `ServerSocket` LAN clipboard and file transfer bridge.
+A lightweight LAN clipboard and file transfer utility powered by an embedded HTTP server — exchange text and files between phone and desktop over Wi-Fi without cables or extra desktop software.
 
-- **Features**: One-tap local HTTP server displaying the LAN URL (with optional 4-digit PIN protection); access from any desktop browser for bidirectional clipboard sync and drag-and-drop streaming file upload/download/delete; share local phone files, open received files, and inspect live transfer logs.
-- **Permissions**: `INTERNET`, `ACCESS_NETWORK_STATE`.
+#### Features
+
+- **One-Tap Local HTTP Server**: Detects the device's LAN IP and starts an embedded HTTP server with optional 4-digit PIN protection for secure ad-hoc transfers.
+- **Bidirectional Clipboard Sync**: Open the LAN URL in any desktop browser to send and receive text snippets, links, or debug logs with one-tap copy on both sides.
+- **Streaming File Transfer & Management**: Drag-and-drop streaming file uploads, downloads, and deletions from the web UI; pick local files on the phone to share, open received files, and inspect transfer logs.
 
 ---
 
 ### 10. NotifLog (`:feature:notiflog`)
 
-Notification history recorder and push-notification debugger.
+A notification history recorder and push-notification debugger for verifying message delivery, notification channels, and copy formatting.
 
-- **Features**: Captures and persists the latest 300 notifications via `NotificationListenerService` (package name, app label, title, text, Channel ID, category, and timestamp); displays listener permission status with a one-tap jump to system settings; supports per-app filtering, keyword search, single-item copy, and full export (plain text / JSON).
-- **Permissions**: System Notification Access (`BIND_NOTIFICATION_LISTENER_SERVICE`).
+#### Features
+
+- **Real-Time Capture & Persistence**: Quietly records the latest 300 notifications including package ID, app label, title, body text, Channel ID, category, and timestamp.
+- **Permission Guidance**: Shows live system Notification Access status with a one-tap shortcut to the system settings page.
+- **Filtering, Search & Export**: Filter by app or search by keyword, copy individual notification entries, or export the full log as plain text or JSON.
 
 ---
 
 ### 11. DevCodec (`:feature:devcodec`)
 
-Fully offline developer encoding, hashing, and formatting toolbox.
+A completely offline, zero-permission developer encoding, hashing, and formatting toolbox for everyday integration and debugging tasks.
 
-- **Features**: Base64 (standard / URL-Safe) and URL encode/decode; MD5 / SHA-1 / SHA-256 / SHA-512 hashing; JWT Header/Payload plain decoding with `iat` / `exp` / `nbf` validity checks; live Unix timestamp converter and batch UUID v4 generator; pure-Kotlin JSON pretty-printer, minifier, and line/column error validator.
-- **Permissions**: Zero permissions, 100% offline.
+#### Features
 
----
-
-### 12. App (`:app`) — Unified JokerBox Entry
-
-The application host module (`com.jerryteam.jokerbox`) integrating all 11 feature libraries:
-
-- **Modern Icon-Matched UI**: Indigo-to-Royal-Blue Material 3 theme with Cyan, Gold, and Coral accents derived directly from the JokerBox adaptive icon (light & dark modes, plus optional Material You dynamic color in Settings).
-- **Fast Discovery**: Pill search bar, one-tap 2-column grid / 1-column list toggle in the top bar, horizontal category chips (`All` / `Device` / `Network` / `Dev & Debug`), and a persistent **Recent** quick-launch strip.
-- **Settings & About**: Theme mode, brand palette preview, dynamic color toggle, dashboard layout, in-app 3-locale switcher (`en` / `zh-rCN` / `zh-rTW`), cache size & one-tap clear, system permission shortcuts, and a branded About screen displaying package info, SDK versions, signing `SHA-256`, install/update timestamps, license, and repository link.
-- **Unified Infrastructure**: Central `FileProvider` (covering both `:feature:appinspector` APK sharing and `:feature:lanbridge` file sharing), `locales_config.xml`, and automatic cleanup of memory pressure blocks and the LAN server on exit.
+- **Base64 & URL Codec**: Real-time encoding and decoding for standard Base64, URL-Safe Base64, and URL percent-encoding.
+- **Multi-Algorithm Hashing**: Instant **MD5 / SHA-1 / SHA-256 / SHA-512** digest calculation with uppercase/lowercase toggle and one-tap copy.
+- **JWT Inspector**: Decodes JWT Header and Payload JSON completely offline while checking `iat`, `exp`, and `nbf` claims for token validity.
+- **Timestamp & UUID Tools**: Live clock, bidirectional Unix second/millisecond timestamp conversion, and batch UUID v4 generation.
+- **JSON Formatter & Validator**: Pure-local JSON pretty-printing, minification, and syntax validation with exact line and column error reporting.
 
 ---
 

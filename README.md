@@ -2,28 +2,45 @@
 
 > **语言 / Language**: **简体中文** | [English](doc/README.en.md) | [繁體中文（台灣）](doc/README.zh-TW.md)
 
-面向测试机与日常调试场景的 Android 多模块工具集。
+面向测试机管理与日常研发调试场景的 Android 多模块工具箱，采用 Kotlin + Jetpack Compose（Material 3）构建。
+
+## 应用介绍
+
+**Joker盒子（JokerBox，包名 `com.jerryteam.jokerbox`）** 将 11 项高频测试与调试工具聚合至单个轻量应用中，开箱即用：
+
+- **图标同源现代界面**：采用源自 Joker盒子 图标的靛蓝至宝蓝 Material 3 配色（配青蓝/暖金/珊瑚粉点缀），支持浅色/深色模式及可选 Material You 动态取色。
+- **高效检索与快捷入口**：提供胶囊搜索栏、顶栏一键切换双列网格 / 单列列表、分类筛选标签（「全部 / 设备检测 / 网络传输 / 开发调试」）以及「最近使用」快捷启动栏。
+- **多语言与本地设置**：内置英文（默认）、简体中文（中国大陆）与繁體中文（台灣）三语实时切换，支持缓存大小查看与一键清理、系统权限快捷入口及应用信息一键导出。
+
+### 权限说明
+
+应用按最小权限原则声明所需权限（`IntentLab`、`ScreenTest`、`StressTest`、`DevCodec` 均无需任何权限）：
+
+| 权限 | 所属模块 | 说明 |
+|---|---|---|
+| `INTERNET` | `NetTest`、`LanBridge` | 执行网络探测、测速与局域网本地 HTTP 服务（普通权限） |
+| `ACCESS_NETWORK_STATE` | `DeviceInfo`、`NetTest`、`LanBridge` | 读取网络类型、接口、DNS、网关、代理及链路能力（普通权限） |
+| `SET_WALLPAPER` | `DisplayJ` | 将生成的设备标签图片设为系统壁纸（普通权限） |
+| `RECEIVE_BOOT_COMPLETED` | `DisplayJ` | 设备重启后自动恢复上次设置的壁纸与常驻通知（普通权限） |
+| `com.google.android.gms.permission.AD_ID` | `DisplayJ`、`DeviceInfo` | Android 13+ 读取 Google 广告标识符（GAID）（普通权限） |
+| `QUERY_ALL_PACKAGES` | `AppInspector` | 枚举设备已安装应用以分析包信息、签名与权限 |
+| `POST_NOTIFICATIONS` | `DisplayJ` | Android 13+ 发送设备标签常驻通知（按需动态申请） |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | `SensorLab` | 获取 GPS/GNSS 实时坐标与卫星状态（仅手动开启 GNSS 监测时按需申请） |
+| `BIND_NOTIFICATION_LISTENER_SERVICE` | `NotifLog` | 监听并记录历史通知（需用户在系统「通知使用权」中手动授权） |
+
+---
 
 ## 模块概览
 
-本项目采用 **「`app` 主应用 + `core` 公共库 + `feature/*` 11 个独立功能库 + `build-logic` 约定插件」** 架构：所有功能模块高内聚拆分、零重复代码，最终由 `:app` 统一聚合打包为单个全功能 **Joker盒子（JokerBox）** APK（`com.jerryteam.jokerbox`），支持英文（默认）、简体中文（中国大陆）与繁體中文（台灣）三语切换。
-
-```text
-Joker/
-├── app/           # 唯一主应用入口（主页、设置、关于、统一 FileProvider 与自适应图标）
-├── core/          # 公共 UI 导航组件与通用资源
-├── feature/       # 11 个独立 Android Library 功能模块
-├── build-logic/   # 统一 Gradle 约定插件（SDK 版本与 Compose 公共基线）
-└── doc/           # 多语言文档（英文与繁体中文）
-```
+本项目采用 **`app` 主应用 + `core` 公共库 + `feature/*` 11 个独立功能库 + `build-logic` 约定插件** 架构，所有功能模块高内聚拆分，最终由 `:app` 统一聚合打包为单个 APK。
 
 | 模块 | 类型 / 命名空间 | 说明 |
 |---|---|---|
 | `:app` | Application (`com.jerryteam.jokerbox`) | **Joker盒子 聚合主应用**：图标同源 Material 3 主题、2 列/单列一键切换、胶囊搜索、分类筛选、最近使用快捷栏、设置与关于页、统一 `FileProvider` 与多语言配置 |
-| `:core` | Library (`com.jerryteam.jokerbox.core`) | 公共导航组件（Material 3 矢量返回与菜单按钮） |
+| `:core` | Library (`com.jerryteam.jokerbox.core`) | 公共导航组件（Material 3 矢量返回、清除与菜单按钮） |
 | `:feature:displayj` | Library (`com.jerryteam.displayj`) | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
 | `:feature:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
-| `:feature:nettest` | Library (`com.jerryteam.nettest`) | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
+| `:feature:nettest` | Library (`com.jerryteam.nettest`) | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速 |
 | `:feature:appinspector` | Library (`com.jerryteam.appinspector`) | 应用包与签名分析器：已安装应用检索、MD5/SHA-1/SHA-256 签名指纹、权限/导出组件与 APK 分享导出 |
 | `:feature:intentlab` | Library (`com.jerryteam.intentlab`) | DeepLink / Intent 调试器：自定义 Action/URI/Extras 拉起、匹配应用查询、`adb` 命令生成与收藏历史 |
 | `:feature:screentest` | Library (`com.jerryteam.screentest`) | 屏幕与触控检测工具：全屏纯色坏点检测、多点触控画板、实时 FPS/刷新率监测与安全区/挖孔可视化 |
@@ -37,7 +54,7 @@ Joker/
 
 ## 模块详情
 
-### 1. DisplayJ (`:displayj`)
+### 1. DisplayJ (`:feature:displayj`)
 
 一个用于标记安卓设备身份的小工具。输入一段文本，生成图片并设置为壁纸，同时在通知栏常驻显示，方便在多台测试机/设备 farm 中快速肉眼区分设备。
 
@@ -48,33 +65,9 @@ Joker/
 - **开机自动恢复**：重启设备后，`BootCompletedReceiver` 会读取上次保存的文本，自动重新生成壁纸并恢复通知，无需重新打开应用。
 - **获取 GAID**：点击「获取GAID」按钮读取设备的 Google 广告标识符（Advertising ID），并拼接到输入框已有文本之后，可作为设备唯一标识的一部分。需要设备安装 Google Play 服务；若用户在系统设置中限制了广告跟踪，读取结果可能为空或全零。
 
-#### 权限
-
-| 权限 | 用途 |
-|---|---|
-| `SET_WALLPAPER` | 设置生成的图片为壁纸 |
-| `POST_NOTIFICATIONS` | Android 13+ 发送常驻通知 |
-| `RECEIVE_BOOT_COMPLETED` | 开机后自动恢复壁纸/通知 |
-| `com.google.android.gms.permission.AD_ID` | 读取 GAID |
-
-#### 目录结构
-
-```text
-feature/displayj/src/main/java/com/jerryteam/displayj/
-├── MainActivity.kt              # Compose 界面：文本输入、获取GAID、应用按钮
-└── label/
-    ├── LabelImageGenerator.kt   # 文本 -> 居中排版位图
-    ├── WallpaperApplier.kt      # 设置壁纸（含 visibleCropHint，避免系统二次裁剪）
-    ├── LabelNotifier.kt         # 常驻通知的创建与更新
-    ├── LabelStore.kt            # SharedPreferences 持久化上次的文本
-    ├── LabelApplier.kt          # 串联 生成图片 -> 设壁纸 -> 存文本 -> 发通知
-    ├── BootCompletedReceiver.kt # 开机后恢复壁纸与通知
-    └── GaidProvider.kt          # 读取 Google 广告标识符（GAID）
-```
-
 ---
 
-### 2. DeviceInfo (`:deviceinfo`)
+### 2. DeviceInfo (`:feature:deviceinfo`)
 
 一个用于快速查看与导出手机基础信息的小工具，采用 Kotlin + Jetpack Compose（Material 3）实现，无需运行时危险权限弹窗。
 
@@ -85,42 +78,10 @@ feature/displayj/src/main/java/com/jerryteam/displayj/
 - **网络与区域**：当前活跃网络类型（Wi-Fi / 蜂窝 / 以太网 / VPN / 蓝牙）与外网连通状态、本地 IPv4 / IPv6 地址、运营商、系统语言与地区、当前时区及 UTC 偏移。
 - **设备标识**：Android ID、Google 广告标识符（GAID）及限制广告跟踪状态、Google Play 服务安装状态与版本号。
 - **便捷交互**：支持关键词实时搜索过滤、点击任意条目一键复制对应值、分组复制、复制全部纯文本报告以及手动刷新。
-- **多语言支持**：默认英文（`en`），内置简体中文（中国大陆 `zh-rCN`）与繁體中文（台灣 `zh-rTW`），并配置 `locales_config.xml` 支持 Android 13+ 按应用单独切换语言。
-
-#### 权限
-
-| 权限 | 用途 |
-|---|---|
-| `ACCESS_NETWORK_STATE` | 读取当前网络连接类型与能力状态（普通权限，无需动态申请） |
-| `com.google.android.gms.permission.AD_ID` | Android 13+ 读取 GAID |
-
-#### 目录结构
-
-```text
-feature/deviceinfo/src/main/
-├── java/com/jerryteam/deviceinfo/
-│   ├── MainActivity.kt                          # 应用入口
-│   ├── model/
-│   │   └── DeviceInfoModels.kt                  # 数据模型、搜索过滤、字节/时长格式化与纯文本导出
-│   ├── collector/
-│   │   ├── SystemHardwareCollector.kt           # 系统、硬件、CPU、屏幕与开机时长采集
-│   │   ├── MemoryStorageBatteryCollector.kt     # 内存、内部存储与电池状态采集
-│   │   ├── NetworkLocaleCollector.kt            # 网络、本地 IP、运营商、语言与时区采集
-│   │   ├── IdentifierCollector.kt               # Android ID、GAID 与 Play 服务状态采集
-│   │   └── DeviceInfoRepository.kt              # 汇总全部采集器并在 IO 线程异步执行
-│   └── ui/
-│       ├── DeviceInfoScreen.kt                  # Compose 界面：搜索、分组卡片、刷新与一键复制
-│       └── theme/                               # Material 3 主题配色与排版
-└── res/
-    ├── values/strings.xml                       # 默认英文资源
-    ├── values-zh-rCN/strings.xml                # 简体中文（中国）资源
-    ├── values-zh-rTW/strings.xml                # 繁體中文（台灣）资源
-    └── xml/locales_config.xml                   # Android 13+ 按应用语言配置
-```
 
 ---
 
-### 3. NetTest (`:nettest`)
+### 3. NetTest (`:feature:nettest`)
 
 一个面向移动网络排障与测速的小工具，采用 Kotlin + Jetpack Compose（Material 3）实现，无需运行时危险权限弹窗。
 
@@ -133,130 +94,118 @@ feature/deviceinfo/src/main/
   - **HTTP(S) 请求探测**：展示状态码、首字节耗时（TTFB）、总耗时、重定向后的最终 URL、`Content-Type` 与 `Content-Length`。
 - **DNS 与公网出口**：支持域名解析（分离列出 IPv4 A 记录与 IPv6 AAAA 记录及解析耗时），以及多节点回退的公网出口 IP 与响应延迟检测。
 - **下载吞吐测速**：流式读取响应体（不写磁盘），内置 Cloudflare 10 MB / 25 MB 快捷预设并支持自定义测速 URL，实时展示当前/平均/峰值速率（`Mbps` 与 `MB/s`）、下载进度、已下载量与耗时，支持随时取消。
-- **多语言支持**：默认英文（`en`），内置简体中文（中国大陆 `zh-rCN`）与繁體中文（台灣 `zh-rTW`），并配置 `locales_config.xml` 支持 Android 13+ 按应用单独切换语言。
-
-#### 权限
-
-| 权限 | 用途 |
-|---|---|
-| `INTERNET` | 执行 Ping、TCP、HTTP(S)、DNS、公网 IP 及下载测速 |
-| `ACCESS_NETWORK_STATE` | 读取当前网络类型、接口、DNS、网关、代理及链路能力（普通权限，无需动态申请） |
-
-#### 目录结构
-
-```text
-feature/nettest/src/main/
-├── java/com/jerryteam/nettest/
-│   ├── MainActivity.kt                          # 应用入口
-│   ├── engine/
-│   │   ├── NetworkEnvironmentCollector.kt       # 当前网络环境、IP、DNS、网关与代理采集
-│   │   ├── ConnectivityProber.kt                # ICMP Ping、TCP 端口与 HTTP(S) 探测引擎
-│   │   ├── DnsAndPublicIpProber.kt              # DNS 域名解析与公网出口 IP 检测
-│   │   ├── DownloadSpeedTester.kt               # 流式下载吞吐测速引擎
-│   │   └── NetTestFormatters.kt                 # 主机/URL 校验、速率/延迟格式化与 Ping 解析
-│   └── ui/
-│       ├── NetTestScreen.kt                     # 四标签页 Compose 界面与一键复制
-│       └── theme/                               # Material 3 主题配色与排版
-└── res/
-    ├── values/strings.xml                       # 默认英文资源
-    ├── values-zh-rCN/strings.xml                # 简体中文（中国）资源
-    ├── values-zh-rTW/strings.xml                # 繁體中文（台灣）资源
-    └── xml/locales_config.xml                   # Android 13+ 按应用语言配置
-```
 
 ---
 
-### 4. AppInspector (`:appinspector`)
+### 4. AppInspector (`:feature:appinspector`)
 
-已安装应用包与签名分析工具，支持英文（默认）、简体中文（中国）与繁體中文（台灣）。
+一个用于分析设备已安装应用与签名信息的小工具，方便快速核对包名、证书指纹与组件暴露情况，并支持一键导出安装包。
 
-- **功能**：按名称/包名检索全部/用户/系统应用；查看版本、SDK、APK 大小与安装路径；一键复制 **MD5 / SHA-1 / SHA-256** 签名证书指纹；查看声明/申请权限与导出组件；快捷打开系统应用详情、启动应用及通过 `FileProvider` 分享导出 APK。
-- **权限**：`QUERY_ALL_PACKAGES`（用于枚举设备已安装应用）。
+#### 功能
 
----
-
-### 5. IntentLab (`:intentlab`)
-
-DeepLink 与 Intent 现场调试工具，支持三语本地化。
-
-- **功能**：可视化构造 `Action`（含 `VIEW`/`SEND`/`DIAL`/`SETTINGS`/`APP_DETAILS` 快捷预设）、`Data URI`、`MIME Type`、目标包名/组件类与动态 `Extras`（String/Int/Boolean）；支持查询可响应应用、直接拉起、自动记录历史与收藏夹，以及一键复制等价的 `adb shell am start` 命令。
-- **权限**：无运行时危险权限。
+- **应用检索与筛选**：支持按应用名称或包名实时搜索，并在全部应用、用户应用与系统应用之间快速切换。
+- **包信息与签名指纹**：展示版本名称/版本号、Target/Min SDK、APK 体积与安装路径，并自动提取 **MD5 / SHA-1 / SHA-256** 签名证书指纹，支持一键复制。
+- **权限与导出组件**：集中查看应用声明与申请的权限列表，以及对外导出的 Activity、Service、Receiver、Provider 组件清单。
+- **快捷操作与 APK 导出**：支持一键打开系统应用详情页、直接启动目标应用，以及通过 `FileProvider` 分享或导出本地 APK 文件。
 
 ---
 
-### 6. ScreenTest (`:screentest`)
+### 5. IntentLab (`:feature:intentlab`)
 
-零权限屏幕、刷新率与触控验收工具，支持三语本地化。
+一个面向 DeepLink 与 Android Intent 现场调试的小工具，帮助研发与测试人员快速验证页面跳转、协议拉起与参数传递。
 
-- **功能**：沉浸式全屏纯色/渐变/彩条坏点与烧屏检测（点击切换、长按/返回退出）；多点触控轨迹与最大触点数检测画板；基于 `Choreographer` 的实时 FPS / 帧耗时 / 卡顿统计与支持显示模式列表；状态栏、导航栏与挖孔屏 `DisplayCutout` 像素/dp 安全区可视化与报告复制。
-- **权限**：零权限。
+#### 功能
 
----
-
-### 7. StressTest (`:stresstest`)
-
-零权限设备稳定性与压力测试小工具，支持三语本地化。
-
-- **功能**：屏幕常亮控制（可调亮度、定时自动停止与 OLED 防烧屏漂移暗屏）；OOM 安全的内存分配模拟（`+16/+64/+128 MB`、释放与退出自动回收）；应用私有缓存目录可控大文件占位（`+50/+200/+500 MB`、保留 100 MB 安全余量、一键全清理）。
-- **权限**：零权限。
+- **可视化 Intent 构造**：支持配置 `Action`（内置 `VIEW`、`SEND`、`DIAL`、`SETTINGS`、`APP_DETAILS` 等常用预设）、`Data URI`、`MIME Type`、目标包名/组件类名，以及动态增删 `String / Int / Boolean` 类型的 `Extras`。
+- **匹配应用查询与直拉**：拉起前可先检索系统中能够响应该 Intent 的候选应用列表，并支持一键直接启动验证。
+- **历史记录与收藏夹**：自动记录近期调试过的 Intent 配置，支持一键回填与收藏常用 DeepLink，减少重复输入。
+- **ADB 命令生成**：根据当前表单实时生成等价的 `adb shell am start` 命令行指令，方便复制到电脑端复用或归档。
 
 ---
 
-### 8. SensorLab (`:sensorlab`)
+### 6. ScreenTest (`:feature:screentest`)
 
-硬件传感器与 GNSS 定位面板，支持三语本地化。
+一个零权限的屏幕素质、刷新率与触控验收工具，适用于新机验屏、显示异常排查与异形屏适配测试。
 
-- **功能**：枚举设备全部硬件传感器并点击展开实时数值与滚动波形图；基于加速度计与磁力计的 Canvas 指南针与双轴气泡水平仪；按需申请定位权限的 GPS/GNSS 实时坐标、精度、速度、TTFF 与可见/参与解算卫星数监测。
-- **权限**：`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`（仅在手动点击开始 GNSS 监测时按需申请）。
+#### 功能
 
----
-
-### 9. LanBridge (`:lanbridge`)
-
-基于内置纯 Kotlin/Java `ServerSocket` 的局域网文字与文件快传工具，支持三语本地化。
-
-- **功能**：一键启动本地 HTTP 服务并展示局域网访问地址（支持可选 4 位 PIN 码校验）；电脑浏览器直接访问即可双向同步剪贴板文本、拖拽流式上传/下载/删除文件，手机端支持选取本地文件共享、打开接收文件与查看传输日志。
-- **权限**：`INTERNET`、`ACCESS_NETWORK_STATE`。
+- **坏点与烧屏检测**：提供沉浸式全屏纯色（红/绿/蓝/黑/白/灰）、渐变与彩条测试画面，支持点击切换下一项，长按或返回键退出。
+- **多点触控画板**：实时绘制每根手指的触控坐标与滑动轨迹，并记录最大同时触控点数，用于检测触控断触与多指响应。
+- **帧率与刷新率监测**：基于 `Choreographer` 实时统计当前 FPS、帧耗时与卡顿帧占比，并列出设备支持的全部显示分辨率与刷新率模式。
+- **安全区与挖孔可视化**：直观标注状态栏、导航栏与挖孔/刘海屏（`DisplayCutout`）的像素与 `dp` 安全区尺寸，支持一键复制适配报告。
 
 ---
 
-### 10. NotifLog (`:notiflog`)
+### 7. StressTest (`:feature:stresstest`)
 
-推送排查与通知历史记录工具，支持三语本地化。
+一个零权限的设备稳定性与资源压力模拟小工具，适用于长稳烤机、低内存回收验证与低存储场景测试。
 
-- **功能**：通过 `NotificationListenerService` 实时捕获并持久化最近 300 条通知（包名、应用名、标题、正文、Channel ID、分类与时间戳）；支持监听权限状态提示与一键跳转授权页、按应用筛选与关键词搜索、单条复制与全部导出（纯文本 / JSON）。
-- **权限**：系统通知使用权（`BIND_NOTIFICATION_LISTENER_SERVICE`）。
+#### 功能
 
----
-
-### 11. DevCodec (`:devcodec`)
-
-完全离线的开发者编解码与格式化工具箱，支持三语本地化。
-
-- **功能**：Base64（标准 / URL-Safe）与 URL 编解码；MD5 / SHA-1 / SHA-256 / SHA-512 哈希计算；JWT Header/Payload 明文解析与 `iat`/`exp`/`nbf` 过期校验；实时 Unix 时间戳互转与 UUID v4 批量生成；纯 Kotlin JSON 美化、压缩与行列级错误校验。
-- **权限**：零权限，完全离线。
+- **屏幕常亮与防烧屏**：支持一键保持屏幕常亮、自由调节测试亮度与设置自动停止倒计时，并提供 OLED 防烧屏暗屏漂移保护模式。
+- **内存压力模拟**：提供 OOM 安全的分段内存分配（`+16 MB / +64 MB / +128 MB`），实时展示堆内存与系统可用内存变化，支持手动释放且退出应用自动回收。
+- **缓存空间占位**：在应用私有缓存目录中按档位生成可控占位文件（`+50 MB / +200 MB / +500 MB`），内置 100 MB 可用空间安全底线保护，并支持一键全部清理。
 
 ---
 
-### 12. App (`:app`) — Joker盒子 统一入口
+### 8. SensorLab (`:feature:sensorlab`)
 
-主应用壳模块（`com.jerryteam.jokerbox`），负责聚合全部 11 个功能库：
+一个集成硬件传感器监测、指南针水平仪与 GNSS 卫星定位状态的诊断面板，便于快速核验设备传感器与定位能力。
 
-- **图标同源现代界面**：采用源自 Joker盒子 图标的靛蓝至宝蓝 Material 3 配色（配青蓝/暖金/珊瑚粉点缀），支持浅色/深色模式及可选 Material You 动态取色。
-- **高效检索与快捷入口**：提供胶囊搜索栏、顶栏一键切换双列网格 / 单列列表、分类筛选标签（「全部 / 设备检测 / 网络传输 / 开发调试」）以及「最近使用」快捷启动栏。
-- **设置与关于页**：支持主题模式、品牌配色预览、动态取色、布局切换、应用内三语切换、缓存清理、系统权限快捷入口，以及展示包名、版本、SDK、签名 `SHA-256`、安装/更新时间、协议与仓库地址的品牌渐变关于页。
-- **统一基础设施**：统一管理 `FileProvider`（同时覆盖 `:feature:appinspector` 的 APK 分享目录与 `:feature:lanbridge` 的文件目录）、`locales_config.xml` 三语切换以及退出时的内存压力释放与局域网服务关闭。
+#### 功能
+
+- **全传感器列表与实时波形**：自动枚举设备全部硬件传感器（加速度、陀螺仪、磁力计、光线、气压、距离等），点击即可展开实时数值与滚动波形曲线。
+- **指南针与气泡水平仪**：基于加速度计与磁力计实时计算方位角与俯仰/翻滚倾角，提供直观的指针罗盘与双轴气泡水平仪。
+- **GNSS 定位与卫星状态**：按需手动开启 GPS/GNSS 监测，实时展示经纬度、海拔、精度、速度、首次定位耗时（TTFF）以及可见/参与解算卫星数量。
+
+---
+
+### 9. LanBridge (`:feature:lanbridge`)
+
+一个内置轻量 HTTP 服务的局域网文字与文件快传工具，无需数据线或第三方客户端，手机与电脑在同一局域网下即可互传。
+
+#### 功能
+
+- **一键本地 HTTP 服务**：自动识别局域网 IP 并启动本地服务，支持开启可选 4 位 PIN 码访问校验，保障临时传输安全。
+- **双向剪贴板同步**：电脑浏览器打开服务地址后即可与手机实时互发文本、链接或调试日志，支持一键复制。
+- **流式文件互传与管理**：网页端支持拖拽大文件流式上传、下载与删除；手机端支持选取本地文件共享、直接打开已接收文件并查看实时传输日志。
+
+---
+
+### 10. NotifLog (`:feature:notiflog`)
+
+一个用于推送排查与通知归档的轻量通知历史记录器，帮助验证消息到达、通知渠道配置与文案展示。
+
+#### 功能
+
+- **实时捕获与持久保存**：后台静默记录最近 300 条系统通知的完整信息，包括来源包名、应用名、标题、正文、Channel ID、通知分类与接收时间戳。
+- **权限状态引导**：直观提示系统「通知使用权」开启状态，并提供一键跳转系统授权设置页的快捷入口。
+- **筛选检索与报告导出**：支持按应用筛选与关键词实时搜索，支持单条通知内容复制以及全部记录导出为纯文本或 JSON。
+
+---
+
+### 11. DevCodec (`:feature:devcodec`)
+
+一个完全离线、零权限的开发者编解码与数据格式化工具箱，满足研发与联调现场的常用数据处理需求。
+
+#### 功能
+
+- **Base64 与 URL 编解码**：支持标准 Base64 与 URL-Safe Base64 双向转换，以及 URL 百分号编码与解码，输入即出结果。
+- **多算法哈希计算**：支持对输入文本即时计算 **MD5 / SHA-1 / SHA-256 / SHA-512** 摘要值，并支持大小写切换与一键复制。
+- **JWT 令牌解析**：离线解析 JWT 的 Header 与 Payload 明文 JSON，并自动校验 `iat`、`exp`、`nbf` 时间声明与过期状态。
+- **时间戳与 UUID 工具**：提供实时时钟、Unix 秒/毫秒时间戳与日期时间双向转换，以及 UUID v4 批量生成。
+- **JSON 格式化与校验**：纯本地实现 JSON 美化缩进、单行压缩，并在语法出错时给出精确的行列位置提示。
 
 ---
 
 ## 构建与测试
 
 ```bash
-# 构建聚合版 Joker APK（包含全部 11 项功能）
+# 构建聚合版 Joker盒子 APK（包含全部 11 项功能）
 ./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
 
-# 运行全部 12 个模块的单元测试
+# 运行全部模块的单元测试
 ./gradlew testDebugUnitTest
 ```
 
@@ -291,4 +240,3 @@ limitations under the License.
 - **按现状提供**：本软件及源码按「现状（AS IS）」提供，不附带任何明示或暗示的担保；作者不对使用、修改或无法使用本软件所导致的任何直接或间接损失承担责任。
 - **合法用途**：本项目仅面向设备调试、测试机管理与研发自测等合法用途。使用涉及设备标识符（如 Android ID、GAID）的功能时，使用者须自行遵守所在地区适用法律法规及应用商店/第三方平台政策。
 - **第三方依赖**：项目所引用的第三方库（AndroidX、Jetpack Compose、Kotlin、Google Play Services 等）均受其各自原许可证与服务条款约束。
-

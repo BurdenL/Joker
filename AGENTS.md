@@ -10,8 +10,8 @@ This is a multi-module Android project (`AGP 9.5.0`, `compileSdk 37`, `minSdk 24
 
 | Module | Type / Namespace | Tech Stack & Constraints |
 |---|---|---|
-| `:app` | Application (`com.jerryteam.jokerbox`) | Unified **Joker** all-in-one app in Kotlin + Jetpack Compose (Material 3). Aggregates all 11 `:feature:*` library modules behind a searchable card-grid dashboard (`en`, `zh-rCN`, `zh-rTW`), hosts the single launcher `MainActivity`, settings/about screens, unified `FileProvider` (`joker_file_paths.xml`), `locales_config.xml`, and app-level versioning/signing/R8. |
-| `:core` | Library (`com.jerryteam.jokerbox.core`) | Shared UI navigation components (`JokerBackButton`, `JokerMoreButton`) and base resources automatically wired into `:app` and all `:feature:*` modules via `build-logic`. |
+| `:app` | Application (`com.jerryteam.jokerbox`) | Unified **JokerBox** (`Joker盒子`) all-in-one app in Kotlin + Jetpack Compose (Material 3). Aggregates all 11 `:feature:*` library modules behind an icon-themed dashboard with search, category filters, recent tools strip, and 2-column/1-column toggle (`en`, `zh-rCN`, `zh-rTW`), hosts the single launcher `MainActivity`, settings/about screens, unified `FileProvider` (`joker_file_paths.xml`), `locales_config.xml`, and app-level versioning/signing/R8. |
+| `:core` | Library (`com.jerryteam.jokerbox.core`) | Shared UI navigation components (`JokerBackButton`, `JokerMoreButton`, `JokerClearButton`) and base resources automatically wired into `:app` and all `:feature:*` modules via `build-logic`. |
 | `:feature:displayj` | Library (`com.jerryteam.displayj`) | Kotlin + Jetpack Compose (Material 3). Device-label wallpaper, ongoing notification, boot restore, and GAID reader (`en`, `zh-rCN`, `zh-rTW` 100% key-synchronized). |
 | `:feature:deviceinfo` | Library (`com.jerryteam.deviceinfo`) | Kotlin + Jetpack Compose (Material 3). Device info viewer with localization (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
 | `:feature:nettest` | Library (`com.jerryteam.nettest`) | Kotlin + Jetpack Compose (Material 3). Network diagnostics & download speed test tool (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and network collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
@@ -118,4 +118,49 @@ android {
 3. **Ensure upward install compatibility** when promoting pre-releases to release (e.g., `1.2.0-rc.1` `1020080` → `1.2.0` `1020090`).
 4. **Never re-ship a broken release with the same `versionCode`**: either increment `STAGE` (`90` → `91`) for an emergency rebuild or bump `PATCH`.
 5. **Verify before finishing**: Run `./gradlew :<module>:assembleDebug :<module>:assembleRelease` (and unit tests if present) after any version or build script change.
-6. **Release hygiene**: When cutting an official release, update version numbers, update `README.md` / changelog if applicable, and create the `<module>/v<versionName>` Git tag only when requested by the user.
+6. **Release hygiene**: When cutting an official release, update version numbers, keep all 3 READMEs (`README.md`, `doc/README.en.md`, `doc/README.zh-TW.md`) synchronized per Section 3, and create the `<module>/v<versionName>` Git tag only when requested by the user.
+
+---
+
+## 3. Multilingual Documentation & README Maintenance Rules
+
+Whenever making functional, structural, permission, or branding changes in this repository, **automatically keep documentation up to date** without waiting for a separate user prompt.
+
+### 3.1 Three-Language Synchronization (Mandatory)
+
+All user-facing README documentation lives in three synchronized files:
+
+| File | Locale | Naming / Terminology |
+|---|---|---|
+| `README.md` | Simplified Chinese (`zh-rCN`) | `Joker盒子（JokerBox）`, mainland Chinese terms |
+| `doc/README.en.md` | English (`en`) | `JokerBox`, idiomatic English |
+| `doc/README.zh-TW.md` | Traditional Chinese (`zh-rTW`) | `Joker盒子（JokerBox）`, Taiwan terminology (e.g., 裝置、記憶體、網路、套件、簽章、除錯、快取) |
+
+- Every update must be applied to **all three files simultaneously** so section structure, feature coverage, and permission tables stay 100% aligned.
+- Preserve the top cross-language navigation bar in all three files (`README.md`, `doc/README.en.md`, `doc/README.zh-TW.md`).
+
+### 3.2 Automatic Update Triggers
+
+Automatically update all three README files (and `AGENTS.md` Section 1 if modules change) whenever a task:
+1. Adds, removes, renames, or restructures any `:feature:*`, `:core`, or `:app` module.
+2. Adds, changes, or removes user-facing features, settings, or major UI capabilities.
+3. Adds, removes, or changes any permission in any `AndroidManifest.xml`.
+4. Changes app identity (app name, `applicationId`, supported locales) or SDK/build baselines (`compileSdk`, `targetSdk`, `minSdk`).
+
+### 3.3 Strict README Structure & Formatting Rules
+
+1. **Centralized Permissions Table Only**:
+   - Document all declared permissions once in the consolidated permissions table under the top **Application Introduction / 应用介绍 / 應用程式介紹** section (columns: Permission, Used By module(s), Purpose & grant behavior; also list zero-permission modules).
+   - **Never** declare per-module `Permissions` / `权限` tables or permission bullets inside individual module detail sections.
+2. **No Source/Directory Trees**:
+   - **Never** include code file lists or directory structure trees (`目录结构` / `Directory Structure` / `目錄結構`) in the README files. Keep READMEs focused on user-facing capabilities, architecture overview, build commands, and licensing.
+3. **Uniform Module Details Format**:
+   - Every feature module under **Module Details / 模块详情 / 模組詳情** must strictly follow the same format:
+     - Numbered heading: `### <N>. <Name> (\`:feature:<module>\`)`
+     - One concise overview paragraph describing the module and its purpose.
+     - Subheading: `#### 功能` (`README.md`, `doc/README.zh-TW.md`) or `#### Features` (`doc/README.en.md`).
+     - Feature list items formatted uniformly as `- **<Feature Title>**：<Detailed description>` (Chinese) or `- **<Feature Title>**: <Detailed description>` (English).
+   - Keep `:app` overview inside the top **Application Introduction** section rather than duplicating it as a separate item under Module Details.
+4. **Relative Links**:
+   - In `README.md`, link to `LICENSE`, `NOTICE`, `doc/README.en.md`, and `doc/README.zh-TW.md`.
+   - In `doc/README.en.md` and `doc/README.zh-TW.md`, link to `../LICENSE`, `../NOTICE`, `../README.md`, and `./README.<other>.md`.
