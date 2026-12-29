@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -162,7 +163,7 @@ fun FullscreenColorTestOverlay(
     onExit: () -> Unit
 ) {
     val patterns = ColorTestPattern.entries
-    var currentIndex by remember(initialIndex) {
+    var currentIndex by rememberSaveable(initialIndex) {
         mutableIntStateOf(initialIndex.coerceIn(0, patterns.lastIndex))
     }
     var showHint by remember { mutableStateOf(true) }
@@ -175,6 +176,7 @@ fun FullscreenColorTestOverlay(
     DisposableEffect(view) {
         val window = DisplayInfoCollector.findActivity(context)?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val previousBehavior = controller?.systemBarsBehavior
         val previousCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && window != null) {
             window.attributes.layoutInDisplayCutoutMode
         } else {
@@ -187,14 +189,23 @@ fun FullscreenColorTestOverlay(
             controller?.hide(WindowInsetsCompat.Type.systemBars())
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val attrs = window.attributes
-                attrs.layoutInDisplayCutoutMode =
+                val desiredCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                } else {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                window.attributes = attrs
+                }
+                if (previousCutoutMode != desiredCutoutMode) {
+                    val attrs = window.attributes
+                    attrs.layoutInDisplayCutoutMode = desiredCutoutMode
+                    window.attributes = attrs
+                }
             }
         }
 
         onDispose {
+            if (controller != null && previousBehavior != null) {
+                controller.systemBarsBehavior = previousBehavior
+            }
             controller?.show(WindowInsetsCompat.Type.systemBars())
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && window != null && previousCutoutMode != null) {
                 val attrs = window.attributes

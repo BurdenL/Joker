@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -74,18 +75,34 @@ fun SafeAreaTab(
     val context = LocalContext.current
     val view = LocalView.current
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val configuration = LocalConfiguration.current
 
-    // Trigger recollection whenever insets or configuration change
-    val statusTop = WindowInsets.statusBars.getTop(density)
-    val navBottom = WindowInsets.navigationBars.getBottom(density)
-    val cutoutTop = WindowInsets.displayCutout.getTop(density)
+    // Trigger recollection whenever any inset edge or configuration changes (including landscape)
+    val statusKey = InsetEdges(
+        left = WindowInsets.statusBars.getLeft(density, layoutDirection),
+        top = WindowInsets.statusBars.getTop(density),
+        right = WindowInsets.statusBars.getRight(density, layoutDirection),
+        bottom = WindowInsets.statusBars.getBottom(density)
+    )
+    val navKey = InsetEdges(
+        left = WindowInsets.navigationBars.getLeft(density, layoutDirection),
+        top = WindowInsets.navigationBars.getTop(density),
+        right = WindowInsets.navigationBars.getRight(density, layoutDirection),
+        bottom = WindowInsets.navigationBars.getBottom(density)
+    )
+    val cutoutKey = InsetEdges(
+        left = WindowInsets.displayCutout.getLeft(density, layoutDirection),
+        top = WindowInsets.displayCutout.getTop(density),
+        right = WindowInsets.displayCutout.getRight(density, layoutDirection),
+        bottom = WindowInsets.displayCutout.getBottom(density)
+    )
 
     var snapshot by remember {
         mutableStateOf(DisplayInfoCollector.collectSafeAreaSnapshot(context, view))
     }
 
-    LaunchedEffect(statusTop, navBottom, cutoutTop, configuration.orientation) {
+    LaunchedEffect(statusKey, navKey, cutoutKey, configuration.orientation) {
         snapshot = DisplayInfoCollector.collectSafeAreaSnapshot(context, view)
     }
 
@@ -154,18 +171,21 @@ fun SafeAreaTab(
                             onClick = {
                                 val report = DisplayInfoCollector.formatSafeAreaReport(context, snapshot)
                                 val clipboard =
-                                    context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(
-                                    ClipData.newPlainText(
-                                        context.getString(R.string.report_clipboard_label),
-                                        report
+                                    context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                        ?: return@OutlinedButton
+                                runCatching {
+                                    clipboard.setPrimaryClip(
+                                        ClipData.newPlainText(
+                                            context.getString(R.string.report_clipboard_label),
+                                            report
+                                        )
                                     )
-                                )
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.toast_report_copied),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.toast_report_copied),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             },
                             modifier = Modifier.weight(1f)
                         ) {
@@ -490,6 +510,44 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawInsetBands(
     }
 }
 
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawScaledInsetBands(
+    edges: InsetEdges,
+    scaleX: Float,
+    scaleY: Float,
+    color: Color
+) {
+    if (edges.top > 0) {
+        drawRect(
+            color = color,
+            topLeft = Offset.Zero,
+            size = Size(size.width, edges.top * scaleY)
+        )
+    }
+    if (edges.bottom > 0) {
+        val h = edges.bottom * scaleY
+        drawRect(
+            color = color,
+            topLeft = Offset(0f, size.height - h),
+            size = Size(size.width, h)
+        )
+    }
+    if (edges.left > 0) {
+        drawRect(
+            color = color,
+            topLeft = Offset.Zero,
+            size = Size(edges.left * scaleX, size.height)
+        )
+    }
+    if (edges.right > 0) {
+        val w = edges.right * scaleX
+        drawRect(
+            color = color,
+            topLeft = Offset(size.width - w, 0f),
+            size = Size(w, size.height)
+        )
+    }
+}
+
 @Composable
 fun FullscreenSafeAreaOverlay(
     snapshot: SafeAreaSnapshot,
@@ -507,38 +565,10 @@ fun FullscreenSafeAreaOverlay(
             val scaleX = size.width / snapshot.windowWidthPx.coerceAtLeast(1).toFloat()
             val scaleY = size.height / snapshot.windowHeightPx.coerceAtLeast(1).toFloat()
 
-            // Status bar
-            if (snapshot.statusBar.top > 0) {
-                drawRect(
-                    color = StatusBarOverlayColor,
-                    topLeft = Offset.Zero,
-                    size = Size(size.width, snapshot.statusBar.top * scaleY)
-                )
-            }
-            // Nav bar
-            if (snapshot.navBar.bottom > 0) {
-                val h = snapshot.navBar.bottom * scaleY
-                drawRect(
-                    color = NavBarOverlayColor,
-                    topLeft = Offset(0f, size.height - h),
-                    size = Size(size.width, h)
-                )
-            }
-            if (snapshot.navBar.left > 0) {
-                drawRect(
-                    color = NavBarOverlayColor,
-                    topLeft = Offset.Zero,
-                    size = Size(snapshot.navBar.left * scaleX, size.height)
-                )
-            }
-            if (snapshot.navBar.right > 0) {
-                val w = snapshot.navBar.right * scaleX
-                drawRect(
-                    color = NavBarOverlayColor,
-                    topLeft = Offset(size.width - w, 0f),
-                    size = Size(w, size.height)
-                )
-            }
+            // Status bar (all 4 edges for portrait & landscape)
+            drawScaledInsetBands(snapshot.statusBar, scaleX, scaleY, StatusBarOverlayColor)
+            // Nav bar (all 4 edges for portrait & landscape)
+            drawScaledInsetBands(snapshot.navBar, scaleX, scaleY, NavBarOverlayColor)
             // Cutout rects
             snapshot.cutoutRects.forEach { r ->
                 drawRect(

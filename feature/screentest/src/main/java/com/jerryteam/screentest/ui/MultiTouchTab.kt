@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,10 +76,12 @@ private val PointerPalette = listOf(
 )
 
 private const val MAX_TRAIL_POINTS = 64
+private const val MAX_STORED_TRAILS = 16
 
 @Composable
 fun MultiTouchTab() {
     var state by remember { mutableStateOf(MultiTouchState()) }
+    var clearNonce by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     val density = LocalDensity.current
 
@@ -139,7 +142,10 @@ fun MultiTouchTab() {
                     }
                 }
                 OutlinedButton(
-                    onClick = { state = MultiTouchState() }
+                    onClick = {
+                        state = MultiTouchState()
+                        clearNonce++
+                    }
                 ) {
                     Text(stringResource(R.string.screentest_action_clear))
                 }
@@ -172,15 +178,15 @@ fun MultiTouchTab() {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(Unit) {
+                    .pointerInput(clearNonce) {
                         var nextColorIndex = 0
                         val idToDisplay = mutableMapOf<Long, Pair<Int, Color>>()
+                        val activeMap = linkedMapOf<Long, ActivePointer>()
+                        val trailMap = linkedMapOf<Long, TouchTrail>()
 
                         awaitPointerEventScope {
                             while (true) {
                                 val event = awaitPointerEvent()
-                                val currentActive = state.activePointers.toMutableMap()
-                                val currentTrails = state.trails.toMutableMap()
 
                                 for (change in event.changes) {
                                     val pid = change.id.value
@@ -193,33 +199,39 @@ fun MultiTouchTab() {
                                                 PointerPalette[idx % PointerPalette.size]
                                             (idx % PointerPalette.size + 1) to assignedColor
                                         }
-                                        currentActive[pid] = ActivePointer(
+                                        activeMap[pid] = ActivePointer(
                                             id = pid,
                                             displayNumber = displayNum,
                                             position = pos,
                                             color = color
                                         )
-                                        val existing = currentTrails[pid]?.points.orEmpty()
+                                        val existing = trailMap[pid]?.points.orEmpty()
                                         val updatedPoints = if (existing.size >= MAX_TRAIL_POINTS) {
                                             existing.drop(existing.size - MAX_TRAIL_POINTS + 1) + pos
                                         } else {
                                             existing + pos
                                         }
-                                        currentTrails[pid] = TouchTrail(
+                                        trailMap.remove(pid)
+                                        trailMap[pid] = TouchTrail(
                                             points = updatedPoints,
                                             color = color
                                         )
+                                        while (trailMap.size > MAX_STORED_TRAILS) {
+                                            val oldestInactive = trailMap.keys.firstOrNull { !activeMap.containsKey(it) }
+                                                ?: break
+                                            trailMap.remove(oldestInactive)
+                                        }
                                     } else {
-                                        currentActive.remove(pid)
+                                        activeMap.remove(pid)
                                         idToDisplay.remove(pid)
                                     }
                                     change.consume()
                                 }
 
-                                val newMax = max(state.maxSimultaneous, currentActive.size)
+                                val newMax = max(state.maxSimultaneous, activeMap.size)
                                 state = MultiTouchState(
-                                    activePointers = currentActive,
-                                    trails = currentTrails,
+                                    activePointers = LinkedHashMap(activeMap),
+                                    trails = LinkedHashMap(trailMap),
                                     maxSimultaneous = newMax
                                 )
                             }
