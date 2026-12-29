@@ -1,6 +1,11 @@
 package com.jerryteam.screentest.ui
 
+import android.content.Context
+import android.hardware.display.DisplayManager
+import android.os.Handler
+import android.os.Looper
 import android.view.Choreographer
+import android.view.Display
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +41,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jerryteam.screentest.R
 import com.jerryteam.screentest.engine.DisplayInfoCollector
 import com.jerryteam.screentest.engine.FrameRateAnalyzer
@@ -45,8 +53,50 @@ import kotlin.math.abs
 @Composable
 fun RefreshRateTab() {
     val context = LocalContext.current
-    val hardwareInfo = remember(context) {
-        DisplayInfoCollector.collectDisplayHardwareInfo(context)
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    var hardwareInfo by remember(context) {
+        mutableStateOf(DisplayInfoCollector.collectDisplayHardwareInfo(context))
+    }
+    var isStarted by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, _ ->
+            isStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    // Listen to DisplayManager for live LTPO / VRR refresh-rate & mode updates
+    DisposableEffect(context, isStarted) {
+        if (!isStarted) {
+            onDispose { }
+        } else {
+            hardwareInfo = DisplayInfoCollector.collectDisplayHardwareInfo(context)
+            val dm = context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+            if (dm == null) {
+                onDispose { }
+            } else {
+                val listener = object : DisplayManager.DisplayListener {
+                    override fun onDisplayAdded(displayId: Int) = Unit
+                    override fun onDisplayRemoved(displayId: Int) = Unit
+                    override fun onDisplayChanged(displayId: Int) {
+                        if (displayId == Display.DEFAULT_DISPLAY) {
+                            hardwareInfo = DisplayInfoCollector.collectDisplayHardwareInfo(context)
+                        }
+                    }
+                }
+                dm.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
+                onDispose {
+                    dm.unregisterDisplayListener(listener)
+                }
+            }
+        }
     }
 
     val targetHz = if (hardwareInfo.currentRefreshRate > 0f) {
@@ -58,38 +108,42 @@ fun RefreshRateTab() {
     var fpsSnapshot by remember { mutableStateOf(FrameRateSnapshot()) }
     var barPosition by remember { mutableFloatStateOf(0f) }
 
-    DisposableEffect(analyzer) {
-        val choreographer = Choreographer.getInstance()
-        var lastStatsPushNanos = 0L
-        var lastMotionNanos = -1L
-        var phase = 0f
+    DisposableEffect(analyzer, isStarted) {
+        if (!isStarted) {
+            onDispose { }
+        } else {
+            val choreographer = Choreographer.getInstance()
+            var lastStatsPushNanos = 0L
+            var lastMotionNanos = -1L
+            var phase = 0f
 
-        val callback = object : Choreographer.FrameCallback {
-            override fun doFrame(frameTimeNanos: Long) {
-                val snap = analyzer.onFrame(frameTimeNanos)
+            val callback = object : Choreographer.FrameCallback {
+                override fun doFrame(frameTimeNanos: Long) {
+                    val snap = analyzer.onFrame(frameTimeNanos)
 
-                if (lastMotionNanos >= 0L) {
-                    val deltaSec = ((frameTimeNanos - lastMotionNanos) / 1_000_000_000.0)
-                        .toFloat()
-                        .coerceIn(0f, 0.1f)
-                    // Ping-pong phase in [0, 2) -> triangle wave [0, 1]
-                    phase = (phase + deltaSec * 0.9f) % 2f
-                    barPosition = 1f - abs(phase - 1f)
+                    if (lastMotionNanos >= 0L) {
+                        val deltaSec = ((frameTimeNanos - lastMotionNanos) / 1_000_000_000.0)
+                            .toFloat()
+                            .coerceIn(0f, 0.1f)
+                        // Ping-pong phase in [0, 2) -> triangle wave [0, 1]
+                        phase = (phase + deltaSec * 0.9f) % 2f
+                        barPosition = 1f - abs(phase - 1f)
+                    }
+                    lastMotionNanos = frameTimeNanos
+
+                    if (frameTimeNanos - lastStatsPushNanos >= 120_000_000L || lastStatsPushNanos == 0L) {
+                        fpsSnapshot = snap
+                        lastStatsPushNanos = frameTimeNanos
+                    }
+
+                    choreographer.postFrameCallback(this)
                 }
-                lastMotionNanos = frameTimeNanos
-
-                if (frameTimeNanos - lastStatsPushNanos >= 120_000_000L || lastStatsPushNanos == 0L) {
-                    fpsSnapshot = snap
-                    lastStatsPushNanos = frameTimeNanos
-                }
-
-                choreographer.postFrameCallback(this)
             }
-        }
 
-        choreographer.postFrameCallback(callback)
-        onDispose {
-            choreographer.removeFrameCallback(callback)
+            choreographer.postFrameCallback(callback)
+            onDispose {
+                choreographer.removeFrameCallback(callback)
+            }
         }
     }
 

@@ -105,7 +105,7 @@ fun StressTestScreen(
         }
     }
 
-    // Auto-stop countdown timer loop
+    // Auto-stop countdown timer loop (preserves remainingSeconds across rotation)
     LaunchedEffect(isKeepAwake, selectedTimer) {
         if (!isKeepAwake) {
             remainingSeconds = null
@@ -116,7 +116,8 @@ fun StressTestScreen(
             remainingSeconds = null
             return@LaunchedEffect
         }
-        var left = initialSeconds
+        val resumed = remainingSeconds
+        var left = if (resumed != null && resumed in 1L..initialSeconds) resumed else initialSeconds
         remainingSeconds = left
         while (left > 0L) {
             delay(1000L)
@@ -169,6 +170,7 @@ fun StressTestScreen(
                             if (enabled) {
                                 timerCompletedNotice = false
                             } else {
+                                remainingSeconds = null
                                 showOledOverlay = false
                             }
                         },
@@ -178,6 +180,9 @@ fun StressTestScreen(
                         onBrightnessPercentChange = { brightnessPercent = it },
                         selectedTimer = selectedTimer,
                         onSelectTimer = { option ->
+                            if (selectedTimerOrdinal != option.ordinal) {
+                                remainingSeconds = null
+                            }
                             selectedTimerOrdinal = option.ordinal
                             timerCompletedNotice = false
                         },
@@ -214,7 +219,7 @@ fun StressTestScreen(
     }
 }
 
-private fun findActivity(context: Context): Activity? {
+internal fun findActivity(context: Context): Activity? {
     var current: Context? = context
     while (current is ContextWrapper) {
         if (current is Activity) return current
