@@ -46,6 +46,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +66,9 @@ import com.jerryteam.notiflog.data.ExportLabels
 import com.jerryteam.notiflog.data.NotificationLogProcessor
 import com.jerryteam.notiflog.data.NotificationLogStore
 import com.jerryteam.notiflog.data.NotificationRecord
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -73,6 +77,7 @@ fun NotifLogScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
     val records by NotificationLogStore.records.collectAsState()
 
     var listenerEnabled by remember {
@@ -91,7 +96,7 @@ fun NotifLogScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 listenerEnabled = isNotificationListenerEnabled(context)
-                NotificationLogStore.reload(context)
+                NotificationLogStore.initialize(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -217,13 +222,17 @@ fun NotifLogScreen(
             ) {
                 OutlinedButton(
                     onClick = {
-                        val count = NotificationLogStore.reload(context)
-                        listenerEnabled = isNotificationListenerEnabled(context)
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.toast_refreshed, count),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        scope.launch {
+                            val count = withContext(Dispatchers.IO) {
+                                NotificationLogStore.reload(context)
+                            }
+                            listenerEnabled = isNotificationListenerEnabled(context)
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.toast_refreshed, count),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 ) {
                     Text(stringResource(R.string.notiflog_action_refresh))
