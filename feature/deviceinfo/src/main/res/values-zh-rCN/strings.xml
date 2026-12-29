@@ -11,6 +11,7 @@
     <string name="copied_section_toast">已复制「%1$s」</string>
     <string name="deviceinfo_copied_all_toast">已复制全部设备信息</string>
     <string name="deviceinfo_tap_to_copy_hint">点击任意条目即可复制对应值</string>
+    <string name="deviceinfo_collected_at">采集于 %1$s</string>
 
     <!-- Common -->
     <string name="deviceinfo_value_unknown">未知</string>

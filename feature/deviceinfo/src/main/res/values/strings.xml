@@ -11,6 +11,7 @@
     <string name="copied_section_toast">Copied "%1$s"</string>
     <string name="deviceinfo_copied_all_toast">Copied all device info</string>
     <string name="deviceinfo_tap_to_copy_hint">Tap any item to copy its value</string>
+    <string name="deviceinfo_collected_at">Updated %1$s</string>
 
     <!-- Common -->
     <string name="deviceinfo_value_unknown">Unknown</string>

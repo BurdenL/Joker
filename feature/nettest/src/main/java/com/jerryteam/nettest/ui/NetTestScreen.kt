@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jerryteam.nettest.R
 import com.jerryteam.nettest.engine.ConnectivityProber
@@ -92,15 +93,15 @@ private class NetTestSessionState {
     // Connectivity
     var pingJob by mutableStateOf<Job?>(null)
     var pingResult by mutableStateOf<PingResult?>(null)
-    var isTcpTesting by mutableStateOf(false)
+    var tcpJob by mutableStateOf<Job?>(null)
     var tcpResult by mutableStateOf<TcpProbeResult?>(null)
-    var isHttpTesting by mutableStateOf(false)
+    var httpJob by mutableStateOf<Job?>(null)
     var httpResult by mutableStateOf<HttpProbeResult?>(null)
 
     // DNS & Public IP
-    var isResolving by mutableStateOf(false)
+    var dnsJob by mutableStateOf<Job?>(null)
     var dnsResult by mutableStateOf<DnsLookupResult?>(null)
-    var isDetectingIp by mutableStateOf(false)
+    var publicIpJob by mutableStateOf<Job?>(null)
     var publicIpResult by mutableStateOf<PublicIpResult?>(null)
 
     // Speed Test
@@ -246,7 +247,10 @@ private fun EnvironmentTab(
                             text = stringResource(R.string.env_section_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
                         Row {
                             TextButton(onClick = { reload() }, enabled = !isLoading) {
@@ -327,9 +331,9 @@ private fun ConnectivityTab(
 
     val pingJob = session.pingJob
     val pingResult = session.pingResult
-    val isTcpTesting = session.isTcpTesting
+    val isTcpTesting = session.tcpJob != null
     val tcpResult = session.tcpResult
-    val isHttpTesting = session.isHttpTesting
+    val isHttpTesting = session.httpJob != null
     val httpResult = session.httpResult
 
     val quickHosts = listOf("1.1.1.1", "8.8.8.8", "www.google.com", "www.baidu.com")
@@ -535,62 +539,98 @@ private fun ConnectivityTab(
                         )
                     }
 
-                    Button(
-                        onClick = {
-                            val safeHost = NetTestFormatters.sanitizeHost(tcpHost)
-                            if (safeHost == null) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.error_invalid_host),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                                return@Button
-                            }
-                            val port = tcpPortText.toIntOrNull()
-                            if (port == null || port !in 1..65535) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.error_invalid_port),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                                return@Button
-                            }
-                            scope.launch {
-                                session.isTcpTesting = true
-                                try {
-                                    session.tcpResult = ConnectivityProber.probeTcp(safeHost, port)
-                                } finally {
-                                    session.isTcpTesting = false
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val safeHost = NetTestFormatters.sanitizeHost(tcpHost)
+                                if (safeHost == null) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.error_invalid_host),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@Button
                                 }
-                            }
-                        },
-                        enabled = !isTcpTesting,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            stringResource(
-                                if (isTcpTesting) R.string.action_testing else R.string.conn_tcp_run
+                                val port = tcpPortText.toIntOrNull()
+                                if (port == null || port !in 1..65535) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.error_invalid_port),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@Button
+                                }
+                                session.tcpJob?.cancel()
+                                session.tcpJob = scope.launch {
+                                    try {
+                                        session.tcpResult = ConnectivityProber.probeTcp(safeHost, port)
+                                    } finally {
+                                        session.tcpJob = null
+                                    }
+                                }
+                            },
+                            enabled = !isTcpTesting,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (isTcpTesting) R.string.action_testing else R.string.conn_tcp_run
+                                )
                             )
-                        )
+                        }
+                        if (isTcpTesting) {
+                            OutlinedButton(onClick = {
+                                session.tcpJob?.cancel()
+                                session.tcpJob = null
+                            }) {
+                                Text(stringResource(R.string.action_stop))
+                            }
+                        }
+                    }
+
+                    if (isTcpTesting) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
 
                     when (val result = tcpResult) {
                         is TcpProbeResult.Success -> {
+                            val text = stringResource(
+                                R.string.conn_tcp_success,
+                                result.target,
+                                NetTestFormatters.formatLatencyMs(result.latencyMs)
+                            )
                             Text(
-                                text = stringResource(
-                                    R.string.conn_tcp_success,
-                                    result.target,
-                                    NetTestFormatters.formatLatencyMs(result.latencyMs)
-                                ),
+                                text = text,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        copyToClipboard(
+                                            context,
+                                            "TCP",
+                                            text,
+                                            context.getString(R.string.copied_toast, result.target)
+                                        )
+                                    }
                             )
                         }
                         is TcpProbeResult.Failure -> {
+                            val text = stringResource(R.string.conn_tcp_failed, result.target, result.message)
                             Text(
-                                text = stringResource(R.string.conn_tcp_failed, result.target, result.message),
+                                text = text,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        copyToClipboard(
+                                            context,
+                                            "TCP",
+                                            text,
+                                            context.getString(R.string.copied_toast, result.target)
+                                        )
+                                    }
                             )
                         }
                         null -> Unit
@@ -628,35 +668,49 @@ private fun ConnectivityTab(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Button(
-                        onClick = {
-                            val normalized = NetTestFormatters.normalizeHttpUrl(httpUrl)
-                            if (normalized == null) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.error_invalid_url),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                                return@Button
-                            }
-                            onHttpUrlChange(normalized)
-                            scope.launch {
-                                session.isHttpTesting = true
-                                try {
-                                    session.httpResult = ConnectivityProber.probeHttp(normalized)
-                                } finally {
-                                    session.isHttpTesting = false
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val normalized = NetTestFormatters.normalizeHttpUrl(httpUrl)
+                                if (normalized == null) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.error_invalid_url),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@Button
                                 }
-                            }
-                        },
-                        enabled = !isHttpTesting,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            stringResource(
-                                if (isHttpTesting) R.string.action_testing else R.string.conn_http_run
+                                onHttpUrlChange(normalized)
+                                session.httpJob?.cancel()
+                                session.httpJob = scope.launch {
+                                    try {
+                                        session.httpResult = ConnectivityProber.probeHttp(normalized)
+                                    } finally {
+                                        session.httpJob = null
+                                    }
+                                }
+                            },
+                            enabled = !isHttpTesting,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (isHttpTesting) R.string.action_testing else R.string.conn_http_run
+                                )
                             )
-                        )
+                        }
+                        if (isHttpTesting) {
+                            OutlinedButton(onClick = {
+                                session.httpJob?.cancel()
+                                session.httpJob = null
+                            }) {
+                                Text(stringResource(R.string.action_stop))
+                            }
+                        }
+                    }
+
+                    if (isHttpTesting) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
 
                     when (val result = httpResult) {
@@ -727,9 +781,9 @@ private fun DnsPublicIpTab(
 ) {
     val context = LocalContext.current
 
-    val isResolving = session.isResolving
+    val isResolving = session.dnsJob != null
     val dnsResult = session.dnsResult
-    val isDetectingIp = session.isDetectingIp
+    val isDetectingIp = session.publicIpJob != null
     val publicIpResult = session.publicIpResult
 
     LazyColumn(
@@ -766,33 +820,47 @@ private fun DnsPublicIpTab(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Button(
-                        onClick = {
-                            val safeHost = NetTestFormatters.sanitizeHost(domain)
-                            if (safeHost == null) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.error_invalid_host),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                                return@Button
-                            }
-                            onDomainChange(safeHost)
-                            scope.launch {
-                                session.isResolving = true
-                                try {
-                                    session.dnsResult = DnsAndPublicIpProber.resolveDns(safeHost)
-                                } finally {
-                                    session.isResolving = false
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val safeHost = NetTestFormatters.sanitizeHost(domain)
+                                if (safeHost == null) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.error_invalid_host),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@Button
                                 }
+                                onDomainChange(safeHost)
+                                session.dnsJob?.cancel()
+                                session.dnsJob = scope.launch {
+                                    try {
+                                        session.dnsResult = DnsAndPublicIpProber.resolveDns(safeHost)
+                                    } finally {
+                                        session.dnsJob = null
+                                    }
+                                }
+                            },
+                            enabled = !isResolving,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                stringResource(if (isResolving) R.string.action_testing else R.string.dns_run)
+                            )
+                        }
+                        if (isResolving) {
+                            OutlinedButton(onClick = {
+                                session.dnsJob?.cancel()
+                                session.dnsJob = null
+                            }) {
+                                Text(stringResource(R.string.action_stop))
                             }
-                        },
-                        enabled = !isResolving,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            stringResource(if (isResolving) R.string.action_testing else R.string.dns_run)
-                        )
+                        }
+                    }
+
+                    if (isResolving) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
 
                     when (val result = dnsResult) {
@@ -856,25 +924,39 @@ private fun DnsPublicIpTab(
                         color = MaterialTheme.colorScheme.primary
                     )
 
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                session.isDetectingIp = true
-                                try {
-                                    session.publicIpResult = DnsAndPublicIpProber.detectPublicIp()
-                                } finally {
-                                    session.isDetectingIp = false
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                session.publicIpJob?.cancel()
+                                session.publicIpJob = scope.launch {
+                                    try {
+                                        session.publicIpResult = DnsAndPublicIpProber.detectPublicIp()
+                                    } finally {
+                                        session.publicIpJob = null
+                                    }
                                 }
-                            }
-                        },
-                        enabled = !isDetectingIp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            stringResource(
-                                if (isDetectingIp) R.string.action_testing else R.string.public_ip_run
+                            },
+                            enabled = !isDetectingIp,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (isDetectingIp) R.string.action_testing else R.string.public_ip_run
+                                )
                             )
-                        )
+                        }
+                        if (isDetectingIp) {
+                            OutlinedButton(onClick = {
+                                session.publicIpJob?.cancel()
+                                session.publicIpJob = null
+                            }) {
+                                Text(stringResource(R.string.action_stop))
+                            }
+                        }
+                    }
+
+                    if (isDetectingIp) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
 
                     when (val result = publicIpResult) {

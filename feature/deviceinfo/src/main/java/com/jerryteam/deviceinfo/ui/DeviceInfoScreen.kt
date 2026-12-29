@@ -23,6 +23,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jerryteam.deviceinfo.R
 import com.jerryteam.deviceinfo.collector.DeviceInfoRepository
@@ -50,6 +52,9 @@ import com.jerryteam.deviceinfo.model.DeviceInfoItem
 import com.jerryteam.deviceinfo.model.DeviceInfoSection
 import com.jerryteam.deviceinfo.model.DeviceInfoSnapshot
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,12 +144,24 @@ fun DeviceInfoScreen(onBack: (() -> Unit)? = null) {
         }
 
         val filteredSections = currentSnapshot?.filter(searchQuery).orEmpty()
+        val collectedTimeText = remember(currentSnapshot?.collectedAtMillis) {
+            val ts = currentSnapshot?.collectedAtMillis ?: 0L
+            if (ts > 0L) {
+                SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(ts))
+            } else {
+                ""
+            }
+        }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            if (isLoading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -160,12 +177,30 @@ fun DeviceInfoScreen(onBack: (() -> Unit)? = null) {
                 }
             )
 
-            Text(
-                text = stringResource(R.string.deviceinfo_tap_to_copy_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.deviceinfo_tap_to_copy_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (collectedTimeText.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.deviceinfo_collected_at, collectedTimeText),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
             if (filteredSections.isEmpty()) {
                 Box(
@@ -236,7 +271,10 @@ private fun SectionCard(
                     text = section.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 TextButton(onClick = onCopySection) {
                     Text(stringResource(R.string.action_copy_section))
