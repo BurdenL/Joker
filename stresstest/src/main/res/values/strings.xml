@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stress Test</string>
+    <string name="title_stress_test">Stability &amp; Stress Tool</string>
+
+    <!-- Tabs -->
+    <string name="tab_keep_awake">Keep Awake</string>
+    <string name="tab_memory">Memory</string>
+    <string name="tab_storage">Storage</string>
+
+    <!-- Keep Screen Awake -->
+    <string name="awake_card_title">Keep Screen Awake</string>
+    <string name="awake_card_desc">Prevents the display from sleeping while this app is in the foreground using FLAG_KEEP_SCREEN_ON.</string>
+    <string name="awake_status_active">Screen Awake Active</string>
+    <string name="awake_status_inactive">Screen Sleep Normal</string>
+    <string name="awake_switch_label">Keep Screen On</string>
+    <string name="awake_brightness_title">Screen Brightness</string>
+    <string name="awake_brightness_system_default">System Default</string>
+    <string name="awake_brightness_custom">Custom (%1$d%%)</string>
+    <string name="awake_brightness_manual_toggle">Override Brightness</string>
+    <string name="awake_timer_title">Auto-Stop Countdown</string>
+    <string name="timer_15m">15 min</string>
+    <string name="timer_30m">30 min</string>
+    <string name="timer_60m">60 min</string>
+    <string name="timer_unlimited">Unlimited</string>
+    <string name="awake_remaining_label">Time Remaining</string>
+    <string name="awake_timer_completed">Countdown finished — Keep Awake stopped automatically.</string>
+    <string name="awake_oled_title">OLED Burn-In Protection</string>
+    <string name="awake_oled_desc">Displays a pure-black overlay with slowly shifting clock and status text to protect OLED panels during long soak tests.</string>
+    <string name="awake_oled_switch_label">Enable OLED Burn-In Mode</string>
+    <string name="action_enter_oled_overlay">Launch Dark Burn-In Overlay</string>
+    <string name="oled_overlay_title">OLED Protection Active</string>
+    <string name="oled_overlay_remaining">Remaining: %1$s</string>
+    <string name="oled_overlay_unlimited">Unlimited session</string>
+    <string name="oled_overlay_exit_hint">Tap anywhere or press Back to return</string>
+
+    <!-- Memory Pressure Simulator -->
+    <string name="memory_system_title">System RAM</string>
+    <string name="memory_heap_title">App JVM Heap</string>
+    <string name="memory_avail_total_format">%1$s available / %2$s total</string>
+    <string name="memory_used_max_format">%1$s used / %2$s max</string>
+    <string name="memory_low_flag_label">Low-Memory State</string>
+    <string name="memory_low_flag_yes">WARNING: Low Memory</string>
+    <string name="memory_low_flag_no">Normal</string>
+    <string name="memory_threshold_label">Low-Memory Threshold</string>
+    <string name="memory_allocated_heap_label">Current Heap Committed</string>
+    <string name="memory_controls_title">Memory Pressure Simulator</string>
+    <string name="memory_controls_desc">Allocates byte arrays in controllable chunks to observe system memory behavior. OutOfMemoryError is caught safely and buffers are automatically freed when the app closes.</string>
+    <string name="memory_held_summary_format">Held by simulator: %1$s (%2$d chunks)</string>
+    <string name="action_alloc_16mb">+16 MB</string>
+    <string name="action_alloc_64mb">+64 MB</string>
+    <string name="action_alloc_128mb">+128 MB</string>
+    <string name="action_release_last">Release Last</string>
+    <string name="action_release_all">Release All</string>
+    <string name="memory_status_allocating">Allocating %1$d MB…</string>
+    <string name="memory_status_allocated">Allocated +%1$d MB successfully.</string>
+    <string name="memory_status_oom">OutOfMemoryError caught safely while allocating %1$d MB. App remained stable.</string>
+    <string name="memory_status_released_last">Released last chunk (%1$s).</string>
+    <string name="memory_status_released_all">Released all simulator buffers (%1$s freed).</string>
+    <string name="memory_status_nothing_to_release">No simulator buffers currently allocated.</string>
+
+    <!-- Storage Filler (Cache Stress) -->
+    <string name="storage_overview_title">Internal Storage</string>
+    <string name="storage_avail_total_format">%1$s available / %2$s total</string>
+    <string name="storage_safety_reserve_label">Safety Reserve Kept Free</string>
+    <string name="storage_max_safe_label">Max Safe Allocation</string>
+    <string name="storage_temp_used_label">Temp Stress Files</string>
+    <string name="storage_temp_summary_format">%1$s (%2$d files)</string>
+    <string name="storage_controls_title">Cache Storage Filler</string>
+    <string name="storage_controls_desc">Writes zero-filled temporary files into app-private cache storage. Automatically enforces a 100 MB safety floor so device storage is never exhausted.</string>
+    <string name="action_fill_50mb">+50 MB</string>
+    <string name="action_fill_200mb">+200 MB</string>
+    <string name="action_fill_500mb">+500 MB</string>
+    <string name="action_cancel_write">Cancel</string>
+    <string name="action_clean_all_temp">Clean All Temp Files</string>
+    <string name="storage_writing_progress_format">Writing %1$d MB… (%2$d%%)</string>
+    <string name="storage_status_created">Created %1$s (%2$s).</string>
+    <string name="storage_status_blocked_cap">Skipped: creating %1$d MB would breach the %2$s safety reserve (max safe: %3$s).</string>
+    <string name="storage_status_cancelled">Write cancelled and partial file removed.</string>
+    <string name="storage_status_error">Storage write failed safely: %1$s</string>
+    <string name="storage_error_create_dir">Unable to create cache directory</string>
+    <string name="storage_error_io">I/O error</string>
+    <string name="storage_status_cleaned">Cleaned %1$d temp files (%2$s freed).</string>
+    <string name="storage_status_already_clean">No temporary stress files to clean.</string>
+    <string name="storage_files_list_title">Active Temporary Files</string>
+    <string name="storage_files_empty">No temporary stress files present.</string>
+    <string name="action_delete_file">Delete</string>
+</resources>

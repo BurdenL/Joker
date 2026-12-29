@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">壓力測試</string>
+    <string name="title_stress_test">裝置穩定性與壓力工具</string>
+
+    <!-- Tabs -->
+    <string name="tab_keep_awake">螢幕恆亮</string>
+    <string name="tab_memory">記憶體壓力</string>
+    <string name="tab_storage">儲存空間填充</string>
+
+    <!-- Keep Screen Awake -->
+    <string name="awake_card_title">保持螢幕恆亮</string>
+    <string name="awake_card_desc">使用 FLAG_KEEP_SCREEN_ON 在應用程式位於前景時避免螢幕自動休眠。</string>
+    <string name="awake_status_active">螢幕恆亮執行中</string>
+    <string name="awake_status_inactive">正常休眠狀態</string>
+    <string name="awake_switch_label">保持螢幕開啟</string>
+    <string name="awake_brightness_title">螢幕亮度設定</string>
+    <string name="awake_brightness_system_default">系統預設</string>
+    <string name="awake_brightness_custom">自訂 (%1$d%%)</string>
+    <string name="awake_brightness_manual_toggle">覆寫螢幕亮度</string>
+    <string name="awake_timer_title">自動停止倒數計時</string>
+    <string name="timer_15m">15 分鐘</string>
+    <string name="timer_30m">30 分鐘</string>
+    <string name="timer_60m">60 分鐘</string>
+    <string name="timer_unlimited">無限制</string>
+    <string name="awake_remaining_label">剩餘時間</string>
+    <string name="awake_timer_completed">倒數計時結束，已自動停止螢幕恆亮。</string>
+    <string name="awake_oled_title">OLED 防烙印保護</string>
+    <string name="awake_oled_desc">顯示純黑畫面並緩慢移動時鐘與狀態文字，於長時間穩定性測試時保護 OLED 面板。</string>
+    <string name="awake_oled_switch_label">啟用 OLED 防烙印模式</string>
+    <string name="action_enter_oled_overlay">啟動純黑防烙印畫面</string>
+    <string name="oled_overlay_title">OLED 防烙印保護執行中</string>
+    <string name="oled_overlay_remaining">剩餘時間：%1$s</string>
+    <string name="oled_overlay_unlimited">無限制工作階段</string>
+    <string name="oled_overlay_exit_hint">輕觸螢幕或按返回鍵返回</string>
+
+    <!-- Memory Pressure Simulator -->
+    <string name="memory_system_title">系統記憶體 (RAM)</string>
+    <string name="memory_heap_title">應用程式 JVM 堆積記憶體</string>
+    <string name="memory_avail_total_format">可用 %1$s / 總計 %2$s</string>
+    <string name="memory_used_max_format">已用 %1$s / 上限 %2$s</string>
+    <string name="memory_low_flag_label">低記憶體狀態</string>
+    <string name="memory_low_flag_yes">警告：系統低記憶體</string>
+    <string name="memory_low_flag_no">正常</string>
+    <string name="memory_threshold_label">低記憶體門檻值</string>
+    <string name="memory_allocated_heap_label">目前已配置堆積大小</string>
+    <string name="memory_controls_title">記憶體壓力模擬器</string>
+    <string name="memory_controls_desc">以可控區塊配置位元組陣列以觀察系統記憶體反應。發生 OutOfMemoryError 時會安全攔截不閃退，關閉應用程式時自動全部釋放。</string>
+    <string name="memory_held_summary_format">模擬器目前佔用：%1$s（%2$d 個區塊）</string>
+    <string name="action_alloc_16mb">+16 MB</string>
+    <string name="action_alloc_64mb">+64 MB</string>
+    <string name="action_alloc_128mb">+128 MB</string>
+    <string name="action_release_last">釋放最後一塊</string>
+    <string name="action_release_all">全部釋放</string>
+    <string name="memory_status_allocating">正在配置 %1$d MB…</string>
+    <string name="memory_status_allocated">已成功配置 +%1$d MB。</string>
+    <string name="memory_status_oom">配置 %1$d MB 時安全攔截 OutOfMemoryError，應用程式維持穩定。</string>
+    <string name="memory_status_released_last">已釋放最後一個區塊（%1$s）。</string>
+    <string name="memory_status_released_all">已釋放全部模擬緩衝區（共釋放 %1$s）。</string>
+    <string name="memory_status_nothing_to_release">目前沒有可釋放的模擬緩衝區。</string>
+
+    <!-- Storage Filler (Cache Stress) -->
+    <string name="storage_overview_title">內部儲存空間</string>
+    <string name="storage_avail_total_format">可用 %1$s / 總計 %2$s</string>
+    <string name="storage_safety_reserve_label">安全保留空間</string>
+    <string name="storage_max_safe_label">最大安全可配置</string>
+    <string name="storage_temp_used_label">暫存壓力檔案</string>
+    <string name="storage_temp_summary_format">%1$s（%2$d 個檔案）</string>
+    <string name="storage_controls_title">快取儲存空間填充器</string>
+    <string name="storage_controls_desc">於應用程式私有快取目錄中寫入可控大小的填零暫存檔案，並強制保留至少 100 MB 可用空間以避免耗盡裝置儲存空間。</string>
+    <string name="action_fill_50mb">+50 MB</string>
+    <string name="action_fill_200mb">+200 MB</string>
+    <string name="action_fill_500mb">+500 MB</string>
+    <string name="action_cancel_write">取消寫入</string>
+    <string name="action_clean_all_temp">清除全部暫存檔案</string>
+    <string name="storage_writing_progress_format">正在寫入 %1$d MB… (%2$d%%)</string>
+    <string name="storage_status_created">已建立 %1$s（%2$s）。</string>
+    <string name="storage_status_blocked_cap">已中止：寫入 %1$d MB 將低於 %2$s 安全保留下限（目前最多可寫入 %3$s）。</string>
+    <string name="storage_status_cancelled">已取消寫入並移除未完成檔案。</string>
+    <string name="storage_status_error">儲存空間寫入安全中止：%1$s</string>
+    <string name="storage_error_create_dir">無法建立快取目錄</string>
+    <string name="storage_error_io">I/O 讀寫錯誤</string>
+    <string name="storage_status_cleaned">已清除 %1$d 個暫存檔案（共釋放 %2$s）。</string>
+    <string name="storage_status_already_clean">目前沒有需要清除的暫存檔案。</string>
+    <string name="storage_files_list_title">目前暫存檔案清單</string>
+    <string name="storage_files_empty">目前沒有暫存壓力檔案。</string>
+    <string name="action_delete_file">刪除</string>
+</resources>
