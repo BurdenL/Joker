@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screen Test</string>
+    <string name="title_screen_test">Screen &amp; Touch Test</string>
+
+    <!-- Tabs -->
+    <string name="tab_color_test">Color &amp; Pixel</string>
+    <string name="tab_multi_touch">Multi-Touch</string>
+    <string name="tab_refresh_rate">Refresh &amp; FPS</string>
+    <string name="tab_safe_area">Safe Area</string>
+
+    <!-- Color & Dead-Pixel Test -->
+    <string name="color_card_title">Color &amp; Dead-Pixel Inspection</string>
+    <string name="color_card_desc">Launch a true edge-to-edge fullscreen test covering system bars and display cutouts. Tap anywhere to cycle through patterns; long-press or press Back to exit.</string>
+    <string name="action_start_fullscreen">Start Fullscreen Test</string>
+    <string name="color_patterns_title">Select Starting Pattern</string>
+    <string name="pattern_red">Red</string>
+    <string name="pattern_green">Green</string>
+    <string name="pattern_blue">Blue</string>
+    <string name="pattern_white">White</string>
+    <string name="pattern_black">Black</string>
+    <string name="pattern_gray50">50% Gray</string>
+    <string name="pattern_rgb_gradient">RGB Gradient</string>
+    <string name="pattern_color_bars">Color Bars</string>
+    <string name="fullscreen_pattern_indicator">%1$d/%2$d · %3$s</string>
+    <string name="fullscreen_hint">Tap: Next · Long-press or Back: Exit</string>
+
+    <!-- Multi-Touch Canvas -->
+    <string name="touch_active_label">Active Touches</string>
+    <string name="touch_max_label">Max Detected</string>
+    <string name="action_clear">Clear</string>
+    <string name="touch_canvas_hint">Touch the area below with multiple fingers simultaneously to test multi-touch tracking and coordinates.</string>
+    <string name="touch_pointer_label">ID %1$d (%2$d, %3$d)</string>
+
+    <!-- Refresh Rate & Live FPS -->
+    <string name="fps_live_title">Live Frame Rate</string>
+    <string name="fps_current_label">Current FPS</string>
+    <string name="fps_frame_time_label">Frame Time</string>
+    <string name="fps_min_label">Min FPS</string>
+    <string name="fps_max_label">Max FPS</string>
+    <string name="fps_dropped_label">Jank Frames</string>
+    <string name="fps_value_format">%1$.1f FPS</string>
+    <string name="frame_time_ms_format">%1$.2f ms</string>
+    <string name="fps_placeholder">--</string>
+    <string name="action_reset_stats">Reset</string>
+    <string name="jank_bar_title">Motion Smoothness Bar</string>
+    <string name="jank_bar_desc">Watch the moving bar for stuttering or uneven frame pacing.</string>
+    <string name="display_modes_title">Display Refresh Rate &amp; Modes</string>
+    <string name="display_current_rate_label">Current Refresh Rate</string>
+    <string name="display_active_mode_label">Active Mode</string>
+    <string name="display_supported_modes_label">Supported Display Modes</string>
+    <string name="display_mode_format">%1$d × %2$d @ %3$.2f Hz</string>
+    <string name="display_mode_active_tag">Active</string>
+    <string name="display_rate_hz_format">%1$.2f Hz</string>
+    <string name="display_unavailable">Unavailable</string>
+
+    <!-- Safe Area / Insets & Cutout Visualizer -->
+    <string name="safe_area_visual_title">Safe Area Visualizer</string>
+    <string name="safe_area_visual_desc">Preview system bar insets, display cutouts, and usable safe area boundaries.</string>
+    <string name="action_show_overlay">Fullscreen Overlay</string>
+    <string name="action_copy_report">Copy Report</string>
+    <string name="overlay_exit_hint">Tap anywhere or press Back to close overlay</string>
+    <string name="safe_area_screen_title">Window &amp; Density</string>
+    <string name="safe_area_status_bar_title">Status Bar Insets</string>
+    <string name="safe_area_nav_bar_title">Navigation Bar Insets</string>
+    <string name="safe_area_cutout_title">Display Cutout (Notch / Punch-Hole)</string>
+    <string name="safe_area_usable_title">Usable Safe Area</string>
+    <string name="label_dimensions">Dimensions</string>
+    <string name="label_density">Density</string>
+    <string name="label_insets_top">Top</string>
+    <string name="label_insets_bottom">Bottom</string>
+    <string name="label_insets_left">Left</string>
+    <string name="label_insets_right">Right</string>
+    <string name="label_safe_bounds">Safe Bounds</string>
+    <string name="label_safe_size">Safe Size</string>
+    <string name="label_safe_coverage">Safe Area Ratio</string>
+    <string name="label_cutout_rects">Cutout Rects</string>
+    <string name="cutout_none">None detected</string>
+    <string name="cutout_unsupported_api">Requires Android 9 (API 28) or higher</string>
+    <string name="px_dp_format">%1$d px (%2$.1f dp)</string>
+    <string name="size_px_dp_format">%1$d × %2$d px (%3$.1f × %4$.1f dp)</string>
+    <string name="density_format">%1$.2fx (%2$d dpi)</string>
+    <string name="bounds_px_format">L:%1$d T:%2$d R:%3$d B:%4$d px</string>
+    <string name="percent_format">%1$.1f%%</string>
+    <string name="cutout_rect_item_format">#%1$d: [%2$d, %3$d, %4$d, %5$d] (%6$d × %7$d px)</string>
+    <string name="legend_status_bar">Status Bar</string>
+    <string name="legend_nav_bar">Nav Bar</string>
+    <string name="legend_cutout">Cutout</string>
+    <string name="legend_safe_area">Safe Area</string>
+    <string name="report_clipboard_label">Screen Safe Area Report</string>
+    <string name="report_header">=== Screen Safe Area &amp; Insets Report ===</string>
+    <string name="toast_report_copied">Report copied to clipboard</string>
+</resources>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">螢幕檢測</string>
+    <string name="title_screen_test">螢幕與觸控檢測</string>
+
+    <!-- Tabs -->
+    <string name="tab_color_test">色彩與亮暗點</string>
+    <string name="tab_multi_touch">多點觸控</string>
+    <string name="tab_refresh_rate">更新率與影格率</string>
+    <string name="tab_safe_area">安全區域</string>
+
+    <!-- Color & Dead-Pixel Test -->
+    <string name="color_card_title">純色與亮暗點檢測</string>
+    <string name="color_card_desc">啟動真正全螢幕沉浸式檢測（涵蓋狀態列、導覽列與挖孔區域）。輕觸切換測試畫面，長按或按返回鍵離開。</string>
+    <string name="action_start_fullscreen">開始全螢幕檢測</string>
+    <string name="color_patterns_title">選擇起始測試圖</string>
+    <string name="pattern_red">純紅</string>
+    <string name="pattern_green">純綠</string>
+    <string name="pattern_blue">純藍</string>
+    <string name="pattern_white">純白</string>
+    <string name="pattern_black">純黑</string>
+    <string name="pattern_gray50">50% 灰階</string>
+    <string name="pattern_rgb_gradient">RGB 漸層</string>
+    <string name="pattern_color_bars">彩色條紋</string>
+    <string name="fullscreen_pattern_indicator">%1$d/%2$d · %3$s</string>
+    <string name="fullscreen_hint">輕觸：切換 · 長按或返回鍵：離開</string>
+
+    <!-- Multi-Touch Canvas -->
+    <string name="touch_active_label">目前觸點數</string>
+    <string name="touch_max_label">最大同時觸點</string>
+    <string name="action_clear">清除</string>
+    <string name="touch_canvas_hint">請用多根手指同時碰觸下方畫布，測試多點觸控追蹤與即時座標。</string>
+    <string name="touch_pointer_label">觸點 %1$d (%2$d, %3$d)</string>
+
+    <!-- Refresh Rate & Live FPS -->
+    <string name="fps_live_title">即時影格率監控</string>
+    <string name="fps_current_label">目前影格率</string>
+    <string name="fps_frame_time_label">影格耗時</string>
+    <string name="fps_min_label">最低影格率</string>
+    <string name="fps_max_label">最高影格率</string>
+    <string name="fps_dropped_label">卡頓影格數</string>
+    <string name="fps_value_format">%1$.1f FPS</string>
+    <string name="frame_time_ms_format">%1$.2f ms</string>
+    <string name="fps_placeholder">--</string>
+    <string name="action_reset_stats">重設統計</string>
+    <string name="jank_bar_title">流暢度捲動條</string>
+    <string name="jank_bar_desc">觀察移動色塊是否平順，以目視判斷掉幀或卡頓情形。</string>
+    <string name="display_modes_title">螢幕更新率與顯示模式</string>
+    <string name="display_current_rate_label">目前更新率</string>
+    <string name="display_active_mode_label">目前啟用模式</string>
+    <string name="display_supported_modes_label">支援的顯示模式</string>
+    <string name="display_mode_format">%1$d × %2$d @ %3$.2f Hz</string>
+    <string name="display_mode_active_tag">使用中</string>
+    <string name="display_rate_hz_format">%1$.2f Hz</string>
+    <string name="display_unavailable">無法取得</string>
+
+    <!-- Safe Area / Insets & Cutout Visualizer -->
+    <string name="safe_area_visual_title">安全區域與瀏海視覺化</string>
+    <string name="safe_area_visual_desc">即時檢視狀態列、導覽列、瀏海／挖孔區域與可用安全區域邊界。</string>
+    <string name="action_show_overlay">全螢幕邊界疊加層</string>
+    <string name="action_copy_report">複製報告</string>
+    <string name="overlay_exit_hint">輕觸螢幕或按返回鍵關閉疊加層</string>
+    <string name="safe_area_screen_title">視窗與螢幕密度</string>
+    <string name="safe_area_status_bar_title">狀態列 Insets</string>
+    <string name="safe_area_nav_bar_title">導覽列 Insets</string>
+    <string name="safe_area_cutout_title">螢幕缺口（瀏海／挖孔）</string>
+    <string name="safe_area_usable_title">可用安全區域</string>
+    <string name="label_dimensions">視窗尺寸</string>
+    <string name="label_density">螢幕密度</string>
+    <string name="label_insets_top">頂部</string>
+    <string name="label_insets_bottom">底部</string>
+    <string name="label_insets_left">左側</string>
+    <string name="label_insets_right">右側</string>
+    <string name="label_safe_bounds">安全區邊界</string>
+    <string name="label_safe_size">安全區尺寸</string>
+    <string name="label_safe_coverage">安全區比例</string>
+    <string name="label_cutout_rects">缺口矩形</string>
+    <string name="cutout_none">未偵測到</string>
+    <string name="cutout_unsupported_api">需要 Android 9 (API 28) 或以上版本</string>
+    <string name="px_dp_format">%1$d px (%2$.1f dp)</string>
+    <string name="size_px_dp_format">%1$d × %2$d px (%3$.1f × %4$.1f dp)</string>
+    <string name="density_format">%1$.2fx (%2$d dpi)</string>
+    <string name="bounds_px_format">左:%1$d 上:%2$d 右:%3$d 下:%4$d px</string>
+    <string name="percent_format">%1$.1f%%</string>
+    <string name="cutout_rect_item_format">#%1$d: [%2$d, %3$d, %4$d, %5$d] (%6$d × %7$d px)</string>
+    <string name="legend_status_bar">狀態列</string>
+    <string name="legend_nav_bar">導覽列</string>
+    <string name="legend_cutout">缺口區</string>
+    <string name="legend_safe_area">安全區</string>
+    <string name="report_clipboard_label">螢幕安全區域報告</string>
+    <string name="report_header">=== 螢幕安全區域與 Insets 報告 ===</string>
+    <string name="toast_report_copied">報告已複製到剪貼簿</string>
+</resources>
