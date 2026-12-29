@@ -10,6 +10,14 @@
 | `:displayj` | `com.jerryteam.displayj` | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
 | `:deviceinfo` | `com.jerryteam.deviceinfo` | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
 | `:nettest` | `com.jerryteam.nettest` | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
+| `:appinspector` | `com.jerryteam.appinspector` | 应用包与签名分析器：已安装应用检索、MD5/SHA-1/SHA-256 签名指纹、权限/导出组件与 APK 分享导出 |
+| `:intentlab` | `com.jerryteam.intentlab` | DeepLink / Intent 调试器：自定义 Action/URI/Extras 拉起、匹配应用查询、`adb` 命令生成与收藏历史 |
+| `:screentest` | `com.jerryteam.screentest` | 屏幕与触控检测工具：全屏纯色坏点检测、多点触控画板、实时 FPS/刷新率监测与安全区/挖孔可视化 |
+| `:stresstest` | `com.jerryteam.stresstest` | 设备稳定性与压测工具：屏幕常亮（含 OLED 防烧屏与定时）、可控内存分配模拟与缓存空间占位清理 |
+| `:sensorlab` | `com.jerryteam.sensorlab` | 传感器与 GNSS 定位面板：全硬件传感器实时波形、指南针与水平仪、GPS/GNSS 卫星状态与 TTFF |
+| `:lanbridge` | `com.jerryteam.lanbridge` | 局域网文字与文件快传：内置轻量 HTTP 服务，电脑浏览器双向剪贴板同步与文件上传/下载（支持 PIN） |
+| `:notiflog` | `com.jerryteam.notiflog` | 通知记录与推送排查器：基于通知监听服务持久记录历史通知，支持搜索、按应用筛选与纯文本/JSON 导出 |
+| `:devcodec` | `com.jerryteam.devcodec` | 离线开发编解码工具箱：Base64/URL、MD5/SHA 哈希、JWT 明文解析、时间戳/UUID 与 JSON 格式化校验 |
 
 ---
 
@@ -144,7 +152,79 @@ nettest/src/main/
 
 ---
 
-### 4. App (`:app`)
+### 4. AppInspector (`:appinspector`)
+
+已安装应用包与签名分析工具，支持英文（默认）、简体中文（中国）与繁體中文（台灣）。
+
+- **功能**：按名称/包名检索全部/用户/系统应用；查看版本、SDK、APK 大小与安装路径；一键复制 **MD5 / SHA-1 / SHA-256** 签名证书指纹；查看声明/申请权限与导出组件；快捷打开系统应用详情、启动应用及通过 `FileProvider` 分享导出 APK。
+- **权限**：`QUERY_ALL_PACKAGES`（用于枚举设备已安装应用）。
+
+---
+
+### 5. IntentLab (`:intentlab`)
+
+DeepLink 与 Intent 现场调试工具，支持三语本地化。
+
+- **功能**：可视化构造 `Action`（含 `VIEW`/`SEND`/`DIAL`/`SETTINGS`/`APP_DETAILS` 快捷预设）、`Data URI`、`MIME Type`、目标包名/组件类与动态 `Extras`（String/Int/Boolean）；支持查询可响应应用、直接拉起、自动记录历史与收藏夹，以及一键复制等价的 `adb shell am start` 命令。
+- **权限**：无运行时危险权限。
+
+---
+
+### 6. ScreenTest (`:screentest`)
+
+零权限屏幕、刷新率与触控验收工具，支持三语本地化。
+
+- **功能**：沉浸式全屏纯色/渐变/彩条坏点与烧屏检测（点击切换、长按/返回退出）；多点触控轨迹与最大触点数检测画板；基于 `Choreographer` 的实时 FPS / 帧耗时 / 卡顿统计与支持显示模式列表；状态栏、导航栏与挖孔屏 `DisplayCutout` 像素/dp 安全区可视化与报告复制。
+- **权限**：零权限。
+
+---
+
+### 7. StressTest (`:stresstest`)
+
+零权限设备稳定性与压力测试小工具，支持三语本地化。
+
+- **功能**：屏幕常亮控制（可调亮度、定时自动停止与 OLED 防烧屏漂移暗屏）；OOM 安全的内存分配模拟（`+16/+64/+128 MB`、释放与退出自动回收）；应用私有缓存目录可控大文件占位（`+50/+200/+500 MB`、保留 100 MB 安全余量、一键全清理）。
+- **权限**：零权限。
+
+---
+
+### 8. SensorLab (`:sensorlab`)
+
+硬件传感器与 GNSS 定位面板，支持三语本地化。
+
+- **功能**：枚举设备全部硬件传感器并点击展开实时数值与滚动波形图；基于加速度计与磁力计的 Canvas 指南针与双轴气泡水平仪；按需申请定位权限的 GPS/GNSS 实时坐标、精度、速度、TTFF 与可见/参与解算卫星数监测。
+- **权限**：`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`（仅在手动点击开始 GNSS 监测时按需申请）。
+
+---
+
+### 9. LanBridge (`:lanbridge`)
+
+基于内置纯 Kotlin/Java `ServerSocket` 的局域网文字与文件快传工具，支持三语本地化。
+
+- **功能**：一键启动本地 HTTP 服务并展示局域网访问地址（支持可选 4 位 PIN 码校验）；电脑浏览器直接访问即可双向同步剪贴板文本、拖拽流式上传/下载/删除文件，手机端支持选取本地文件共享、打开接收文件与查看传输日志。
+- **权限**：`INTERNET`、`ACCESS_NETWORK_STATE`。
+
+---
+
+### 10. NotifLog (`:notiflog`)
+
+推送排查与通知历史记录工具，支持三语本地化。
+
+- **功能**：通过 `NotificationListenerService` 实时捕获并持久化最近 300 条通知（包名、应用名、标题、正文、Channel ID、分类与时间戳）；支持监听权限状态提示与一键跳转授权页、按应用筛选与关键词搜索、单条复制与全部导出（纯文本 / JSON）。
+- **权限**：系统通知使用权（`BIND_NOTIFICATION_LISTENER_SERVICE`）。
+
+---
+
+### 11. DevCodec (`:devcodec`)
+
+完全离线的开发者编解码与格式化工具箱，支持三语本地化。
+
+- **功能**：Base64（标准 / URL-Safe）与 URL 编解码；MD5 / SHA-1 / SHA-256 / SHA-512 哈希计算；JWT Header/Payload 明文解析与 `iat`/`exp`/`nbf` 过期校验；实时 Unix 时间戳互转与 UUID v4 批量生成；纯 Kotlin JSON 美化、压缩与行列级错误校验。
+- **权限**：零权限，完全离线。
+
+---
+
+### 12. App (`:app`)
 
 极简可启动示例模块：直接继承 `android.app.Activity`，不包含 Compose / AndroidX / Kotlin 运行时依赖，用于作为最小空壳参考（Release APK 约 2 KB）。
 
@@ -156,22 +236,26 @@ nettest/src/main/
 # 构建全部模块的 Debug APK
 ./gradlew assembleDebug
 
-# 单独构建某个模块
+# 单独构建某个模块（示例）
 ./gradlew :app:assembleRelease
 ./gradlew :displayj:assembleDebug
-./gradlew :deviceinfo:assembleDebug
 ./gradlew :deviceinfo:assembleRelease
-./gradlew :nettest:assembleDebug
 ./gradlew :nettest:assembleRelease
+./gradlew :appinspector:assembleRelease
+./gradlew :intentlab:assembleRelease
+./gradlew :screentest:assembleRelease
+./gradlew :stresstest:assembleRelease
+./gradlew :sensorlab:assembleRelease
+./gradlew :lanbridge:assembleRelease
+./gradlew :notiflog:assembleRelease
+./gradlew :devcodec:assembleRelease
 
-# 运行单元测试
-./gradlew :deviceinfo:testDebugUnitTest
-./gradlew :displayj:testDebugUnitTest
-./gradlew :nettest:testDebugUnitTest
+# 运行全部模块单元测试
+./gradlew testDebugUnitTest
 ```
 
 - `compileSdk`：37
-- `targetSdk`：`:app` 为 37，`:displayj` / `:deviceinfo` / `:nettest` 为 36
+- `targetSdk`：`:app` 为 37，其余功能模块为 36
 - `minSdk`：24
 
 ---
