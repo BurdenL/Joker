@@ -13,6 +13,7 @@ This is a multi-module Android project (`AGP 9.5.0`, `compileSdk 37`, `minSdk 24
 | `:app` | `com.jerryteam.joker` | Minimal launchable sample app in pure Java (`android.app.Activity`). **Do not** add Compose, AndroidX, or Kotlin runtime dependencies; keep `org.jetbrains.kotlin` excluded from `implementation` to preserve minimal APK size. |
 | `:displayj` | `com.jerryteam.displayj` | Kotlin + Jetpack Compose (Material 3). Device-label wallpaper, ongoing notification, boot restore, and GAID reader. |
 | `:deviceinfo` | `com.jerryteam.deviceinfo` | Kotlin + Jetpack Compose (Material 3). Device info viewer with localization (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
+| `:nettest` | `com.jerryteam.nettest` | Kotlin + Jetpack Compose (Material 3). Network diagnostics & download speed test tool (`en` default, `zh-rCN`, `zh-rTW`). All user-facing strings (UI and network collectors) must live in `strings.xml` and stay 100% key-synchronized across all 3 locales. |
 
 ---
 
@@ -68,9 +69,9 @@ versionCode = MAJOR * 1_000_000 + MINOR * 10_000 + PATCH * 100 + STAGE
 
 ### 2.3 Multi-Module Versioning & Tagging
 
-1. **Independent module versions**: `:app`, `:displayj`, `:deviceinfo`, and any future app module maintain independent `versionName` and `versionCode` values. Never couple unrelated module bumps.
+1. **Independent module versions**: `:app`, `:displayj`, `:deviceinfo`, `:nettest`, and any future app module maintain independent `versionName` and `versionCode` values. Never couple unrelated module bumps.
 2. **Git Tag format**: Always prefix tags with the module name:
-   - `<module>/v<versionName>` (e.g., `displayj/v1.0.0`, `deviceinfo/v1.0.0`, `app/v1.0.0`)
+   - `<module>/v<versionName>` (e.g., `displayj/v1.0.0`, `deviceinfo/v1.0.0`, `nettest/v1.0.0`, `app/v1.0.0`)
 3. **Recommended APK artifact naming** (when renaming outputs):
    - `<module>-v<versionName>(<versionCode>)-<buildType>.apk`
    - Example: `deviceinfo-v1.0.0(1000090)-release.apk`

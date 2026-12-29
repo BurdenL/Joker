@@ -9,6 +9,7 @@
 | `:app` | `com.jerryteam.joker` | 极简可启动示例模块（纯 Android SDK，零第三方依赖，最小 APK 体积） |
 | `:displayj` | `com.jerryteam.displayj` | 设备身份标记工具：文本生成壁纸、常驻通知、开机自恢复与 GAID 获取 |
 | `:deviceinfo` | `com.jerryteam.deviceinfo` | 手机信息查看工具：系统硬件、内存存储电池、网络区域与设备标识，支持多语言与一键复制 |
+| `:nettest` | `com.jerryteam.nettest` | 网络测试工具：网络环境面板、ICMP Ping / TCP / HTTP(S) 探测、DNS 与公网 IP、下载测速，支持多语言 |
 
 ---
 
@@ -97,7 +98,53 @@ deviceinfo/src/main/
 
 ---
 
-### 3. App (`:app`)
+### 3. NetTest (`:nettest`)
+
+一个面向移动网络排障与测速的小工具，采用 Kotlin + Jetpack Compose（Material 3）实现，无需运行时危险权限弹窗。
+
+#### 功能
+
+- **网络环境面板**：展示当前网络类型（Wi-Fi / 蜂窝 / 以太网 / VPN / 蓝牙）、外网验证状态、计费网络、VPN 状态、网络接口名、系统上报上下行带宽、本地 IPv4 / IPv6、DNS 服务器、默认网关与 HTTP 代理，支持点击条目一键复制与全部复制。
+- **连通性测试**：
+  - **ICMP Ping**：支持自定义主机/IP 与发包数（带严格主机校验防命令注入），统计发包/收包/丢包率及 `min / avg / max` 延迟，并展示原始输出与随时停止能力。
+  - **TCP 端口探测**：测量目标主机指定端口的 TCP 握手连接耗时与连通状态。
+  - **HTTP(S) 请求探测**：展示状态码、首字节耗时（TTFB）、总耗时、重定向后的最终 URL、`Content-Type` 与 `Content-Length`。
+- **DNS 与公网出口**：支持域名解析（分离列出 IPv4 A 记录与 IPv6 AAAA 记录及解析耗时），以及多节点回退的公网出口 IP 与响应延迟检测。
+- **下载吞吐测速**：流式读取响应体（不写磁盘），内置 Cloudflare 10 MB / 25 MB 快捷预设并支持自定义测速 URL，实时展示当前/平均/峰值速率（`Mbps` 与 `MB/s`）、下载进度、已下载量与耗时，支持随时取消。
+- **多语言支持**：默认英文（`en`），内置简体中文（中国大陆 `zh-rCN`）与繁體中文（台灣 `zh-rTW`），并配置 `locales_config.xml` 支持 Android 13+ 按应用单独切换语言。
+
+#### 权限
+
+| 权限 | 用途 |
+|---|---|
+| `INTERNET` | 执行 Ping、TCP、HTTP(S)、DNS、公网 IP 及下载测速 |
+| `ACCESS_NETWORK_STATE` | 读取当前网络类型、接口、DNS、网关、代理及链路能力（普通权限，无需动态申请） |
+
+#### 目录结构
+
+```text
+nettest/src/main/
+├── java/com/jerryteam/nettest/
+│   ├── MainActivity.kt                          # 应用入口
+│   ├── engine/
+│   │   ├── NetworkEnvironmentCollector.kt       # 当前网络环境、IP、DNS、网关与代理采集
+│   │   ├── ConnectivityProber.kt                # ICMP Ping、TCP 端口与 HTTP(S) 探测引擎
+│   │   ├── DnsAndPublicIpProber.kt              # DNS 域名解析与公网出口 IP 检测
+│   │   ├── DownloadSpeedTester.kt               # 流式下载吞吐测速引擎
+│   │   └── NetTestFormatters.kt                 # 主机/URL 校验、速率/延迟格式化与 Ping 解析
+│   └── ui/
+│       ├── NetTestScreen.kt                     # 四标签页 Compose 界面与一键复制
+│       └── theme/                               # Material 3 主题配色与排版
+└── res/
+    ├── values/strings.xml                       # 默认英文资源
+    ├── values-zh-rCN/strings.xml                # 简体中文（中国）资源
+    ├── values-zh-rTW/strings.xml                # 繁體中文（台灣）资源
+    └── xml/locales_config.xml                   # Android 13+ 按应用语言配置
+```
+
+---
+
+### 4. App (`:app`)
 
 极简可启动示例模块：直接继承 `android.app.Activity`，不包含 Compose / AndroidX / Kotlin 运行时依赖，用于作为最小空壳参考（Release APK 约 2 KB）。
 
@@ -114,14 +161,17 @@ deviceinfo/src/main/
 ./gradlew :displayj:assembleDebug
 ./gradlew :deviceinfo:assembleDebug
 ./gradlew :deviceinfo:assembleRelease
+./gradlew :nettest:assembleDebug
+./gradlew :nettest:assembleRelease
 
 # 运行单元测试
 ./gradlew :deviceinfo:testDebugUnitTest
 ./gradlew :displayj:testDebugUnitTest
+./gradlew :nettest:testDebugUnitTest
 ```
 
 - `compileSdk`：37
-- `targetSdk`：`:app` 为 37，`:displayj` / `:deviceinfo` 为 36
+- `targetSdk`：`:app` 为 37，`:displayj` / `:deviceinfo` / `:nettest` 为 36
 - `minSdk`：24
 
 ---
