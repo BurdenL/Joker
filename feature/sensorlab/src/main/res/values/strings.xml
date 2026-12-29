@@ -23,6 +23,7 @@
     <string name="sensor_live_values_title">Live Readings</string>
     <string name="sensor_waveform_title">Real-Time Waveform</string>
     <string name="sensor_waiting_samples">Waiting for sensor events…</string>
+    <string name="sensorlab_register_failed">Unable to start monitoring: sensor listener registration failed or unsupported.</string>
     <string name="sensor_axis_x">X</string>
     <string name="sensor_axis_y">Y</string>
     <string name="sensor_axis_z">Z</string>

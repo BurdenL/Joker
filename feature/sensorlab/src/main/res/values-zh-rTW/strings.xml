@@ -23,6 +23,7 @@
     <string name="sensor_live_values_title">即時讀數</string>
     <string name="sensor_waveform_title">即時波形</string>
     <string name="sensor_waiting_samples">正在等待感測器事件…</string>
+    <string name="sensorlab_register_failed">無法啟動監測：感測器監聽註冊失敗或此感測器不支援持續監聽。</string>
     <string name="sensor_axis_x">X</string>
     <string name="sensor_axis_y">Y</string>
     <string name="sensor_axis_z">Z</string>

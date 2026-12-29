@@ -85,6 +85,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jerryteam.sensorlab.R
 import com.jerryteam.sensorlab.engine.GnssSnapshot
 import com.jerryteam.sensorlab.engine.GnssStatusState
@@ -150,8 +153,27 @@ fun SensorLabScreen(onBack: (() -> Unit)? = null) {
 }
 
 @Composable
+private fun rememberIsLifecycleStarted(): Boolean {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isStarted by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, _ ->
+            isStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+    return isStarted
+}
+
+@Composable
 private fun SensorsTab() {
     val context = LocalContext.current
+    val isLifecycleStarted = rememberIsLifecycleStarted()
     val allSensors = remember(context) { SensorCatalog.listSensors(context) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedSensorId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -176,11 +198,12 @@ private fun SensorsTab() {
 
     var latestValues by remember(selectedSensorId) { mutableStateOf<FloatArray?>(null) }
     var waveformHistory by remember(selectedSensorId) { mutableStateOf<List<FloatArray>>(emptyList()) }
+    var registrationFailed by remember(selectedSensorId) { mutableStateOf(false) }
 
-    DisposableEffect(context, selectedSensor) {
+    DisposableEffect(context, selectedSensor, isLifecycleStarted) {
         val target = selectedSensor?.sensor
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-        if (target == null || sensorManager == null) {
+        if (target == null || sensorManager == null || !isLifecycleStarted) {
             onDispose { }
         } else {
             val maxSamples = 80
@@ -202,9 +225,12 @@ private fun SensorsTab() {
 
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
             }
-            sensorManager.registerListener(listener, target, SensorManager.SENSOR_DELAY_UI)
+            val registered = sensorManager.registerListener(listener, target, SensorManager.SENSOR_DELAY_UI)
+            registrationFailed = !registered
             onDispose {
-                sensorManager.unregisterListener(listener)
+                if (registered) {
+                    sensorManager.unregisterListener(listener)
+                }
             }
         }
     }
@@ -258,6 +284,7 @@ private fun SensorsTab() {
                     item = item,
                     typeName = SensorCatalog.typeDisplayName(context, item.type),
                     isMonitoring = isSelected,
+                    registrationFailed = isSelected && registrationFailed,
                     liveValues = if (isSelected) latestValues else null,
                     waveformSamples = if (isSelected) waveformHistory else emptyList(),
                     onToggle = {
@@ -274,6 +301,7 @@ private fun SensorItemCard(
     item: SensorMetadata,
     typeName: String,
     isMonitoring: Boolean,
+    registrationFailed: Boolean,
     liveValues: FloatArray?,
     waveformSamples: List<FloatArray>,
     onToggle: () -> Unit
@@ -365,7 +393,13 @@ private fun SensorItemCard(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold
                 )
-                if (liveValues == null || liveValues.isEmpty()) {
+                if (registrationFailed) {
+                    Text(
+                        text = stringResource(R.string.sensorlab_register_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else if (liveValues == null || liveValues.isEmpty()) {
                     Text(
                         text = stringResource(R.string.sensor_waiting_samples),
                         style = MaterialTheme.typography.bodySmall,
@@ -549,6 +583,7 @@ private fun SensorDetailRow(
 @Composable
 private fun CompassAndLevelTab() {
     val context = LocalContext.current
+    val isLifecycleStarted = rememberIsLifecycleStarted()
     val sensorManager = remember(context) {
         context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     }
@@ -566,8 +601,8 @@ private fun CompassAndLevelTab() {
     var pitchDegrees by remember { mutableFloatStateOf(0f) }
     var rollDegrees by remember { mutableFloatStateOf(0f) }
 
-    DisposableEffect(sensorManager, accelerometer, magnetometer) {
-        if (sensorManager == null || accelerometer == null) {
+    DisposableEffect(sensorManager, accelerometer, magnetometer, isLifecycleStarted) {
+        if (sensorManager == null || accelerometer == null || !isLifecycleStarted) {
             onDispose { }
         } else {
             val gravity = FloatArray(3)
@@ -830,24 +865,54 @@ private fun CompassDialCanvas(
     val labelS = stringResource(R.string.compass_dial_s)
     val labelW = stringResource(R.string.compass_dial_w)
 
+    val measuredCardinals = remember(
+        textMeasurer,
+        labelStyle,
+        northColor,
+        onSurfaceColor,
+        labelN,
+        labelE,
+        labelS,
+        labelW
+    ) {
+        listOf(
+            0f to textMeasurer.measure(labelN, labelStyle.copy(color = northColor)),
+            90f to textMeasurer.measure(labelE, labelStyle.copy(color = onSurfaceColor)),
+            180f to textMeasurer.measure(labelS, labelStyle.copy(color = onSurfaceColor)),
+            270f to textMeasurer.measure(labelW, labelStyle.copy(color = onSurfaceColor))
+        )
+    }
+
     Canvas(modifier = modifier) {
-        val radius = min(size.width, size.height) * 0.45f
+        val radius = min(size.width, size.height) * 0.44f
         val center = Offset(size.width / 2f, size.height / 2f)
+
+        val ringStroke = 2.dp.toPx()
+        val lubberOut = 7.dp.toPx()
+        val lubberIn = 3.dp.toPx()
+        val lubberStroke = 3.dp.toPx()
+        val majorTickLen = 10.dp.toPx()
+        val mediumTickLen = 7.dp.toPx()
+        val minorTickLen = 4.dp.toPx()
+        val majorTickStroke = 2.dp.toPx()
+        val minorTickStroke = 1.dp.toPx()
+        val needleHalfWidth = 6.dp.toPx()
+        val centerDotRadius = 4.dp.toPx()
 
         // Outer dial ring
         drawCircle(
             color = ringColor,
             radius = radius,
             center = center,
-            style = Stroke(width = 4f)
+            style = Stroke(width = ringStroke)
         )
 
         // Fixed top heading lubber marker
         drawLine(
             color = primaryColor,
-            start = Offset(center.x, center.y - radius - 14f),
-            end = Offset(center.x, center.y - radius + 6f),
-            strokeWidth = 6f,
+            start = Offset(center.x, center.y - radius - lubberOut),
+            end = Offset(center.x, center.y - radius + lubberIn),
+            strokeWidth = lubberStroke,
             cap = StrokeCap.Round
         )
 
@@ -857,9 +922,9 @@ private fun CompassDialCanvas(
                 val isMajor = deg % 90 == 0
                 val isMedium = deg % 45 == 0
                 val tickLength = when {
-                    isMajor -> 18f
-                    isMedium -> 12f
-                    else -> 7f
+                    isMajor -> majorTickLen
+                    isMedium -> mediumTickLen
+                    else -> minorTickLen
                 }
                 val (outerX, outerY) = SensorMath.polarToCartesian(center.x, center.y, radius, deg.toFloat())
                 val (innerX, innerY) = SensorMath.polarToCartesian(
@@ -872,24 +937,17 @@ private fun CompassDialCanvas(
                     color = if (deg == 0) northColor else tickColor,
                     start = Offset(innerX, innerY),
                     end = Offset(outerX, outerY),
-                    strokeWidth = if (isMajor) 4f else 2f
+                    strokeWidth = if (isMajor) majorTickStroke else minorTickStroke
                 )
             }
 
-            val cardinals = listOf(
-                0f to (labelN to northColor),
-                90f to (labelE to onSurfaceColor),
-                180f to (labelS to onSurfaceColor),
-                270f to (labelW to onSurfaceColor)
-            )
-            val labelRadius = radius - 36f
-            cardinals.forEach { (angle, pair) ->
-                val (label, color) = pair
+            val maxLabelExtent = measuredCardinals.maxOf { (_, layout) ->
+                max(layout.size.width, layout.size.height)
+            }
+            val labelRadius = (radius - majorTickLen - 6.dp.toPx() - maxLabelExtent / 2f)
+                .coerceAtLeast(radius * 0.55f)
+            measuredCardinals.forEach { (angle, layoutResult) ->
                 val (tx, ty) = SensorMath.polarToCartesian(center.x, center.y, labelRadius, angle)
-                val layoutResult = textMeasurer.measure(
-                    text = label,
-                    style = labelStyle.copy(color = color)
-                )
                 drawText(
                     textLayoutResult = layoutResult,
                     topLeft = Offset(
@@ -901,23 +959,23 @@ private fun CompassDialCanvas(
 
             // North needle
             val northNeedle = Path().apply {
-                moveTo(center.x, center.y - radius * 0.56f)
-                lineTo(center.x + 12f, center.y)
-                lineTo(center.x - 12f, center.y)
+                moveTo(center.x, center.y - radius * 0.52f)
+                lineTo(center.x + needleHalfWidth, center.y)
+                lineTo(center.x - needleHalfWidth, center.y)
                 close()
             }
             drawPath(path = northNeedle, color = northColor)
 
             // South needle
             val southNeedle = Path().apply {
-                moveTo(center.x, center.y + radius * 0.56f)
-                lineTo(center.x + 12f, center.y)
-                lineTo(center.x - 12f, center.y)
+                moveTo(center.x, center.y + radius * 0.52f)
+                lineTo(center.x + needleHalfWidth, center.y)
+                lineTo(center.x - needleHalfWidth, center.y)
                 close()
             }
             drawPath(path = southNeedle, color = ringColor)
 
-            drawCircle(color = onSurfaceColor, radius = 8f, center = center)
+            drawCircle(color = onSurfaceColor, radius = centerDotRadius, center = center)
         }
     }
 }
@@ -938,25 +996,29 @@ private fun SpiritLevelCanvas(
         val outerRadius = min(size.width, size.height) * 0.45f
         val center = Offset(size.width / 2f, size.height / 2f)
         val bubbleRadius = outerRadius * 0.16f
+        val outerStroke = 2.dp.toPx()
+        val innerStroke = 1.dp.toPx()
+        val targetStroke = 1.5.dp.toPx()
+        val targetPad = 3.dp.toPx()
 
         drawCircle(color = surfaceBg, radius = outerRadius, center = center)
         drawCircle(
             color = ringColor,
             radius = outerRadius,
             center = center,
-            style = Stroke(width = 4f)
+            style = Stroke(width = outerStroke)
         )
         drawCircle(
             color = ringColor.copy(alpha = 0.5f),
             radius = outerRadius * 0.55f,
             center = center,
-            style = Stroke(width = 2f)
+            style = Stroke(width = innerStroke)
         )
         drawCircle(
             color = if (balanced) levelColor else ringColor,
-            radius = bubbleRadius + 6f,
+            radius = bubbleRadius + targetPad,
             center = center,
-            style = Stroke(width = 3f)
+            style = Stroke(width = targetStroke)
         )
 
         // Crosshairs
@@ -964,18 +1026,18 @@ private fun SpiritLevelCanvas(
             color = ringColor.copy(alpha = 0.45f),
             start = Offset(center.x - outerRadius, center.y),
             end = Offset(center.x + outerRadius, center.y),
-            strokeWidth = 2f
+            strokeWidth = innerStroke
         )
         drawLine(
             color = ringColor.copy(alpha = 0.45f),
             start = Offset(center.x, center.y - outerRadius),
             end = Offset(center.x, center.y + outerRadius),
-            strokeWidth = 2f
+            strokeWidth = innerStroke
         )
 
         val normX = SensorMath.normalizedBubbleOffset(rollDegrees, 45f)
         val normY = SensorMath.normalizedBubbleOffset(pitchDegrees, 45f)
-        val maxTravel = outerRadius - bubbleRadius - 6f
+        val maxTravel = (outerRadius - bubbleRadius - targetPad).coerceAtLeast(0f)
         val rawDx = normX * maxTravel
         val rawDy = normY * maxTravel
         val dist = kotlin.math.hypot(rawDx.toDouble(), rawDy.toDouble()).toFloat()
@@ -999,6 +1061,7 @@ private fun SpiritLevelCanvas(
 @Composable
 private fun GnssTab() {
     val context = LocalContext.current
+    val isLifecycleStarted = rememberIsLifecycleStarted()
     var snapshot by remember { mutableStateOf(GnssSnapshot()) }
     var trackingRequested by rememberSaveable { mutableStateOf(false) }
 
@@ -1024,11 +1087,13 @@ private fun GnssTab() {
         }
     }
 
-    DisposableEffect(context, trackingRequested) {
+    DisposableEffect(context, trackingRequested, isLifecycleStarted) {
         if (!trackingRequested) {
             if (snapshot.isTracking) {
                 snapshot = snapshot.copy(isTracking = false, status = GnssStatusState.IDLE)
             }
+            onDispose { }
+        } else if (!isLifecycleStarted) {
             onDispose { }
         } else if (!hasFineLocationPermission()) {
             trackingRequested = false

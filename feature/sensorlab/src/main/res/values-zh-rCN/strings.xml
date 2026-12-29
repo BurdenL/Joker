@@ -23,6 +23,7 @@
     <string name="sensor_live_values_title">实时读数</string>
     <string name="sensor_waveform_title">实时波形</string>
     <string name="sensor_waiting_samples">正在等待传感器事件…</string>
+    <string name="sensorlab_register_failed">无法启动监测：传感器监听注册失败或当前传感器不支持连续监听。</string>
     <string name="sensor_axis_x">X</string>
     <string name="sensor_axis_y">Y</string>
     <string name="sensor_axis_z">Z</string>

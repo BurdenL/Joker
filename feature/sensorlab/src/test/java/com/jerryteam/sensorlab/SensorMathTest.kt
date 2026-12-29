@@ -65,6 +65,25 @@ class SensorMathTest {
     }
 
     @Test
+    fun tiltFromAccelerometer_matchesAndroidOrientationSigns() {
+        val (flatPitch, flatRoll) = SensorMath.tiltFromAccelerometer(0f, 0f, 9.81f)
+        assertEquals(0f, flatPitch, 0.01f)
+        assertEquals(0f, flatRoll, 0.01f)
+
+        // Tilting top up (+Y gravity) yields negative pitch matching getOrientation()
+        val (upPitch, _) = SensorMath.tiltFromAccelerometer(0f, 9.81f, 9.81f)
+        assertEquals(-45f, upPitch, 0.1f)
+
+        // Tilting left side up (+X gravity) yields negative roll matching atan2(-Gx, Gz)
+        val (_, posXRoll) = SensorMath.tiltFromAccelerometer(9.81f, 0f, 9.81f)
+        assertEquals(-45f, posXRoll, 0.1f)
+
+        // Tilting right side up (-X gravity) yields positive roll
+        val (_, negXRoll) = SensorMath.tiltFromAccelerometer(-9.81f, 0f, 9.81f)
+        assertEquals(45f, negXRoll, 0.1f)
+    }
+
+    @Test
     fun formatCoordinateAndPair_formatDeterministically() {
         assertEquals("37.422000", SensorMath.formatCoordinate(37.422))
         assertEquals("-122.084000", SensorMath.formatCoordinate(-122.084))

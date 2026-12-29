@@ -53,12 +53,13 @@ object SensorMath {
 
     /**
      * Computes pitch and roll in degrees from raw accelerometer gravity components (m/s^2).
-     * Fallback when magnetometer is unavailable so the 2-axis spirit level still works.
+     * Matches Android's SensorManager.getOrientation() sign conventions (pitch = asin(-Gy), roll = atan2(-Gx, Gz))
+     * so fallback behavior matches fused orientation when magnetometer is unavailable.
      */
     fun tiltFromAccelerometer(ax: Float, ay: Float, az: Float): Pair<Float, Float> {
         if (!ax.isFinite() || !ay.isFinite() || !az.isFinite()) return 0f to 0f
         val pitchRad = atan2(-ay.toDouble(), sqrt((ax * ax + az * az).toDouble())).toFloat()
-        val rollRad = atan2(ax.toDouble(), sqrt((ay * ay + az * az).toDouble())).toFloat()
+        val rollRad = atan2(-ax.toDouble(), sqrt((ay * ay + az * az).toDouble())).toFloat()
         return radiansToClampedTiltDegrees(pitchRad) to radiansToClampedTiltDegrees(rollRad)
     }
 
