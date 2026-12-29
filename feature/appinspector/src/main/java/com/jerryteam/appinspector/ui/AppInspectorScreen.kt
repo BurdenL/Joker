@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,11 +66,19 @@ import com.jerryteam.appinspector.inspector.AppSummary
 import com.jerryteam.appinspector.inspector.SignatureFingerprint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.util.Locale
+
+private enum class AppSortOrder(val labelRes: Int) {
+    NAME(R.string.appinspector_sort_name),
+    APK_SIZE(R.string.appinspector_sort_size),
+    UPDATED_TIME(R.string.appinspector_sort_updated)
+}
 
 @Composable
 fun AppInspectorScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
 
     var allApps by remember { mutableStateOf<List<AppSummary>>(emptyList()) }
     var isLoadingApps by remember { mutableStateOf(true) }
@@ -76,6 +86,10 @@ fun AppInspectorScreen(onBack: (() -> Unit)? = null) {
     var selectedFilterName by rememberSaveable { mutableStateOf(AppFilter.ALL.name) }
     val selectedFilter = remember(selectedFilterName) {
         AppFilter.entries.firstOrNull { it.name == selectedFilterName } ?: AppFilter.ALL
+    }
+    var selectedSortName by rememberSaveable { mutableStateOf(AppSortOrder.NAME.name) }
+    val selectedSort = remember(selectedSortName) {
+        AppSortOrder.entries.firstOrNull { it.name == selectedSortName } ?: AppSortOrder.NAME
     }
 
     var selectedPackageName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -162,10 +176,13 @@ fun AppInspectorScreen(onBack: (() -> Unit)? = null) {
         AppListScreen(
             allApps = allApps,
             isLoading = isLoadingApps,
+            listState = listState,
             searchQuery = searchQuery,
             onSearchQueryChange = { searchQuery = it },
             selectedFilter = selectedFilter,
             onFilterSelected = { selectedFilterName = it.name },
+            selectedSort = selectedSort,
+            onSortSelected = { selectedSortName = it.name },
             onRefresh = { reloadApps() },
             onAppClick = { openDetail(it) },
             onBack = onBack
@@ -178,18 +195,35 @@ fun AppInspectorScreen(onBack: (() -> Unit)? = null) {
 private fun AppListScreen(
     allApps: List<AppSummary>,
     isLoading: Boolean,
+    listState: LazyListState,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     selectedFilter: AppFilter,
     onFilterSelected: (AppFilter) -> Unit,
+    selectedSort: AppSortOrder,
+    onSortSelected: (AppSortOrder) -> Unit,
     onRefresh: () -> Unit,
     onAppClick: (AppSummary) -> Unit,
     onBack: (() -> Unit)? = null
 ) {
     val userCount = remember(allApps) { allApps.count { !it.isSystemApp } }
     val systemCount = remember(allApps) { allApps.count { it.isSystemApp } }
-    val filteredApps = remember(allApps, searchQuery, selectedFilter) {
-        AppInspectorFormatters.filterApps(allApps, searchQuery, selectedFilter)
+    val filteredApps = remember(allApps, searchQuery, selectedFilter, selectedSort) {
+        val filtered = AppInspectorFormatters.filterApps(allApps, searchQuery, selectedFilter)
+        when (selectedSort) {
+            AppSortOrder.NAME -> filtered.sortedWith(
+                compareBy<AppSummary> { it.appName.lowercase(Locale.getDefault()) }
+                    .thenBy { it.packageName }
+            )
+            AppSortOrder.APK_SIZE -> filtered.sortedWith(
+                compareByDescending<AppSummary> { it.apkSizeBytes }
+                    .thenBy { it.appName.lowercase(Locale.getDefault()) }
+            )
+            AppSortOrder.UPDATED_TIME -> filtered.sortedWith(
+                compareByDescending<AppSummary> { it.lastUpdateTime }
+                    .thenBy { it.appName.lowercase(Locale.getDefault()) }
+            )
+        }
     }
 
     Scaffold(
@@ -261,6 +295,19 @@ private fun AppListScreen(
                     )
                 }
 
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    AppSortOrder.entries.forEach { order ->
+                        FilterChip(
+                            selected = selectedSort == order,
+                            onClick = { onSortSelected(order) },
+                            label = { Text(stringResource(order.labelRes)) }
+                        )
+                    }
+                }
+
                 if (!isLoading) {
                     Text(
                         text = stringResource(
@@ -303,6 +350,7 @@ private fun AppListScreen(
                 }
                 else -> {
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -461,11 +509,24 @@ private fun AppDetailScreen(
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = stringResource(R.string.error_load_detail, summary.packageName),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.error_load_detail, summary.packageName),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Button(onClick = onRefresh) {
+                                    Text(stringResource(R.string.appinspector_action_retry))
+                                }
+                                OutlinedButton(onClick = onBack) {
+                                    Text(stringResource(R.string.action_back))
+                                }
+                            }
+                        }
                     }
                 }
                 else -> {

@@ -9,6 +9,10 @@
     <string name="filter_all">全部 (%1$d)</string>
     <string name="filter_user">用户应用 (%1$d)</string>
     <string name="filter_system">系统应用 (%1$d)</string>
+    <string name="appinspector_sort_name">按名称</string>
+    <string name="appinspector_sort_size">按大小</string>
+    <string name="appinspector_sort_updated">按更新时间</string>
+    <string name="appinspector_action_retry">重试</string>
     <string name="apps_count_summary">显示 %1$d / %2$d 个应用</string>
     <string name="loading_apps">正在加载已安装应用…</string>
     <string name="loading_detail">正在加载应用详情…</string>

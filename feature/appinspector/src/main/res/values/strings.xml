@@ -9,6 +9,10 @@
     <string name="filter_all">All (%1$d)</string>
     <string name="filter_user">User Apps (%1$d)</string>
     <string name="filter_system">System Apps (%1$d)</string>
+    <string name="appinspector_sort_name">Sort: Name</string>
+    <string name="appinspector_sort_size">Sort: APK Size</string>
+    <string name="appinspector_sort_updated">Sort: Updated</string>
+    <string name="appinspector_action_retry">Retry</string>
     <string name="apps_count_summary">Showing %1$d of %2$d apps</string>
     <string name="loading_apps">Loading installed apps…</string>
     <string name="loading_detail">Loading package details…</string>
