@@ -68,6 +68,8 @@
     <string name="filter_records_favorites">收藏 (%1$d)</string>
     <string name="filter_records_history">歷史 (%1$d)</string>
     <string name="action_clear_history">清除歷史</string>
+    <string name="intentlab_dialog_clear_history_title">確認清除歷史？</string>
+    <string name="intentlab_dialog_clear_history_body">確定要刪除全部 %1$d 筆非收藏歷史紀錄嗎？已收藏的項目將會保留。</string>
     <string name="toast_history_cleared">已清除歷史紀錄</string>
     <string name="records_empty">尚無收藏或歷史紀錄。</string>
     <string name="record_badge_favorite">收藏</string>

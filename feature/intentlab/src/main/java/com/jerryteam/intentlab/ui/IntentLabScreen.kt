@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -257,12 +258,12 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
             when (tabs[selectedTabIndex]) {
                 IntentLabTab.BUILDER -> BuilderTab(
                     spec = currentSpec,
-                    onActionChange = { action = it },
-                    onDataUriChange = { dataUri = it },
-                    onMimeTypeChange = { mimeType = it },
-                    onPackageNameChange = { packageName = it },
-                    onClassNameChange = { className = it },
-                    onExtrasChange = { extras = it },
+                    onActionChange = { action = it; matchingApps = null },
+                    onDataUriChange = { dataUri = it; matchingApps = null },
+                    onMimeTypeChange = { mimeType = it; matchingApps = null },
+                    onPackageNameChange = { packageName = it; matchingApps = null },
+                    onClassNameChange = { className = it; matchingApps = null },
+                    onExtrasChange = { extras = it; matchingApps = null },
                     onApplyPreset = { applySpec(it) },
                     onQueryApps = {
                         val specSnapshot = currentSpec
@@ -285,7 +286,8 @@ fun IntentLabScreen(onBack: (() -> Unit)? = null) {
                             Toast.LENGTH_SHORT
                         ).show()
                     },
-                    feedbackBanner = feedbackBanner
+                    feedbackBanner = feedbackBanner,
+                    onDismissFeedback = { feedbackBanner = null }
                 )
 
                 IntentLabTab.HISTORY -> HistoryAndFavoritesTab(
@@ -353,26 +355,37 @@ private fun BuilderTab(
     onReset: () -> Unit,
     matchingApps: List<ResolvedActivityItem>?,
     onSelectMatchingApp: (ResolvedActivityItem) -> Unit,
-    feedbackBanner: FeedbackBanner?
+    feedbackBanner: FeedbackBanner?,
+    onDismissFeedback: () -> Unit
 ) {
     val context = LocalContext.current
     val adbCommand = remember(spec) { IntentLabEngine.buildAdbCommand(spec) }
+    val listState = rememberLazyListState()
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    LaunchedEffect(matchingApps) {
+        if (matchingApps != null) {
+            listState.animateScrollToItem(4)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
         if (feedbackBanner != null) {
-            item {
-                Surface(
-                    color = if (feedbackBanner.isError) {
-                        MaterialTheme.colorScheme.errorContainer
-                    } else {
-                        MaterialTheme.colorScheme.primaryContainer
-                    },
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth()
+            Surface(
+                color = if (feedbackBanner.isError) {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.primaryContainer
+                },
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = feedbackBanner.message,
@@ -382,13 +395,22 @@ private fun BuilderTab(
                         } else {
                             MaterialTheme.colorScheme.onPrimaryContainer
                         },
-                        modifier = Modifier.padding(14.dp)
+                        modifier = Modifier.weight(1f)
                     )
+                    JokerClearButton(onClick = onDismissFeedback)
                 }
             }
         }
 
-        item {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
             ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier
@@ -650,6 +672,7 @@ private fun BuilderTab(
             }
         }
     }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -725,7 +748,15 @@ private fun ExtrasEditorCard(
                                         selected = extra.type == type,
                                         onClick = {
                                             val updated = extras.toMutableList()
-                                            updated[index] = extra.copy(type = type)
+                                            val nextValue = if (type == ExtraType.BOOLEAN &&
+                                                !extra.value.equals("true", ignoreCase = true) &&
+                                                !extra.value.equals("false", ignoreCase = true)
+                                            ) {
+                                                "true"
+                                            } else {
+                                                extra.value
+                                            }
+                                            updated[index] = extra.copy(type = type, value = nextValue)
                                             onExtrasChange(updated)
                                         },
                                         label = { Text(stringResource(labelRes)) }
@@ -756,19 +787,55 @@ private fun ExtrasEditorCard(
                             singleLine = true
                         )
 
-                        OutlinedTextField(
-                            value = extra.value,
-                            onValueChange = { newValue ->
-                                val updated = extras.toMutableList()
-                                updated[index] = extra.copy(value = newValue)
-                                onExtrasChange(updated)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.extra_value_label)) },
-                            isError = invalidMessage != null,
-                            supportingText = invalidMessage?.let { msg -> { Text(msg) } },
-                            singleLine = true
-                        )
+                        if (extra.type == ExtraType.BOOLEAN) {
+                            val isTrueSelected = extra.value.trim().equals("true", ignoreCase = true) ||
+                                extra.value.trim() == "1"
+                            val isFalseSelected = extra.value.trim().equals("false", ignoreCase = true) ||
+                                extra.value.trim() == "0"
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.extra_value_label),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                FilterChip(
+                                    selected = isTrueSelected,
+                                    onClick = {
+                                        val updated = extras.toMutableList()
+                                        updated[index] = extra.copy(value = "true")
+                                        onExtrasChange(updated)
+                                    },
+                                    label = { Text("true") }
+                                )
+                                FilterChip(
+                                    selected = isFalseSelected,
+                                    onClick = {
+                                        val updated = extras.toMutableList()
+                                        updated[index] = extra.copy(value = "false")
+                                        onExtrasChange(updated)
+                                    },
+                                    label = { Text("false") }
+                                )
+                            }
+                        } else {
+                            OutlinedTextField(
+                                value = extra.value,
+                                onValueChange = { newValue ->
+                                    val updated = extras.toMutableList()
+                                    updated[index] = extra.copy(value = newValue)
+                                    onExtrasChange(updated)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(stringResource(R.string.extra_value_label)) },
+                                isError = invalidMessage != null,
+                                supportingText = invalidMessage?.let { msg -> { Text(msg) } },
+                                singleLine = true
+                            )
+                        }
                     }
                 }
             }
@@ -859,6 +926,7 @@ private fun HistoryAndFavoritesTab(
 ) {
     val context = LocalContext.current
     var filterName by rememberSaveable { mutableStateOf(RecordFilter.ALL.name) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
     val selectedFilter = remember(filterName) {
         RecordFilter.entries.firstOrNull { it.name == filterName } ?: RecordFilter.ALL
     }
@@ -871,6 +939,32 @@ private fun HistoryAndFavoritesTab(
             RecordFilter.FAVORITES -> records.filter { it.isFavorite }
             RecordFilter.HISTORY -> records.filterNot { it.isFavorite }
         }
+    }
+
+    if (showClearHistoryDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearHistoryDialog = false },
+            title = { Text(stringResource(R.string.intentlab_dialog_clear_history_title)) },
+            text = { Text(stringResource(R.string.intentlab_dialog_clear_history_body, historyCount)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearHistoryDialog = false
+                        onClearHistory()
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_clear_history),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearHistoryDialog = false }) {
+                    Text(stringResource(R.string.intentlab_action_cancel))
+                }
+            }
+        )
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -903,7 +997,7 @@ private fun HistoryAndFavoritesTab(
                 )
             }
             if (historyCount > 0) {
-                TextButton(onClick = onClearHistory) {
+                TextButton(onClick = { showClearHistoryDialog = true }) {
                     Text(stringResource(R.string.action_clear_history))
                 }
             }

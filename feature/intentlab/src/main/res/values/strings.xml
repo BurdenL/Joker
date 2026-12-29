@@ -68,6 +68,8 @@
     <string name="filter_records_favorites">Favorites (%1$d)</string>
     <string name="filter_records_history">History (%1$d)</string>
     <string name="action_clear_history">Clear History</string>
+    <string name="intentlab_dialog_clear_history_title">Clear History?</string>
+    <string name="intentlab_dialog_clear_history_body">Remove all %1$d non-favorite history entries? Favorites will be kept.</string>
     <string name="toast_history_cleared">History cleared</string>
     <string name="records_empty">No saved or recent intents yet.</string>
     <string name="record_badge_favorite">Favorite</string>
