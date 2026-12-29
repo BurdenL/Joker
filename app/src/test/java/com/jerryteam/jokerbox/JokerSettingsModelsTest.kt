@@ -2,9 +2,12 @@ package com.jerryteam.jokerbox
 
 import com.jerryteam.jokerbox.settings.AppLanguage
 import com.jerryteam.jokerbox.settings.DashboardLayout
+import com.jerryteam.jokerbox.settings.JokerRecentTools
 import com.jerryteam.jokerbox.settings.JokerSettingsFormatters
+import com.jerryteam.jokerbox.settings.JokerSettingsState
 import com.jerryteam.jokerbox.settings.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,5 +49,25 @@ class JokerSettingsModelsTest {
         assertEquals("0A:FF:10", JokerSettingsFormatters.formatColonHex(byteArrayOf(0x0A, 0xFF.toByte(), 0x10)))
         assertEquals("-", JokerSettingsFormatters.formatTimestamp(0L))
         assertTrue(JokerSettingsFormatters.formatTimestamp(1_700_000_000_000L).matches(Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}")))
+    }
+
+    @Test
+    fun recentTools_recordsDeduplicatesAndCapsOrder() {
+        assertFalse(JokerSettingsState().dynamicColor)
+
+        var list = emptyList<String>()
+        list = JokerRecentTools.record(list, "nettest")
+        list = JokerRecentTools.record(list, "devcodec")
+        list = JokerRecentTools.record(list, "deviceinfo")
+        list = JokerRecentTools.record(list, "nettest")
+        assertEquals(listOf("nettest", "deviceinfo", "devcodec"), list)
+
+        list = JokerRecentTools.record(list, "lanbridge")
+        list = JokerRecentTools.record(list, "appinspector")
+        assertEquals(listOf("appinspector", "lanbridge", "nettest", "deviceinfo"), list)
+
+        val raw = JokerRecentTools.serialize(list)
+        assertEquals(list, JokerRecentTools.parse(raw))
+        assertEquals(emptyList<String>(), JokerRecentTools.parse("  "))
     }
 }

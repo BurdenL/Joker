@@ -1,7 +1,9 @@
 package com.jerryteam.jokerbox
 
 import com.jerryteam.jokerbox.ui.JokerTool
+import com.jerryteam.jokerbox.ui.ToolCategory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,5 +35,25 @@ class JokerToolRegistryTest {
 
         val none = JokerTool.filter("nonexistent-xyz", { it.name }, { "" })
         assertTrue(none.isEmpty())
+    }
+
+    @Test
+    fun filter_respectsCategoriesAndById() {
+        val network = JokerTool.filter("", { it.name }, { "" }, ToolCategory.NETWORK)
+        assertEquals(listOf(JokerTool.NET_TEST, JokerTool.LAN_BRIDGE), network)
+
+        val device = JokerTool.filter("", { it.name }, { "" }, ToolCategory.DEVICE)
+        assertEquals(4, device.size)
+
+        val debug = JokerTool.filter("", { it.name }, { "" }, ToolCategory.DEBUG)
+        assertEquals(5, debug.size)
+
+        assertEquals(11, network.size + device.size + debug.size)
+
+        val crossFiltered = JokerTool.filter("jwt", { it.name }, { "" }, ToolCategory.NETWORK)
+        assertTrue(crossFiltered.isEmpty())
+
+        assertEquals(JokerTool.DEV_CODEC, JokerTool.byId("devcodec"))
+        assertNull(JokerTool.byId("unknown"))
     }
 }

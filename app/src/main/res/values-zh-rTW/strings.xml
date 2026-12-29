@@ -3,6 +3,13 @@
     <string name="joker_subtitle">Android 除錯與測試工具箱（%1$d 項）</string>
     <string name="joker_search_hint">搜尋工具（如 Ping、GAID、簽章、JWT）</string>
     <string name="joker_empty_search">找不到符合的工具</string>
+    <string name="joker_reset_filters">重設篩選</string>
+    <string name="joker_action_toggle_layout">切換版面</string>
+    <string name="joker_category_all">全部</string>
+    <string name="joker_category_device">裝置檢測</string>
+    <string name="joker_category_network">網路傳輸</string>
+    <string name="joker_category_debug">開發除錯</string>
+    <string name="joker_recent_title">最近使用</string>
     <string name="joker_lanbridge_running_banner">區域網路快傳執行中：%1$s</string>
     <string name="joker_lanbridge_action_open">開啟</string>
     <string name="joker_lanbridge_action_stop">停止</string>
@@ -53,7 +60,9 @@
     <string name="joker_theme_light">淺色</string>
     <string name="joker_theme_dark">深色</string>
     <string name="joker_settings_dynamic_color">動態配色 (Material You)</string>
-    <string name="joker_settings_dynamic_color_desc">在 Android 12+ 上跟隨系統桌布色彩</string>
+    <string name="joker_settings_dynamic_color_desc">開啟後在 Android 12+ 上以系統桌布色覆蓋應用主題色</string>
+    <string name="joker_settings_palette_label">應用主題配色</string>
+    <string name="joker_settings_palette_desc">取色自 Joker盒子 圖示：靛藍、青藍、暖金與珊瑚粉</string>
     <string name="joker_settings_layout">首頁卡片欄數</string>
     <string name="joker_layout_two_columns">雙欄網格</string>
     <string name="joker_layout_one_column">單欄清單</string>
@@ -80,6 +89,7 @@
     <string name="joker_about_version_badge">v%1$s (%2$d)</string>
     <string name="joker_about_copy_info">複製</string>
     <string name="joker_about_section_app_info">應用程式資訊</string>
+    <string name="joker_about_tap_to_copy">點擊任意項目即可複製</string>
     <string name="joker_about_package_name">套件名稱</string>
     <string name="joker_about_version_name">版本名稱</string>
     <string name="joker_about_version_code">版本代碼 (VersionCode)</string>

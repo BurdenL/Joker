@@ -3,6 +3,13 @@
     <string name="joker_subtitle">Android Debug &amp; Utility Toolbox (%1$d)</string>
     <string name="joker_search_hint">Search tools (e.g. Ping, GAID, SHA, JWT)</string>
     <string name="joker_empty_search">No matching tools found</string>
+    <string name="joker_reset_filters">Reset filters</string>
+    <string name="joker_action_toggle_layout">Switch layout</string>
+    <string name="joker_category_all">All</string>
+    <string name="joker_category_device">Device</string>
+    <string name="joker_category_network">Network</string>
+    <string name="joker_category_debug">Dev &amp; Debug</string>
+    <string name="joker_recent_title">Recent</string>
     <string name="joker_lanbridge_running_banner">LAN Bridge active: %1$s</string>
     <string name="joker_lanbridge_action_open">Open</string>
     <string name="joker_lanbridge_action_stop">Stop</string>
@@ -53,7 +60,9 @@
     <string name="joker_theme_light">Light</string>
     <string name="joker_theme_dark">Dark</string>
     <string name="joker_settings_dynamic_color">Dynamic Color (Material You)</string>
-    <string name="joker_settings_dynamic_color_desc">Match system wallpaper colors on Android 12+</string>
+    <string name="joker_settings_dynamic_color_desc">Override brand colors with system wallpaper on Android 12+</string>
+    <string name="joker_settings_palette_label">Brand Theme Palette</string>
+    <string name="joker_settings_palette_desc">Inspired by the JokerBox icon: Indigo, Cyan, Gold &amp; Coral</string>
     <string name="joker_settings_layout">Dashboard Columns</string>
     <string name="joker_layout_two_columns">2 Columns</string>
     <string name="joker_layout_one_column">1 Column</string>
@@ -80,6 +89,7 @@
     <string name="joker_about_version_badge">v%1$s (%2$d)</string>
     <string name="joker_about_copy_info">Copy</string>
     <string name="joker_about_section_app_info">Application Info</string>
+    <string name="joker_about_tap_to_copy">Tap any row to copy</string>
     <string name="joker_about_package_name">Package Name</string>
     <string name="joker_about_version_name">Version Name</string>
     <string name="joker_about_version_code">Version Code</string>

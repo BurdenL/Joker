@@ -47,10 +47,32 @@ enum class AppLanguage(val tag: String) {
 
 data class JokerSettingsState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
+    val dynamicColor: Boolean = false,
     val dashboardLayout: DashboardLayout = DashboardLayout.TWO_COLUMNS,
-    val appLanguage: AppLanguage = AppLanguage.SYSTEM
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val recentToolIds: List<String> = emptyList()
 )
+
+object JokerRecentTools {
+    const val MAX_ITEMS = 4
+
+    fun record(current: List<String>, toolId: String, maxSize: Int = MAX_ITEMS): List<String> {
+        if (toolId.isBlank() || maxSize <= 0) return emptyList()
+        return (listOf(toolId) + current.filterNot { it == toolId }).take(maxSize)
+    }
+
+    fun parse(raw: String?): List<String> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .take(MAX_ITEMS)
+    }
+
+    fun serialize(ids: List<String>): String =
+        ids.filter { it.isNotBlank() }.distinct().take(MAX_ITEMS).joinToString(",")
+}
 
 data class JokerAppInfo(
     val packageName: String,

@@ -7,9 +7,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,20 +20,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,6 +60,12 @@ import com.jerryteam.jokerbox.core.ui.JokerBackButton
 import com.jerryteam.jokerbox.settings.JokerAppInfo
 import com.jerryteam.jokerbox.settings.JokerAppInfoProvider
 import com.jerryteam.jokerbox.settings.JokerSettingsFormatters
+import com.jerryteam.jokerbox.ui.theme.JokerBlueEnd
+import com.jerryteam.jokerbox.ui.theme.JokerCoral
+import com.jerryteam.jokerbox.ui.theme.JokerCyan
+import com.jerryteam.jokerbox.ui.theme.JokerGold
+import com.jerryteam.jokerbox.ui.theme.JokerIndigoMid
+import com.jerryteam.jokerbox.ui.theme.JokerIndigoStart
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,9 +81,18 @@ fun JokerAboutScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.joker_about_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
+                title = {
+                    Text(
+                        text = stringResource(R.string.joker_about_title),
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     JokerBackButton(onClick = onBack)
                 },
@@ -99,49 +123,103 @@ fun JokerAboutScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // App Identity Header
+            // Branded Hero Identity Header matching launcher icon gradient
             item {
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                val heroGradient = Brush.linearGradient(
+                    colors = listOf(JokerIndigoStart, JokerIndigoMid, JokerBlueEnd),
+                    start = Offset.Zero,
+                    end = Offset(900f, 500f)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(heroGradient)
+                ) {
+                    // Subtle decorative orbs echoing the icon's 3 accent spheres
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = 18.dp, y = (-20).dp)
+                            .size(96.dp)
+                            .clip(CircleShape)
+                            .background(JokerCyan.copy(alpha = 0.16f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = (-24).dp, y = 26.dp)
+                            .size(72.dp)
+                            .clip(CircleShape)
+                            .background(JokerCoral.copy(alpha = 0.18f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = 120.dp, y = (-26).dp)
+                            .size(56.dp)
+                            .clip(CircleShape)
+                            .background(JokerGold.copy(alpha = 0.16f))
+                    )
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(20.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_launcher),
-                            contentDescription = stringResource(R.string.app_name),
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = Color.White.copy(alpha = 0.18f),
+                            border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.35f)),
+                            modifier = Modifier.size(68.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Image(
+                                    painter = painterResource(R.drawable.ic_launcher),
+                                    contentDescription = stringResource(R.string.app_name),
+                                    modifier = Modifier
+                                        .size(60.dp)
+                                        .clip(RoundedCornerShape(15.dp))
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
                             )
                             if (info != null) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.joker_about_version_badge,
-                                        info.versionName,
-                                        info.versionCode
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontFamily = FontFamily.Monospace
-                                    ),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Surface(
+                                    color = Color.White.copy(alpha = 0.2f),
+                                    shape = RoundedCornerShape(999.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.joker_about_version_badge,
+                                            info.versionName,
+                                            info.versionCode
+                                        ),
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontFamily = FontFamily.Monospace
+                                        ),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                    )
+                                }
                             }
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = stringResource(R.string.joker_about_tagline),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = Color.White.copy(alpha = 0.88f)
                             )
                         }
                     }
@@ -171,15 +249,46 @@ fun JokerAboutScreen(
                             JokerSettingsFormatters.formatTimestamp(info.lastUpdateTimeMillis)
                     )
 
-                    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = jokerCardContainerColor(),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = stringResource(R.string.joker_about_section_app_info),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(4.dp)
+                                            .height(16.dp)
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .background(JokerIndigoStart)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.joker_about_section_app_info),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(R.string.joker_about_tap_to_copy),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             rows.forEachIndexed { idx, (label, value) ->
                                 if (idx > 0) {
                                     HorizontalDivider(
@@ -214,7 +323,7 @@ fun JokerAboutScreen(
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(6.dp))
                         }
                     }
                 }
@@ -222,19 +331,38 @@ fun JokerAboutScreen(
 
             // License & Repository Card
             item {
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = jokerCardContainerColor(),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.joker_about_section_legal),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(4.dp)
+                                    .height(16.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(JokerCyan)
+                            )
+                            Text(
+                                text = stringResource(R.string.joker_about_section_legal),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
 
                         Column {
                             Text(
@@ -297,7 +425,7 @@ fun JokerAboutScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = {
                                     runCatching {
                                         context.startActivity(

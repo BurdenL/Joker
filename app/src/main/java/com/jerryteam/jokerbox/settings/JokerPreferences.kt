@@ -26,6 +26,7 @@ object JokerPreferences {
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
     private const val KEY_DASHBOARD_LAYOUT = "dashboard_layout"
     private const val KEY_APP_LANGUAGE = "app_language"
+    private const val KEY_RECENT_TOOLS = "recent_tools"
 
     private val _state = MutableStateFlow(JokerSettingsState())
     val state: StateFlow<JokerSettingsState> = _state.asStateFlow()
@@ -42,9 +43,10 @@ object JokerPreferences {
         if (!initialized) {
             _state.value = JokerSettingsState(
                 themeMode = ThemeMode.fromStorage(prefs.getString(KEY_THEME_MODE, null)),
-                dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, true),
+                dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, false),
                 dashboardLayout = DashboardLayout.fromStorage(prefs.getString(KEY_DASHBOARD_LAYOUT, null)),
-                appLanguage = lang
+                appLanguage = lang,
+                recentToolIds = JokerRecentTools.parse(prefs.getString(KEY_RECENT_TOOLS, null))
             )
             initialized = true
         } else if (_state.value.appLanguage != lang) {
@@ -66,6 +68,13 @@ object JokerPreferences {
     fun setDashboardLayout(context: Context, layout: DashboardLayout) {
         prefs(context).edit().putString(KEY_DASHBOARD_LAYOUT, layout.storageValue).apply()
         _state.value = _state.value.copy(dashboardLayout = layout)
+    }
+
+    fun recordToolUsed(context: Context, toolId: String) {
+        val updated = JokerRecentTools.record(_state.value.recentToolIds, toolId)
+        if (updated == _state.value.recentToolIds) return
+        prefs(context).edit().putString(KEY_RECENT_TOOLS, JokerRecentTools.serialize(updated)).apply()
+        _state.value = _state.value.copy(recentToolIds = updated)
     }
 
     fun setAppLanguage(context: Context, language: AppLanguage) {
