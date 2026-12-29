@@ -9,12 +9,28 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
 import com.jerryteam.appinspector.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
 object AppInspectorRepository {
+
+    private fun computeTotalApkSizeBytes(appInfo: ApplicationInfo, fallback: Long = 0L): Long {
+        var total = 0L
+        val baseDir = appInfo.sourceDir.orEmpty()
+        if (baseDir.isNotBlank()) {
+            total += runCatching { File(baseDir).length() }.getOrDefault(0L)
+        }
+        appInfo.splitSourceDirs?.forEach { splitPath ->
+            if (!splitPath.isNullOrBlank()) {
+                total += runCatching { File(splitPath).length() }.getOrDefault(0L)
+            }
+        }
+        return if (total > 0L) total else fallback
+    }
 
     suspend fun loadInstalledApps(context: Context): List<AppSummary> = withContext(Dispatchers.IO) {
         val pm = context.packageManager
@@ -26,11 +42,7 @@ object AppInspectorRepository {
                 ?.takeIf { it.isNotBlank() }
                 ?: pkgInfo.packageName
             val sourceDir = appInfo.sourceDir.orEmpty()
-            val apkSize = if (sourceDir.isNotBlank()) {
-                runCatching { File(sourceDir).length() }.getOrDefault(0L)
-            } else {
-                0L
-            }
+            val apkSize = computeTotalApkSizeBytes(appInfo)
             val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
             AppSummary(
                 packageName = pkgInfo.packageName,
@@ -105,11 +117,7 @@ object AppInspectorRepository {
             val appInfo = baseInfo.applicationInfo
             val refreshedSummary = if (appInfo != null) {
                 val sourceDir = appInfo.sourceDir.orEmpty()
-                val apkSize = if (sourceDir.isNotBlank()) {
-                    runCatching { File(sourceDir).length() }.getOrDefault(summary.apkSizeBytes)
-                } else {
-                    summary.apkSizeBytes
-                }
+                val apkSize = computeTotalApkSizeBytes(appInfo, fallback = summary.apkSizeBytes)
                 summary.copy(
                     versionName = baseInfo.versionName.orEmpty(),
                     versionCode = getVersionCodeCompat(baseInfo),
@@ -145,7 +153,8 @@ object AppInspectorRepository {
             val sourceFile = File(sourcePath)
             if (!sourceFile.exists() || !sourceFile.canRead()) return@withContext null
 
-            runCatching {
+            var targetFile: File? = null
+            try {
                 val shareDir = File(context.cacheDir, "shared_apks")
                 if (!shareDir.exists()) {
                     shareDir.mkdirs()
@@ -157,18 +166,34 @@ object AppInspectorRepository {
                 val safeVer = AppInspectorFormatters.sanitizeFileNameSegment(
                     summary.versionName.ifBlank { summary.versionCode.toString() }
                 )
-                val targetFile = File(shareDir, "$safePkg-v$safeVer.apk")
+                val outFile = File(shareDir, "$safePkg-v$safeVer.apk")
+                targetFile = outFile
+
+                val buffer = ByteArray(64 * 1024)
                 sourceFile.inputStream().use { input ->
-                    targetFile.outputStream().use { output ->
-                        input.copyTo(output)
+                    outFile.outputStream().use { output ->
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            output.write(buffer, 0, read)
+                        }
+                        output.flush()
                     }
                 }
+                coroutineContext.ensureActive()
                 FileProvider.getUriForFile(
                     context,
                     "${context.packageName}.fileprovider",
-                    targetFile
+                    outFile
                 )
-            }.getOrNull()
+            } catch (ce: CancellationException) {
+                targetFile?.delete()
+                throw ce
+            } catch (_: Exception) {
+                targetFile?.delete()
+                null
+            }
         }
 
     fun buildFullReport(context: Context, detail: AppDetail): String {

@@ -62,6 +62,7 @@ import com.jerryteam.appinspector.inspector.AppInspectorFormatters
 import com.jerryteam.appinspector.inspector.AppInspectorRepository
 import com.jerryteam.appinspector.inspector.AppSummary
 import com.jerryteam.appinspector.inspector.SignatureFingerprint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 @Composable
@@ -77,47 +78,84 @@ fun AppInspectorScreen(onBack: (() -> Unit)? = null) {
         AppFilter.entries.firstOrNull { it.name == selectedFilterName } ?: AppFilter.ALL
     }
 
+    var selectedPackageName by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedSummary by remember { mutableStateOf<AppSummary?>(null) }
     var selectedDetail by remember { mutableStateOf<AppDetail?>(null) }
     var isLoadingDetail by remember { mutableStateOf(false) }
+    var detailJob by remember { mutableStateOf<Job?>(null) }
+
+    fun closeDetail() {
+        detailJob?.cancel()
+        detailJob = null
+        selectedPackageName = null
+        selectedSummary = null
+        selectedDetail = null
+        isLoadingDetail = false
+    }
+
+    fun openDetail(summary: AppSummary) {
+        detailJob?.cancel()
+        selectedPackageName = summary.packageName
+        selectedSummary = summary
+        selectedDetail = null
+        isLoadingDetail = true
+        val job = scope.launch {
+            try {
+                val loaded = AppInspectorRepository.loadAppDetail(context, summary)
+                if (selectedPackageName == summary.packageName) {
+                    selectedDetail = loaded
+                }
+            } finally {
+                if (selectedPackageName == summary.packageName) {
+                    isLoadingDetail = false
+                }
+            }
+        }
+        detailJob = job
+    }
 
     fun reloadApps() {
         scope.launch {
             isLoadingApps = true
-            allApps = AppInspectorRepository.loadInstalledApps(context)
-            isLoadingApps = false
-        }
-    }
-
-    fun openDetail(summary: AppSummary) {
-        selectedSummary = summary
-        selectedDetail = null
-        isLoadingDetail = true
-        scope.launch {
-            selectedDetail = AppInspectorRepository.loadAppDetail(context, summary)
-            isLoadingDetail = false
+            try {
+                allApps = AppInspectorRepository.loadInstalledApps(context)
+            } finally {
+                isLoadingApps = false
+            }
         }
     }
 
     LaunchedEffect(Unit) {
-        allApps = AppInspectorRepository.loadInstalledApps(context)
-        isLoadingApps = false
+        isLoadingApps = true
+        try {
+            allApps = AppInspectorRepository.loadInstalledApps(context)
+        } finally {
+            isLoadingApps = false
+        }
+    }
+
+    // Restore selected app detail after configuration change (e.g. rotation)
+    LaunchedEffect(allApps, selectedPackageName) {
+        val targetPkg = selectedPackageName ?: return@LaunchedEffect
+        if (selectedSummary?.packageName == targetPkg) return@LaunchedEffect
+        val matched = allApps.firstOrNull { it.packageName == targetPkg }
+        if (matched != null) {
+            openDetail(matched)
+        } else if (!isLoadingApps && allApps.isNotEmpty()) {
+            selectedPackageName = null
+        }
     }
 
     val currentSummary = selectedSummary
     if (currentSummary != null) {
         BackHandler {
-            selectedSummary = null
-            selectedDetail = null
+            closeDetail()
         }
         AppDetailScreen(
             summary = currentSummary,
             detail = selectedDetail,
             isLoading = isLoadingDetail,
-            onBack = {
-                selectedSummary = null
-                selectedDetail = null
-            },
+            onBack = { closeDetail() },
             onRefresh = { openDetail(currentSummary) }
         )
     } else {
@@ -455,11 +493,14 @@ private fun AppDetailScreen(
                                     if (!isExportingApk) {
                                         isExportingApk = true
                                         scope.launch {
-                                            val uri = AppInspectorRepository.prepareApkForSharing(
-                                                context,
-                                                detail.summary
-                                            )
-                                            isExportingApk = false
+                                            val uri = try {
+                                                AppInspectorRepository.prepareApkForSharing(
+                                                    context,
+                                                    detail.summary
+                                                )
+                                            } finally {
+                                                isExportingApk = false
+                                            }
                                             if (uri == null) {
                                                 Toast.makeText(
                                                     context,
