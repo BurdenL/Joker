@@ -1,7 +1,10 @@
 package com.jerryteam.nettest.engine
 
+import android.os.Build
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -48,9 +51,23 @@ sealed class HttpProbeResult {
 
 object ConnectivityProber {
 
+    private fun destroyProcessCompat(process: Process?) {
+        if (process == null) return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                process.destroyForcibly()
+            } else {
+                process.destroy()
+            }
+        }
+    }
+
     suspend fun runPing(host: String, count: Int = 4): PingResult = withContext(Dispatchers.IO) {
         val safeCount = count.coerceIn(1, 10)
         var process: Process? = null
+        val cancelHandle = coroutineContext.job.invokeOnCompletion { cause ->
+            if (cause != null) destroyProcessCompat(process)
+        }
         try {
             process = ProcessBuilder(
                 "/system/bin/ping",
@@ -61,10 +78,13 @@ object ConnectivityProber {
                 .redirectErrorStream(true)
                 .start()
 
+            coroutineContext.ensureActive()
+
             val output = buildString {
                 BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
                     var line = reader.readLine()
                     while (line != null) {
+                        coroutineContext.ensureActive()
                         appendLine(line)
                         line = reader.readLine()
                     }
@@ -72,6 +92,8 @@ object ConnectivityProber {
             }.trim()
 
             process.waitFor()
+            coroutineContext.ensureActive()
+
             if (output.isBlank()) {
                 PingResult.Failure("No output from ping")
             } else {
@@ -79,12 +101,14 @@ object ConnectivityProber {
                 PingResult.Success(host = host, stats = stats, rawOutput = output)
             }
         } catch (e: CancellationException) {
-            process?.destroyForcibly()
+            destroyProcessCompat(process)
             throw e
         } catch (e: Exception) {
+            coroutineContext.ensureActive()
             PingResult.Failure(e.message ?: e.javaClass.simpleName)
         } finally {
-            process?.destroy()
+            cancelHandle.dispose()
+            destroyProcessCompat(process)
         }
     }
 
@@ -95,6 +119,9 @@ object ConnectivityProber {
     ): TcpProbeResult = withContext(Dispatchers.IO) {
         val target = "$host:$port"
         val socket = Socket()
+        val cancelHandle = coroutineContext.job.invokeOnCompletion { cause ->
+            if (cause != null) runCatching { socket.close() }
+        }
         try {
             val startNanos = System.nanoTime()
             socket.connect(InetSocketAddress(host, port), timeoutMs)
@@ -103,8 +130,10 @@ object ConnectivityProber {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            coroutineContext.ensureActive()
             TcpProbeResult.Failure(target = target, message = e.message ?: e.javaClass.simpleName)
         } finally {
+            cancelHandle.dispose()
             runCatching { socket.close() }
         }
     }
@@ -114,6 +143,9 @@ object ConnectivityProber {
         timeoutMs: Int = 10_000
     ): HttpProbeResult = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
+        val cancelHandle = coroutineContext.job.invokeOnCompletion { cause ->
+            if (cause != null) runCatching { connection?.disconnect() }
+        }
         try {
             val startNanos = System.nanoTime()
             connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
@@ -138,6 +170,7 @@ object ConnectivityProber {
                     val buffer = ByteArray(8192)
                     var readTotal = 0
                     while (readTotal < 65_536) {
+                        coroutineContext.ensureActive()
                         val n = input.read(buffer)
                         if (n <= 0) break
                         readTotal += n
@@ -158,8 +191,10 @@ object ConnectivityProber {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            coroutineContext.ensureActive()
             HttpProbeResult.Failure(e.message ?: e.javaClass.simpleName)
         } finally {
+            cancelHandle.dispose()
             connection?.disconnect()
         }
     }

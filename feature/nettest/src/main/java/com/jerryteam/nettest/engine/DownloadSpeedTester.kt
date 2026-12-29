@@ -3,7 +3,9 @@ package com.jerryteam.nettest.engine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
@@ -36,6 +38,9 @@ object DownloadSpeedTester {
     ): SpeedTestOutcome = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
         var lastProgress = SpeedProgress()
+        val cancelHandle = coroutineContext.job.invokeOnCompletion { cause ->
+            if (cause != null) runCatching { connection?.disconnect() }
+        }
         try {
             connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
@@ -112,19 +117,18 @@ object DownloadSpeedTester {
                 onProgress(lastProgress)
             }
 
-            if (!currentCoroutineContext().isActive) {
-                SpeedTestOutcome.Cancelled(lastProgress)
-            } else {
-                SpeedTestOutcome.Completed(lastProgress)
-            }
-        } catch (_: CancellationException) {
-            SpeedTestOutcome.Cancelled(lastProgress)
+            coroutineContext.ensureActive()
+            SpeedTestOutcome.Completed(lastProgress)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
+            coroutineContext.ensureActive()
             SpeedTestOutcome.Failed(
                 message = e.message ?: e.javaClass.simpleName,
                 lastProgress = lastProgress
             )
         } finally {
+            cancelHandle.dispose()
             connection?.disconnect()
         }
     }
