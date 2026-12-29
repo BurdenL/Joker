@@ -1,5 +1,6 @@
 package com.jerryteam.deviceinfo
 
+import com.jerryteam.deviceinfo.collector.NetworkLocaleCollector
 import com.jerryteam.deviceinfo.model.DeviceInfoFormatter
 import com.jerryteam.deviceinfo.model.DeviceInfoItem
 import com.jerryteam.deviceinfo.model.DeviceInfoSection
@@ -10,6 +11,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DeviceInfoModelsTest {
+
+    @Test
+    fun formatUtcOffset_handlesWholeAndFractionalOffsets() {
+        assertEquals("UTC+0", NetworkLocaleCollector.formatUtcOffset(0))
+        assertEquals("UTC+8", NetworkLocaleCollector.formatUtcOffset(8 * 3_600_000))
+        assertEquals("UTC-5", NetworkLocaleCollector.formatUtcOffset(-5 * 3_600_000))
+        assertEquals("UTC+05:30", NetworkLocaleCollector.formatUtcOffset((5 * 60 + 30) * 60_000))
+        assertEquals("UTC+05:45", NetworkLocaleCollector.formatUtcOffset((5 * 60 + 45) * 60_000))
+        assertEquals("UTC-03:30", NetworkLocaleCollector.formatUtcOffset(-(3 * 60 + 30) * 60_000))
+    }
 
     @Test
     fun formatBytes_handlesUnitsAndNegative() {

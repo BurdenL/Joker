@@ -63,14 +63,21 @@ fun DeviceInfoScreen(onBack: (() -> Unit)? = null) {
     fun reload() {
         scope.launch {
             isLoading = true
-            snapshot = DeviceInfoRepository.collectAll(context)
-            isLoading = false
+            try {
+                snapshot = DeviceInfoRepository.collectAll(context)
+            } finally {
+                isLoading = false
+            }
         }
     }
 
     LaunchedEffect(Unit) {
-        snapshot = DeviceInfoRepository.collectAll(context)
-        isLoading = false
+        isLoading = true
+        try {
+            snapshot = DeviceInfoRepository.collectAll(context)
+        } finally {
+            isLoading = false
+        }
     }
 
     Scaffold(

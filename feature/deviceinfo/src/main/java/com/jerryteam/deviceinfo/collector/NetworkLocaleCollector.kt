@@ -124,12 +124,7 @@ object NetworkLocaleCollector {
     private fun collectLocaleAndTimeZone(context: Context): List<DeviceInfoItem> {
         val locale = Locale.getDefault()
         val tz = TimeZone.getDefault()
-        val offsetHours = tz.rawOffset / 3_600_000.0
-        val offsetStr = if (offsetHours == offsetHours.toInt().toDouble()) {
-            String.format(Locale.US, "UTC%+d", offsetHours.toInt())
-        } else {
-            String.format(Locale.US, "UTC%+.1f", offsetHours)
-        }
+        val offsetStr = formatUtcOffset(tz.getOffset(System.currentTimeMillis()))
         return listOf(
             DeviceInfoItem(
                 context.getString(R.string.label_system_locale),
@@ -140,5 +135,18 @@ object NetworkLocaleCollector {
                 "${tz.id} ($offsetStr)"
             )
         )
+    }
+
+    internal fun formatUtcOffset(offsetMillis: Int): String {
+        val totalMinutes = offsetMillis / 60_000
+        val sign = if (totalMinutes < 0) "-" else "+"
+        val absMinutes = kotlin.math.abs(totalMinutes)
+        val hours = absMinutes / 60
+        val minutes = absMinutes % 60
+        return if (minutes == 0) {
+            "UTC$sign$hours"
+        } else {
+            String.format(Locale.US, "UTC%s%02d:%02d", sign, hours, minutes)
+        }
     }
 }
