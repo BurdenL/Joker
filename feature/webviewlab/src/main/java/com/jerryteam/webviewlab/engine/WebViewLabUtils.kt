@@ -137,6 +137,11 @@ class ConsoleLogBuffer(
     fun formatAll(): String = deque.joinToString("\n") { it.formatLine() }
 }
 
+object WebViewLabRuntime {
+    @Volatile
+    var remoteDebugEnabled: Boolean = false
+}
+
 object WebViewLabUtils {
 
     const val DEFAULT_START_URL = "https://example.com"
@@ -150,7 +155,7 @@ object WebViewLabUtils {
     )
 
     private val SCHEME_PREFIX_REGEX = Regex("^([A-Za-z][A-Za-z0-9+.-]*):(.*)$", RegexOption.DOT_MATCHES_ALL)
-    private val HOST_PORT_PATTERN = Regex("^[A-Za-z0-9.-]+:\\d{1,5}(/.*)?$")
+    private val HOST_PORT_PATTERN = Regex("^[A-Za-z0-9.-]+:\\d{1,5}([/?#].*)?$")
 
     fun normalizeAndValidateUrl(rawInput: String): UrlValidationResult {
         val trimmed = rawInput.trim()
@@ -230,17 +235,55 @@ object WebViewLabUtils {
                 val ch = inner[i]
                 if (ch == '\\' && i + 1 < inner.length) {
                     when (val next = inner[i + 1]) {
-                        '"' -> sb.append('"')
-                        '\\' -> sb.append('\\')
-                        'n' -> sb.append('\n')
-                        'r' -> sb.append('\r')
-                        't' -> sb.append('\t')
+                        '"' -> {
+                            sb.append('"')
+                            i += 2
+                        }
+                        '\\' -> {
+                            sb.append('\\')
+                            i += 2
+                        }
+                        '/' -> {
+                            sb.append('/')
+                            i += 2
+                        }
+                        'b' -> {
+                            sb.append('\b')
+                            i += 2
+                        }
+                        'f' -> {
+                            sb.append('\u000C')
+                            i += 2
+                        }
+                        'n' -> {
+                            sb.append('\n')
+                            i += 2
+                        }
+                        'r' -> {
+                            sb.append('\r')
+                            i += 2
+                        }
+                        't' -> {
+                            sb.append('\t')
+                            i += 2
+                        }
+                        'u' -> {
+                            val hex = if (i + 6 <= inner.length) inner.substring(i + 2, i + 6) else null
+                            val codeUnit = hex?.toIntOrNull(16)
+                            if (codeUnit != null) {
+                                sb.append(codeUnit.toChar())
+                                i += 6
+                            } else {
+                                sb.append("\\u")
+                                i += 2
+                            }
+                        }
                         else -> {
                             sb.append('\\')
                             sb.append(next)
+                            i += 2
                         }
                     }
-                    i += 2
                 } else {
                     sb.append(ch)
                     i++

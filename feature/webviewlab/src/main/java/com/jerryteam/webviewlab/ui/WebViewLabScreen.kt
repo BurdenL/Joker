@@ -90,6 +90,7 @@ import com.jerryteam.webviewlab.engine.ConsoleLogEntry
 import com.jerryteam.webviewlab.engine.ConsoleLogLevel
 import com.jerryteam.webviewlab.engine.UrlValidationResult
 import com.jerryteam.webviewlab.engine.UserAgentPreset
+import com.jerryteam.webviewlab.engine.WebViewLabRuntime
 import com.jerryteam.webviewlab.engine.WebViewLabUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,7 +113,7 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
     var customUaText by rememberSaveable { mutableStateOf("") }
     var showUaDialog by remember { mutableStateOf(false) }
 
-    var remoteDebugEnabled by rememberSaveable { mutableStateOf(false) }
+    var remoteDebugEnabled by remember { mutableStateOf(WebViewLabRuntime.remoteDebugEnabled) }
 
     var consoleOpen by rememberSaveable { mutableStateOf(false) }
     var errorsOnly by rememberSaveable { mutableStateOf(false) }
@@ -398,6 +399,7 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                     onClick = {
                         val next = !remoteDebugEnabled
                         remoteDebugEnabled = next
+                        WebViewLabRuntime.remoteDebugEnabled = next
                         WebView.setWebContentsDebuggingEnabled(next)
                         Toast.makeText(
                             context,

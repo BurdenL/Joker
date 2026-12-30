@@ -27,6 +27,14 @@ class WebViewLabUtilsTest {
             WebViewLabUtils.normalizeAndValidateUrl("192.168.1.10:8080/debug")
         )
         assertEquals(
+            UrlValidationResult.Allowed("https://localhost:3000?debug=1"),
+            WebViewLabUtils.normalizeAndValidateUrl("localhost:3000?debug=1")
+        )
+        assertEquals(
+            UrlValidationResult.Allowed("https://localhost:3000#panel"),
+            WebViewLabUtils.normalizeAndValidateUrl("localhost:3000#panel")
+        )
+        assertEquals(
             UrlValidationResult.Allowed("http://192.168.1.1:8080"),
             WebViewLabUtils.normalizeAndValidateUrl("http://192.168.1.1:8080")
         )
@@ -144,5 +152,6 @@ class WebViewLabUtilsTest {
         assertEquals("42", WebViewLabUtils.formatJsEvaluationResult("42"))
         assertEquals("Example Domain", WebViewLabUtils.formatJsEvaluationResult("\"Example Domain\""))
         assertEquals("line1\n\"quoted\"", WebViewLabUtils.formatJsEvaluationResult("\"line1\\n\\\"quoted\\\"\""))
+        assertEquals("<div>a/b</div>", WebViewLabUtils.formatJsEvaluationResult("\"\\u003Cdiv\\u003Ea\\/b\\u003C\\/div\\u003E\""))
     }
 }
