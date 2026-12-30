@@ -57,6 +57,9 @@
     <string name="displayj_apply_wallpaper_done">桌布已更新</string>
     <string name="displayj_apply_notif_done">常駐通知已更新</string>
     <string name="displayj_apply_notif_denied">未授予通知權限，無法顯示常駐通知</string>
+    <string name="displayj_apply_notif_only_wallpaper_failed">通知已更新，但桌布更新失敗：%1$s</string>
+    <string name="displayj_notif_disabled_hint">系統設定中已停用本應用程式通知，常駐標籤將無法顯示。</string>
+    <string name="displayj_open_notif_settings">開啟通知設定</string>
 
     <!-- Notification actions -->
     <string name="displayj_notif_action_copy_label">複製標籤</string>
@@ -66,6 +69,8 @@
 
     <!-- ADB batch automation -->
     <string name="displayj_section_adb">ADB 批次設標指令</string>
+    <string name="displayj_adb_receiver_toggle">允許 ADB 廣播遠端更新標籤</string>
+    <string name="displayj_adb_receiver_desc">基於安全考量預設關閉，僅於需要透過 ADB 批次設標的測試機上開啟。</string>
     <string name="displayj_adb_desc">可於電腦端批次為多台測試機寫入標籤；支援附加參數 --ez append_model / append_os / append_ip / append_gaid true 自動擷取裝置資訊。</string>
     <string name="displayj_adb_copy_set">複製設標指令</string>
     <string name="displayj_adb_copy_clear">複製清除指令</string>

@@ -57,6 +57,9 @@
     <string name="displayj_apply_wallpaper_done">Wallpaper updated</string>
     <string name="displayj_apply_notif_done">Ongoing notification updated</string>
     <string name="displayj_apply_notif_denied">Notification permission denied</string>
+    <string name="displayj_apply_notif_only_wallpaper_failed">Notification updated, but wallpaper failed: %1$s</string>
+    <string name="displayj_notif_disabled_hint">Notifications are disabled for this app in system settings.</string>
+    <string name="displayj_open_notif_settings">Open Notification Settings</string>
 
     <!-- Notification actions -->
     <string name="displayj_notif_action_copy_label">Copy Label</string>
@@ -66,6 +69,8 @@
 
     <!-- ADB batch automation -->
     <string name="displayj_section_adb">Batch Automation (ADB)</string>
+    <string name="displayj_adb_receiver_toggle">Allow ADB Broadcast Updates</string>
+    <string name="displayj_adb_receiver_desc">Disabled by default for security. Enable only on test devices you control via ADB.</string>
     <string name="displayj_adb_desc">Run from a host computer to label multiple test devices at once. Supports --ez append_model / append_os / append_ip / append_gaid true.</string>
     <string name="displayj_adb_copy_set">Copy Set Command</string>
     <string name="displayj_adb_copy_clear">Copy Clear</string>

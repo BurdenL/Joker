@@ -7,7 +7,7 @@ import java.io.IOException
 
 /**
  * Single entry point that applies a [LabelConfig] to wallpaper and/or ongoing notification,
- * shared by the UI, [BootCompletedReceiver], and [LabelCommandReceiver].
+ * shared by the UI and [LabelCommandReceiver].
  */
 object LabelApplier {
 
@@ -15,7 +15,8 @@ object LabelApplier {
         data class Success(
             val wallpaperApplied: Boolean,
             val notificationShown: Boolean,
-            val notificationPermissionDenied: Boolean
+            val notificationPermissionDenied: Boolean,
+            val wallpaperError: String? = null
         ) : ApplyResult()
 
         data class Failure(val message: String) : ApplyResult()
@@ -37,33 +38,38 @@ object LabelApplier {
         }
 
         var wallpaperApplied = false
+        var wallpaperError: String? = null
         if (clean.applyWallpaper) {
             val bitmap = try {
                 LabelImageGenerator.generate(appContext, clean)
             } catch (e: OutOfMemoryError) {
-                return ApplyResult.Failure(e.message ?: "OutOfMemoryError")
+                wallpaperError = e.message ?: "OutOfMemoryError"
+                null
             } catch (e: Exception) {
-                return ApplyResult.Failure(e.message ?: e.javaClass.simpleName)
+                wallpaperError = e.message ?: e.javaClass.simpleName
+                null
             }
 
-            try {
-                WallpaperApplier.apply(appContext, bitmap, clean.wallpaperTarget)
-                wallpaperApplied = true
-            } catch (e: IOException) {
-                return ApplyResult.Failure(e.message ?: "IOException")
-            } catch (e: SecurityException) {
-                return ApplyResult.Failure(e.message ?: "SecurityException")
-            } catch (e: Exception) {
-                return ApplyResult.Failure(e.message ?: e.javaClass.simpleName)
-            } finally {
-                if (!bitmap.isRecycled) {
-                    bitmap.recycle()
+            if (bitmap != null) {
+                try {
+                    WallpaperApplier.apply(appContext, bitmap, clean.wallpaperTarget)
+                    wallpaperApplied = true
+                } catch (e: IOException) {
+                    wallpaperError = e.message ?: "IOException"
+                } catch (e: SecurityException) {
+                    wallpaperError = e.message ?: "SecurityException"
+                } catch (e: Exception) {
+                    wallpaperError = e.message ?: e.javaClass.simpleName
+                } finally {
+                    if (!bitmap.isRecycled) {
+                        bitmap.recycle()
+                    }
                 }
             }
-        }
 
-        if (persist) {
-            LabelStore.saveConfig(appContext, clean)
+            if (!wallpaperApplied && !clean.showNotification) {
+                return ApplyResult.Failure(wallpaperError ?: "Wallpaper update failed")
+            }
         }
 
         var notificationShown = false
@@ -79,10 +85,19 @@ object LabelApplier {
             LabelNotifier.cancel(appContext)
         }
 
+        if (!wallpaperApplied && !notificationShown && wallpaperError != null) {
+            return ApplyResult.Failure(wallpaperError)
+        }
+
+        if (persist) {
+            LabelStore.saveConfig(appContext, clean)
+        }
+
         return ApplyResult.Success(
             wallpaperApplied = wallpaperApplied,
             notificationShown = notificationShown,
-            notificationPermissionDenied = notificationDenied
+            notificationPermissionDenied = notificationDenied,
+            wallpaperError = wallpaperError
         )
     }
 }

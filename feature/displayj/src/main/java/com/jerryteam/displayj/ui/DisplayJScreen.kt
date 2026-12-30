@@ -4,7 +4,10 @@ import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -127,6 +130,8 @@ fun LabelScreen(modifier: Modifier = Modifier) {
     var applyWallpaper by rememberSaveable { mutableStateOf(initial.applyWallpaper) }
     var showNotification by rememberSaveable { mutableStateOf(initial.showNotification) }
     var includeQrCode by rememberSaveable { mutableStateOf(initial.includeQrCode) }
+    var adbReceiverEnabled by remember { mutableStateOf(LabelStore.isAdbReceiverEnabled(context)) }
+    var notifAllowed by remember { mutableStateOf(LabelNotifier.hasNotificationPermission(context)) }
 
     var pendingApply by remember { mutableStateOf<LabelConfig?>(null) }
     var isFetchingGaid by remember { mutableStateOf(false) }
@@ -150,15 +155,24 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             try {
                 when (val result = LabelApplier.applyAsync(context, config)) {
                     is LabelApplier.ApplyResult.Success -> {
-                        val msgRes = when {
-                            result.wallpaperApplied && result.notificationShown -> R.string.apply_success
-                            result.wallpaperApplied && result.notificationPermissionDenied -> R.string.apply_wallpaper_only
-                            result.wallpaperApplied -> R.string.displayj_apply_wallpaper_done
-                            result.notificationShown -> R.string.displayj_apply_notif_done
-                            result.notificationPermissionDenied -> R.string.displayj_apply_notif_denied
-                            else -> R.string.apply_success
+                        notifAllowed = LabelNotifier.hasNotificationPermission(context)
+                        val msg = when {
+                            result.wallpaperError != null && result.notificationShown ->
+                                context.getString(R.string.displayj_apply_notif_only_wallpaper_failed, result.wallpaperError)
+                            result.wallpaperApplied && result.notificationShown ->
+                                context.getString(R.string.apply_success)
+                            result.wallpaperApplied && result.notificationPermissionDenied ->
+                                context.getString(R.string.apply_wallpaper_only)
+                            result.wallpaperApplied ->
+                                context.getString(R.string.displayj_apply_wallpaper_done)
+                            result.notificationShown ->
+                                context.getString(R.string.displayj_apply_notif_done)
+                            result.notificationPermissionDenied ->
+                                context.getString(R.string.displayj_apply_notif_denied)
+                            else ->
+                                context.getString(R.string.apply_failed, result.wallpaperError ?: "Unknown")
                         }
-                        Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                     }
                     is LabelApplier.ApplyResult.Failure -> {
                         Toast.makeText(
@@ -177,6 +191,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
+        notifAllowed = LabelNotifier.hasNotificationPermission(context)
         pendingApply?.let { launchApply(it) }
         pendingApply = null
     }
@@ -512,8 +527,35 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                     }
                     Switch(
                         checked = showNotification,
-                        onCheckedChange = { showNotification = it }
+                        onCheckedChange = {
+                            showNotification = it
+                            notifAllowed = LabelNotifier.hasNotificationPermission(context)
+                        }
                     )
+                }
+
+                if (showNotification && !notifAllowed) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.displayj_notif_disabled_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            OutlinedButton(
+                                onClick = { openNotificationSettings(context) }
+                            ) {
+                                Text(stringResource(R.string.displayj_open_notif_settings))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -586,6 +628,30 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(
+                            text = stringResource(R.string.displayj_adb_receiver_toggle),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = stringResource(R.string.displayj_adb_receiver_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = adbReceiverEnabled,
+                        onCheckedChange = { enabled ->
+                            adbReceiverEnabled = enabled
+                            LabelStore.setAdbReceiverEnabled(context, enabled)
+                        }
+                    )
+                }
                 Text(
                     text = stringResource(R.string.displayj_adb_desc),
                     style = MaterialTheme.typography.bodySmall,
@@ -760,7 +826,9 @@ private fun QrPreviewBox(
 
 private fun copyAdbText(context: Context, command: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText("DisplayJ_ADB", command))
+    runCatching {
+        clipboard.setPrimaryClip(ClipData.newPlainText("DisplayJ_ADB", command))
+    }
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         Toast.makeText(
             context,
@@ -768,4 +836,18 @@ private fun copyAdbText(context: Context, command: String) {
             Toast.LENGTH_SHORT
         ).show()
     }
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
+        }
+    }
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(intent) }
 }

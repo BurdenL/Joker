@@ -19,6 +19,14 @@ object LabelStore {
     private const val KEY_SHOW_NOTIFICATION = "label_show_notification"
     private const val KEY_INCLUDE_QR = "label_include_qr"
     private const val KEY_CONFIG_SAVED = "label_config_saved"
+    private const val KEY_ADB_RECEIVER_ENABLED = "adb_receiver_enabled"
+
+    fun isAdbReceiverEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_ADB_RECEIVER_ENABLED, false)
+
+    fun setAdbReceiverEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ADB_RECEIVER_ENABLED, enabled).apply()
+    }
 
     fun saveConfig(context: Context, config: LabelConfig) {
         val clean = config.sanitized()

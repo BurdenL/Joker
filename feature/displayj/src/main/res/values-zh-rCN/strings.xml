@@ -57,6 +57,9 @@
     <string name="displayj_apply_wallpaper_done">壁纸已更新</string>
     <string name="displayj_apply_notif_done">常驻通知已更新</string>
     <string name="displayj_apply_notif_denied">未授予通知权限，无法显示常驻通知</string>
+    <string name="displayj_apply_notif_only_wallpaper_failed">通知已更新，但壁纸更新失败：%1$s</string>
+    <string name="displayj_notif_disabled_hint">系统设置中已禁用本应用通知，常驻标签将无法显示。</string>
+    <string name="displayj_open_notif_settings">打开通知设置</string>
 
     <!-- Notification actions -->
     <string name="displayj_notif_action_copy_label">复制标签</string>
@@ -66,6 +69,8 @@
 
     <!-- ADB batch automation -->
     <string name="displayj_section_adb">ADB 批量设标命令</string>
+    <string name="displayj_adb_receiver_toggle">允许 ADB 广播远程更新标签</string>
+    <string name="displayj_adb_receiver_desc">出于安全考虑默认关闭，仅在需要通过 ADB 批量设标的测试机上开启。</string>
     <string name="displayj_adb_desc">可在电脑端批量给多台测试机写入标签；支持附加参数 --ez append_model / append_os / append_ip / append_gaid true 自动采集设备信息。</string>
     <string name="displayj_adb_copy_set">复制设标命令</string>
     <string name="displayj_adb_copy_clear">复制清除命令</string>

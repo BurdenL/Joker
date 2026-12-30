@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Restores the wallpaper and/or notification after a reboot using the last
- * [LabelConfig] saved by [LabelStore].
+ * Restores the ongoing device-label notification after a reboot using the last
+ * [LabelConfig] saved by [LabelStore]. Wallpapers are already persisted by the system.
  */
 class BootCompletedReceiver : BroadcastReceiver() {
 
@@ -15,10 +15,14 @@ class BootCompletedReceiver : BroadcastReceiver() {
 
         val appContext = context.applicationContext
         val config = LabelStore.loadConfig(appContext)?.takeIf { it.hasContent() } ?: return
+        if (!config.showNotification) return
+
         val pendingResult = goAsync()
         Thread {
             try {
-                LabelApplier.apply(appContext, config, persist = false)
+                if (LabelNotifier.hasNotificationPermission(appContext)) {
+                    runCatching { LabelNotifier.notify(appContext, config) }
+                }
             } finally {
                 pendingResult.finish()
             }
