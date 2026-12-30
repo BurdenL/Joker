@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qrbox_title">二维码工坊</string>
+    <string name="qrbox_subtitle">离线二维码生成、PNG 分享与载荷解析器</string>
+
+    <string name="qrbox_tab_generate">生成</string>
+    <string name="qrbox_tab_parse">解析</string>
+    <string name="qrbox_tab_history">历史</string>
+
+    <string name="qrbox_template_text">文本 / 网址</string>
+    <string name="qrbox_template_wifi">Wi-Fi</string>
+    <string name="qrbox_template_contact">名片 (MECARD)</string>
+    <string name="qrbox_template_deeplink">DeepLink / URI</string>
+
+    <string name="qrbox_field_text_label">文本或网址</string>
+    <string name="qrbox_field_text_hint">输入需要编码的文本、链接或任意载荷</string>
+    <string name="qrbox_field_wifi_ssid">网络名称 (SSID)</string>
+    <string name="qrbox_field_wifi_password">密码</string>
+    <string name="qrbox_field_wifi_security">加密方式</string>
+    <string name="qrbox_field_wifi_hidden">隐藏网络</string>
+    <string name="qrbox_wifi_sec_wpa">WPA / WPA2</string>
+    <string name="qrbox_wifi_sec_wep">WEP</string>
+    <string name="qrbox_wifi_sec_none">无密码</string>
+
+    <string name="qrbox_field_contact_name">姓名</string>
+    <string name="qrbox_field_contact_phone">电话</string>
+    <string name="qrbox_field_contact_email">邮箱</string>
+    <string name="qrbox_field_contact_org">组织 / 公司</string>
+
+    <string name="qrbox_field_deeplink_label">DeepLink / 自定义 URI</string>
+    <string name="qrbox_field_deeplink_hint">例如：myapp://product/42?ref=qa</string>
+    <string name="qrbox_action_test_uri">测试拉起 URI</string>
+
+    <string name="qrbox_label_ecc">容错等级</string>
+    <string name="qrbox_ecc_l">L (7%)</string>
+    <string name="qrbox_ecc_m">M (15%)</string>
+    <string name="qrbox_ecc_q">Q (25%)</string>
+    <string name="qrbox_ecc_h">H (30%)</string>
+
+    <string name="qrbox_label_color">前景色</string>
+    <string name="qrbox_color_black">纯黑</string>
+    <string name="qrbox_color_indigo">Joker 靛蓝</string>
+    <string name="qrbox_color_emerald">祖母绿</string>
+    <string name="qrbox_color_coral">珊瑚红</string>
+
+    <string name="qrbox_meta_version">V%1$d</string>
+    <string name="qrbox_meta_matrix">%1$d×%1$d</string>
+    <string name="qrbox_meta_bytes">UTF-8：%1$d 字节</string>
+    <string name="qrbox_truncated_notice">内容超出 V12 (%1$s) 容量上限，已安全截断为 %2$d / %3$d 字节。</string>
+    <string name="qrbox_preview_empty">在上方输入内容即可实时渲染二维码。</string>
+
+    <string name="qrbox_action_share_png">分享 PNG</string>
+    <string name="qrbox_action_copy_payload">复制载荷</string>
+    <string name="qrbox_action_save_history">保存</string>
+    <string name="qrbox_action_copy">复制</string>
+    <string name="qrbox_action_paste">从剪贴板粘贴</string>
+    <string name="qrbox_action_open_uri">打开 URI</string>
+    <string name="qrbox_action_open">打开</string>
+    <string name="qrbox_action_delete">删除</string>
+    <string name="qrbox_action_clear_all">全部清空</string>
+
+    <string name="qrbox_share_chooser_title">分享二维码 PNG</string>
+    <string name="qrbox_share_failed">无法分享二维码图片</string>
+    <string name="qrbox_uri_open_failed">未找到可处理该 URI 的应用</string>
+    <string name="qrbox_copied">已复制到剪贴板</string>
+    <string name="qrbox_clipboard_empty">剪贴板为空</string>
+    <string name="qrbox_saved_to_history">已保存到历史记录</string>
+    <string name="qrbox_reloaded_from_history">已载入到生成页</string>
+
+    <string name="qrbox_parse_input_label">二维码载荷字符串</string>
+    <string name="qrbox_parse_input_hint">粘贴任意扫码结果（WIFI:、MECARD:、VCARD、URL、DeepLink、JSON 等）</string>
+    <string name="qrbox_parse_empty_hint">在上方粘贴二维码内容即可离线自动识别并解析结构化字段。</string>
+
+    <string name="qrbox_type_wifi">Wi-Fi 配置</string>
+    <string name="qrbox_type_contact">联系人名片</string>
+    <string name="qrbox_type_url">网页链接</string>
+    <string name="qrbox_type_deeplink">DeepLink / URI</string>
+    <string name="qrbox_type_mailto">电子邮件 (mailto)</string>
+    <string name="qrbox_type_tel">电话号码 (tel)</string>
+    <string name="qrbox_type_geo">地理坐标 (geo)</string>
+    <string name="qrbox_type_json">JSON 文档</string>
+    <string name="qrbox_type_text">纯文本</string>
+
+    <string name="qrbox_parse_field_scheme">协议 (Scheme)</string>
+    <string name="qrbox_parse_field_host">主机 (Host)</string>
+    <string name="qrbox_parse_field_path">路径 (Path)</string>
+    <string name="qrbox_parse_field_query_params">查询参数</string>
+    <string name="qrbox_parse_field_email_to">收件人</string>
+    <string name="qrbox_parse_field_email_subject">主题</string>
+    <string name="qrbox_parse_field_email_body">正文</string>
+    <string name="qrbox_parse_field_phone">号码</string>
+    <string name="qrbox_parse_field_lat">纬度</string>
+    <string name="qrbox_parse_field_lng">经度</string>
+    <string name="qrbox_parse_field_geo_query">查询标签</string>
+    <string name="qrbox_parse_field_yes">是</string>
+    <string name="qrbox_parse_field_no">否</string>
+
+    <string name="qrbox_history_count">已保存：%1$d / %2$d</string>
+    <string name="qrbox_history_empty_title">暂无二维码历史记录</string>
+    <string name="qrbox_history_empty_desc">在“生成”页点击保存，可在本地记录最多 30 条二维码配置以便快速复用。</string>
+    <string name="qrbox_history_tap_hint">点击载入到生成页</string>
+</resources>

@@ -1,0 +1,69 @@
+<resources>
+    <string name="lanscan_app_name">區域網路掃描</string>
+    <string name="lanscan_title">區域網路掃描</string>
+    <string name="lanscan_subtitle">主機探索、TCP 連接埠探測與 mDNS 服務</string>
+
+    <!-- Tabs -->
+    <string name="lanscan_tab_lan">主機掃描</string>
+    <string name="lanscan_tab_port">連接埠掃描</string>
+    <string name="lanscan_tab_mdns">mDNS 探索</string>
+
+    <!-- Common actions -->
+    <string name="lanscan_action_scan">開始掃描</string>
+    <string name="lanscan_action_cancel">取消</string>
+    <string name="lanscan_action_refresh">重新整理</string>
+    <string name="lanscan_action_port_scan">掃描連接埠</string>
+    <string name="lanscan_action_start_discovery">開始探索</string>
+    <string name="lanscan_action_stop_discovery">停止</string>
+    <string name="lanscan_action_copy">複製</string>
+    <string name="lanscan_copied_toast">已複製：%1$s</string>
+
+    <!-- LAN Scan tab -->
+    <string name="lanscan_local_network_title">目前區域網路</string>
+    <string name="lanscan_local_ip_label">本機 IP：%1$s</string>
+    <string name="lanscan_interface_label">網路介面：%1$s</string>
+    <string name="lanscan_subnet_input_label">子網路（/24 前綴）</string>
+    <string name="lanscan_subnet_input_hint">例如 192.168.1 或 192.168.1.0/24</string>
+    <string name="lanscan_no_lan_detected">未偵測到 Wi-Fi 或區域網路 IPv4 位址</string>
+    <string name="lanscan_error_invalid_subnet">請輸入有效的 /24 子網路前綴（如 192.168.1）</string>
+    <string name="lanscan_progress_hosts">%1$d / %2$d 主機</string>
+    <string name="lanscan_hosts_found_summary">發現 %1$d 台上線</string>
+    <string name="lanscan_badge_this_device">本機</string>
+    <string name="lanscan_latency_ms">%1$d ms</string>
+    <string name="lanscan_port_adb_chip">5555 ADB</string>
+    <string name="lanscan_tap_host_hint">點擊主機項目複製 IP，或直接前往連接埠掃描</string>
+    <string name="lanscan_empty_lan_results">點擊「開始掃描」以探索目前 /24 子網路中的線上裝置。</string>
+    <string name="lanscan_scanning_lan_status">正在掃描 %1$s.1–254（ICMP + TCP 22, 80, 443, 5555, 8080）…</string>
+
+    <!-- Port Scan tab -->
+    <string name="lanscan_port_host_label">目標主機 / IP</string>
+    <string name="lanscan_port_host_hint">例如 192.168.1.1</string>
+    <string name="lanscan_port_mode_common">常用開發連接埠 (16)</string>
+    <string name="lanscan_port_mode_custom">自訂範圍</string>
+    <string name="lanscan_port_common_summary">連接埠：21, 22, 53, 80, 443, 3000, 3306, 5000, 5432, 5555, 6379, 8000, 8080, 8443, 8888, 9000</string>
+    <string name="lanscan_port_start_label">起始連接埠</string>
+    <string name="lanscan_port_end_label">結束連接埠</string>
+    <string name="lanscan_port_custom_hint">有效範圍：1–65535（單次最多 %1$d 個連接埠）</string>
+    <string name="lanscan_error_invalid_host">請輸入有效的主機名稱或 IP 位址</string>
+    <string name="lanscan_error_port_empty">請輸入起始連接埠與結束連接埠</string>
+    <string name="lanscan_error_port_format">連接埠必須是有效整數</string>
+    <string name="lanscan_error_port_range">連接埠必須介於 1 到 65535 之間</string>
+    <string name="lanscan_error_port_inverted">起始連接埠不可大於結束連接埠</string>
+    <string name="lanscan_error_port_too_large">自訂範圍單次最多支援 %1$d 個連接埠</string>
+    <string name="lanscan_error_host_unresolved">無法解析主機：%1$s</string>
+    <string name="lanscan_progress_ports">%1$d / %2$d 連接埠</string>
+    <string name="lanscan_open_ports_summary">%1$d 個開放</string>
+    <string name="lanscan_empty_port_results">輸入目標主機並點擊「開始掃描」以探測開放的 TCP 連接埠。</string>
+    <string name="lanscan_no_open_ports_found">在掃描範圍內未偵測到開放的 TCP 連接埠。</string>
+    <string name="lanscan_tap_port_hint">點擊開放連接埠項目複製 host:port</string>
+
+    <!-- mDNS tab -->
+    <string name="lanscan_mdns_service_type_title">服務類型</string>
+    <string name="lanscan_mdns_discovering_status">正在區域網路中探索 %1$s 服務…</string>
+    <string name="lanscan_mdns_idle_status">選擇服務類型後點擊「開始探索」以監聽 mDNS/NSD 服務。</string>
+    <string name="lanscan_mdns_resolving">正在解析主機與連接埠…</string>
+    <string name="lanscan_mdns_empty_results">尚未發現服務。</string>
+    <string name="lanscan_mdns_error_code">mDNS 探索失敗（錯誤碼 %1$d）</string>
+    <string name="lanscan_mdns_services_count">%1$d 個服務</string>
+    <string name="lanscan_mdns_tap_hint">點擊服務項目複製其位址</string>
+</resources>

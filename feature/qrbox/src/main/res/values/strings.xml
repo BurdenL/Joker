@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qrbox_title">QR Workbench</string>
+    <string name="qrbox_subtitle">Offline QR generator, PNG share &amp; payload inspector</string>
+
+    <string name="qrbox_tab_generate">Generate</string>
+    <string name="qrbox_tab_parse">Parse</string>
+    <string name="qrbox_tab_history">History</string>
+
+    <string name="qrbox_template_text">Text / URL</string>
+    <string name="qrbox_template_wifi">Wi-Fi</string>
+    <string name="qrbox_template_contact">Contact (MECARD)</string>
+    <string name="qrbox_template_deeplink">DeepLink / URI</string>
+
+    <string name="qrbox_field_text_label">Text or URL</string>
+    <string name="qrbox_field_text_hint">Enter text, URL, or payload to encode</string>
+    <string name="qrbox_field_wifi_ssid">Network SSID</string>
+    <string name="qrbox_field_wifi_password">Password</string>
+    <string name="qrbox_field_wifi_security">Security</string>
+    <string name="qrbox_field_wifi_hidden">Hidden network</string>
+    <string name="qrbox_wifi_sec_wpa">WPA / WPA2</string>
+    <string name="qrbox_wifi_sec_wep">WEP</string>
+    <string name="qrbox_wifi_sec_none">None</string>
+
+    <string name="qrbox_field_contact_name">Name</string>
+    <string name="qrbox_field_contact_phone">Phone</string>
+    <string name="qrbox_field_contact_email">Email</string>
+    <string name="qrbox_field_contact_org">Organization</string>
+
+    <string name="qrbox_field_deeplink_label">DeepLink / Custom URI</string>
+    <string name="qrbox_field_deeplink_hint">e.g. myapp://product/42?ref=qa</string>
+    <string name="qrbox_action_test_uri">Test Open URI</string>
+
+    <string name="qrbox_label_ecc">Error Correction</string>
+    <string name="qrbox_ecc_l">L (7%)</string>
+    <string name="qrbox_ecc_m">M (15%)</string>
+    <string name="qrbox_ecc_q">Q (25%)</string>
+    <string name="qrbox_ecc_h">H (30%)</string>
+
+    <string name="qrbox_label_color">Foreground Color</string>
+    <string name="qrbox_color_black">Black</string>
+    <string name="qrbox_color_indigo">Joker Indigo</string>
+    <string name="qrbox_color_emerald">Emerald</string>
+    <string name="qrbox_color_coral">Coral</string>
+
+    <string name="qrbox_meta_version">V%1$d</string>
+    <string name="qrbox_meta_matrix">%1$d×%1$d</string>
+    <string name="qrbox_meta_bytes">UTF-8: %1$d B</string>
+    <string name="qrbox_truncated_notice">Payload exceeded V12 (%1$s) limit; safely truncated to %2$d / %3$d bytes.</string>
+    <string name="qrbox_preview_empty">Enter content above to render a live QR code.</string>
+
+    <string name="qrbox_action_share_png">Share PNG</string>
+    <string name="qrbox_action_copy_payload">Copy Payload</string>
+    <string name="qrbox_action_save_history">Save</string>
+    <string name="qrbox_action_copy">Copy</string>
+    <string name="qrbox_action_paste">Paste from Clipboard</string>
+    <string name="qrbox_action_open_uri">Open URI</string>
+    <string name="qrbox_action_open">Open</string>
+    <string name="qrbox_action_delete">Delete</string>
+    <string name="qrbox_action_clear_all">Clear All</string>
+
+    <string name="qrbox_share_chooser_title">Share QR Code PNG</string>
+    <string name="qrbox_share_failed">Unable to share QR PNG</string>
+    <string name="qrbox_uri_open_failed">No app found to open this URI</string>
+    <string name="qrbox_copied">Copied to clipboard</string>
+    <string name="qrbox_clipboard_empty">Clipboard is empty</string>
+    <string name="qrbox_saved_to_history">Saved to history</string>
+    <string name="qrbox_reloaded_from_history">Loaded into Generate tab</string>
+
+    <string name="qrbox_parse_input_label">QR Payload String</string>
+    <string name="qrbox_parse_input_hint">Paste any scanned QR text (WIFI:, MECARD:, VCARD, URL, DeepLink, JSON…)</string>
+    <string name="qrbox_parse_empty_hint">Paste a QR code string above to inspect its structured fields offline.</string>
+
+    <string name="qrbox_type_wifi">Wi-Fi Configuration</string>
+    <string name="qrbox_type_contact">Contact Card</string>
+    <string name="qrbox_type_url">Web URL</string>
+    <string name="qrbox_type_deeplink">DeepLink / URI</string>
+    <string name="qrbox_type_mailto">Email (mailto)</string>
+    <string name="qrbox_type_tel">Phone (tel)</string>
+    <string name="qrbox_type_geo">Geo Location</string>
+    <string name="qrbox_type_json">JSON Document</string>
+    <string name="qrbox_type_text">Plain Text</string>
+
+    <string name="qrbox_parse_field_scheme">Scheme</string>
+    <string name="qrbox_parse_field_host">Host</string>
+    <string name="qrbox_parse_field_path">Path</string>
+    <string name="qrbox_parse_field_query_params">Query Parameters</string>
+    <string name="qrbox_parse_field_email_to">Recipient</string>
+    <string name="qrbox_parse_field_email_subject">Subject</string>
+    <string name="qrbox_parse_field_email_body">Body</string>
+    <string name="qrbox_parse_field_phone">Phone Number</string>
+    <string name="qrbox_parse_field_lat">Latitude</string>
+    <string name="qrbox_parse_field_lng">Longitude</string>
+    <string name="qrbox_parse_field_geo_query">Query</string>
+    <string name="qrbox_parse_field_yes">Yes</string>
+    <string name="qrbox_parse_field_no">No</string>
+
+    <string name="qrbox_history_count">Saved: %1$d / %2$d</string>
+    <string name="qrbox_history_empty_title">No saved QR history</string>
+    <string name="qrbox_history_empty_desc">Tap Save in the Generate tab to store up to 30 QR payloads locally for quick reuse.</string>
+    <string name="qrbox_history_tap_hint">Tap to load in Generate</string>
+</resources>

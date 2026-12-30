@@ -6,7 +6,7 @@
 
 ## 应用介绍
 
-**Joker盒子（JokerBox，包名 `com.jerryteam.jokerbox`）** 将 11 项高频测试与调试工具聚合至单个轻量应用中，开箱即用：
+**Joker盒子（JokerBox，包名 `com.jerryteam.jokerbox`）** 将 19 项高频测试与调试工具聚合至单个轻量应用中，开箱即用：
 
 - **图标同源现代界面**：采用源自 Joker盒子 图标的靛蓝至宝蓝 Material 3 配色（配青蓝/暖金/珊瑚粉点缀），支持浅色/深色模式及可选 Material You 动态取色。
 - **高效检索与快捷入口**：提供胶囊搜索栏、顶栏一键切换双列网格 / 单列列表、分类筛选标签（「全部 / 设备检测 / 网络传输 / 开发调试」）以及「最近使用」快捷启动栏。
@@ -14,25 +14,27 @@
 
 ### 权限说明
 
-应用按最小权限原则声明所需权限（`IntentLab`、`ScreenTest`、`StressTest`、`DevCodec` 均无需任何权限）：
+应用按最小权限原则声明所需权限（`IntentLab`、`ScreenTest`、`StressTest`、`DevCodec`、`MediaLab`、`RegexDiff`、`FileHash`、`TestData`、`QrBox` 共 9 个模块无需任何权限）：
 
 | 权限 | 所属模块 | 说明 |
 |---|---|---|
-| `INTERNET` | `NetTest`、`LanBridge` | 执行网络探测、测速与局域网本地 HTTP 服务（普通权限） |
-| `ACCESS_NETWORK_STATE` | `DeviceInfo`、`NetTest`、`LanBridge` | 读取网络类型、接口、DNS、网关、代理及链路能力（普通权限） |
+| `INTERNET` | `NetTest`、`LanBridge`、`LanScan`、`WebViewLab` | 执行网络探测、局域网扫描、H5 调试、测速与局域网本地 HTTP 服务（普通权限） |
+| `ACCESS_NETWORK_STATE` | `DeviceInfo`、`NetTest`、`LanBridge`、`LanScan` | 读取网络类型、接口、DNS、网关、代理及链路能力（普通权限） |
 | `SET_WALLPAPER` | `DisplayJ` | 将生成的设备标签图片设为系统壁纸（普通权限） |
 | `RECEIVE_BOOT_COMPLETED` | `DisplayJ` | 设备重启后自动恢复上次设置的壁纸与常驻通知（普通权限） |
+| `VIBRATE` | `AudioTest` | 驱动震动马达执行触感与节奏测试（普通权限） |
 | `com.google.android.gms.permission.AD_ID` | `DisplayJ`、`DeviceInfo` | Android 13+ 读取 Google 广告标识符（GAID）（普通权限） |
 | `QUERY_ALL_PACKAGES` | `AppInspector` | 枚举设备已安装应用以分析包信息、签名与权限 |
 | `POST_NOTIFICATIONS` | `DisplayJ` | Android 13+ 发送设备标签常驻通知（按需动态申请） |
 | `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | `SensorLab` | 获取 GPS/GNSS 实时坐标与卫星状态（仅手动开启 GNSS 监测时按需申请） |
+| `RECORD_AUDIO` | `AudioTest` | 麦克风实时分贝监测与 3 秒录音回环检测（仅手动启动麦克风测试时按需申请） |
 | `BIND_NOTIFICATION_LISTENER_SERVICE` | `NotifLog` | 监听并记录历史通知（需用户在系统「通知使用权」中手动授权） |
 
 ---
 
 ## 模块概览
 
-本项目采用 **`app` 主应用 + `core` 公共库 + `feature/*` 11 个独立功能库 + `build-logic` 约定插件** 架构，所有功能模块高内聚拆分，最终由 `:app` 统一聚合打包为单个 APK。
+本项目采用 **`app` 主应用 + `core` 公共库 + `feature/*` 19 个独立功能库 + `build-logic` 约定插件** 架构，所有功能模块高内聚拆分，最终由 `:app` 统一聚合打包为单个 APK。
 
 | 模块 | 类型 / 命名空间 | 说明 |
 |---|---|---|
@@ -49,6 +51,14 @@
 | `:feature:lanbridge` | Library (`com.jerryteam.lanbridge`) | 局域网文字与文件快传：内置轻量 HTTP 服务，电脑浏览器双向剪贴板同步与文件上传/下载（支持 PIN） |
 | `:feature:notiflog` | Library (`com.jerryteam.notiflog`) | 通知记录与推送排查器：基于通知监听服务持久记录历史通知，支持搜索、按应用筛选与纯文本/JSON 导出 |
 | `:feature:devcodec` | Library (`com.jerryteam.devcodec`) | 离线开发编解码工具箱：Base64/URL、MD5/SHA 哈希、JWT 明文解析、时间戳/UUID 与 JSON 格式化校验 |
+| `:feature:medialab` | Library (`com.jerryteam.medialab`) | 媒体与相机能力探测：硬解/硬编编解码器、Widevine DRM 安全等级、HDR 显示能力与 Camera2 镜头规格 |
+| `:feature:audiotest` | Library (`com.jerryteam.audiotest`) | 音频与马达检测：左右声道/扫频/听筒外放测试、震动马达触感测试与按需麦克风分贝回环 |
+| `:feature:lanscan` | Library (`com.jerryteam.lanscan`) | 局域网扫描与服务发现：`/24` 子网在线主机并发探测、开发端口扫描（高亮 5555 ADB）与 mDNS 服务发现 |
+| `:feature:webviewlab` | Library (`com.jerryteam.webviewlab`) | 内置 WebView / H5 调试器：自定义 URL 与 UA 切换、清理 Cookie/存储、实时 Console 日志与 JS 执行面板 |
+| `:feature:regexdiff` | Library (`com.jerryteam.regexdiff`) | 正则调试与文本对比：实时高亮匹配与捕获组、常用正则预设及逐行文本/JSON 差异对比 |
+| `:feature:filehash` | Library (`com.jerryteam.filehash`) | 文件与未装 APK 校验：SAF 流式计算/比对 MD5/SHA 哈希、未安装 APK 签名与清单解析及文本/Hex 预览 |
+| `:feature:testdata` | Library (`com.jerryteam.testdata`) | 测试数据与速贴板：边界超长字符、多语言/Emoji/特殊字符测试串、模拟数据生成与离线常用速贴库 |
+| `:feature:qrbox` | Library (`com.jerryteam.qrbox`) | 离线二维码工作台：L/M/Q/H 容错二维码生成（文本/Wi-Fi/名片/DeepLink）、PNG 分享、内容解析与历史记录 |
 
 ---
 
@@ -199,10 +209,105 @@
 
 ---
 
+### 12. MediaLab (`:feature:medialab`)
+
+一个零权限的设备音视频编解码、DRM 与相机硬件规格探测工具，适用于播放器适配、流媒体认证排查与相机能力核验。
+
+#### 功能
+
+- **编解码器目录**：枚举设备全部硬件与软件音视频编解码器（H.264 / HEVC / AV1 / VP9 / AAC 等），支持按硬解/软解/视频/音频筛选与关键词搜索，并展示最大支持分辨率与帧率上限。
+- **Widevine DRM 与 HDR**：查询 Widevine 安全等级（`L1 / L3`）、系统 ID、算法与 HDCP 等级，同时展示屏幕支持的 HDR 类型（HDR10 / HDR10+ / HLG / Dolby Vision）与亮度范围。
+- **Camera2 镜头规格**：无需相机权限即可读取全部前后置及外接摄像头的 Camera2 硬件等级（`LEGACY / LIMITED / FULL / LEVEL_3`）、传感器尺寸、最大 JPEG 分辨率、焦距、光圈与 OIS 防抖支持，并支持一键复制完整报告。
+
+---
+
+### 13. AudioTest (`:feature:audiotest`)
+
+一个用于验收设备扬声器、听筒、震动马达与麦克风的硬件检测小工具，补齐屏幕测试之外的声学与触感验收能力。
+
+#### 功能
+
+- **扬声器与听筒测试**：内置纯本地正弦波音频合成器，支持左声道、右声道、立体声切换，提供 `250 Hz` 至 `8000 Hz` 定频与 `200→4000 Hz` 连续扫频，并支持外放与听筒路由切换。
+- **震动马达与触感**：检测设备震动器与振幅调节能力，提供短震、双脉冲、SOS 节奏、强/中/轻三档振幅以及系统触感反馈（`CLOCK_TICK / CONFIRM / REJECT / LONG_PRESS`）测试。
+- **麦克风分贝与回环**：按需申请录音权限后实时监测麦克风 RMS / 峰值 dBFS 并绘制滚动柱状波形，支持 3 秒内存录音并立即回放，快速完成收音与放音端到端自检。
+
+---
+
+### 14. LanScan (`:feature:lanscan`)
+
+一个面向局域网排障的活跃设备扫描、端口探测与 mDNS 服务发现工具，便于在测试环境中快速定位同网段设备与开放服务。
+
+#### 功能
+
+- **子网活跃主机扫描**：自动识别当前 `/24` 局域网段并发探测全部在线设备（结合可达性检测与常见端口快探，穿透禁 Ping 主机），实时展示进度、延迟、主机名并高亮标注 `5555 (ADB)` 等开放端口。
+- **批量端口探测**：支持从扫描结果一键填入目标主机，内置 16 个常见开发端口预设并支持自定义端口区间（上限 500），实时输出开放端口与对应服务名称。
+- **mDNS / NSD 服务发现**：基于系统 `NsdManager` 实时发现局域网内 HTTP、无线 ADB（`_adb-tls-connect._tcp.` / `_adb-tls-pairing._tcp.`）、打印机、投屏与 SSH 服务并解析地址与端口。
+
+---
+
+### 15. WebViewLab (`:feature:webviewlab`)
+
+一个内置于应用内的轻量 H5 与 Hybrid 页面调试浏览器，无需连接电脑即可在真机上快速验证活动页、UA 适配与脚本报错。
+
+#### 功能
+
+- **可控内嵌浏览器**：支持地址栏导航（自动补全 `https://` 并拦截不安全本地协议）、前进/后退/刷新与加载进度显示，并支持一键开启 Chrome 远程调试（`chrome://inspect`）。
+- **UA 切换与缓存清理**：内置默认、Android 移动端、iOS Safari、桌面 Chrome 与自定义 User-Agent 切换，支持一键彻底清理 Cookie、WebStorage 与 WebView 缓存。
+- **实时 Console 与 JS 执行**：底部可展开控制台实时捕获网页 `console.log / warn / error` 与加载报错，并内置 JS REPL 输入框与常用快捷表达式（`document.title`、`navigator.userAgent`、`document.cookie`、`localStorage`）。
+
+---
+
+### 16. RegexDiff (`:feature:regexdiff`)
+
+一个零权限的离线正则表达式调试器与逐行文本/JSON 差异对比工具，适合现场核对接口返回值与校验正则规则。
+
+#### 功能
+
+- **正则实时高亮与捕获组**：支持 `IgnoreCase / Multiline / DotMatchesAll` 标志与 8 个常用开发正则预设（邮箱、URL、IPv4、UUID、SemVer、手机号、日期、十六进制色值），实时高亮全部匹配项、列出捕获组并预览替换结果。
+- **逐行文本与 JSON Diff**：纯本地 LCS 行级差异对比引擎，以绿增红删直观标出变更行号与统计数量，支持忽略空白差异、对比前一键格式化 JSON 以及复制标准 Unified Diff。
+
+---
+
+### 17. FileHash (`:feature:filehash`)
+
+一个零存储权限的本地文件校验与未安装 APK 解析工具，通过系统 SAF 文件选择器安全读取任意本地文件。
+
+#### 功能
+
+- **单趟流式多算法校验**：一次流式读取同步计算 **MD5 / SHA-1 / SHA-256 / SHA-512** 摘要并展示进度，支持粘贴预期哈希值即时给出匹配/不匹配核验结果。
+- **未安装 APK 分析**：选取 `.apk` 文件时自动解析其包名、应用名、版本、Target/Min SDK、申请权限列表以及 **MD5 / SHA-1 / SHA-256** 签名证书指纹，分析完成后立即清理临时缓存。
+- **文本与十六进制预览**：支持切换查看文件头部 UTF-8 文本内容（前 16 KB）与标准十六进制 Hex Dump（前 4 KB）。
+
+---
+
+### 18. TestData (`:feature:testdata`)
+
+一个零权限、纯离线的边界测试数据生成器与常用测试片段速贴板，提升表单校验与回归测试效率。
+
+#### 功能
+
+- **定长边界字符生成**：支持 `16 / 64 / 255 / 1024 / 4096` 与自定义长度（最高 20,000 字符），可选 ASCII、中文 CJK、纯数字、Emoji/ZWJ 或特殊符号字符集，实时显示字符数与 UTF-8 字节数。
+- **极端用例与模拟数据**：内置多语言 RTL、复杂组合 Emoji、零宽空白、转义引号、输入过滤探测串及数值极值一键复制卡片，并提供随机邮箱、手机号、强密码、UUID 与模拟用户 JSON 生成器。
+- **离线常用速贴库**：持久化保存常用测试账号、域名或命令片段，支持分类标签、关键词搜索、置顶排序与一键复制。
+
+---
+
+### 19. QrBox (`:feature:qrbox`)
+
+一个零权限的离线二维码生成、导出分享与内容结构化解析工作台，满足日常调试、Wi-Fi 分享与 DeepLink 核验需求。
+
+#### 功能
+
+- **全等级离线二维码生成**：内置纯 Kotlin ISO/IEC 18004 编码器，支持 **L / M / Q / H** 四档容错等级（V1–V12）与 4 种前景色，提供文本/URL、Wi-Fi 配置、MECARD 名片与 DeepLink 模板，实时预览矩阵尺寸并支持导出 1024×1024 高清 PNG 分享。
+- **二维码内容解析器**：粘贴任意二维码载荷（支持剪贴板一键粘贴）即可自动识别并结构化拆解 `WIFI:`、`MECARD / vCard`、`HTTP / DeepLink`（含查询参数表与直接拉起）、`mailto / tel / geo` 及 JSON 内容。
+- **本地历史记录**：自动管理最多 30 条已保存的二维码记录，支持一键回填编辑、复制载荷或删除。
+
+---
+
 ## 构建与测试
 
 ```bash
-# 构建聚合版 Joker盒子 APK（包含全部 11 项功能）
+# 构建聚合版 Joker盒子 APK（包含全部 19 项功能）
 ./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
 

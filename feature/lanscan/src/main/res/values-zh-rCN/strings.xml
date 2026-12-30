@@ -1,0 +1,69 @@
+<resources>
+    <string name="lanscan_app_name">局域网扫描</string>
+    <string name="lanscan_title">局域网扫描</string>
+    <string name="lanscan_subtitle">主机发现、TCP 端口探测与 mDNS 服务</string>
+
+    <!-- Tabs -->
+    <string name="lanscan_tab_lan">主机扫描</string>
+    <string name="lanscan_tab_port">端口扫描</string>
+    <string name="lanscan_tab_mdns">mDNS 发现</string>
+
+    <!-- Common actions -->
+    <string name="lanscan_action_scan">开始扫描</string>
+    <string name="lanscan_action_cancel">取消</string>
+    <string name="lanscan_action_refresh">刷新</string>
+    <string name="lanscan_action_port_scan">扫描端口</string>
+    <string name="lanscan_action_start_discovery">开始发现</string>
+    <string name="lanscan_action_stop_discovery">停止</string>
+    <string name="lanscan_action_copy">复制</string>
+    <string name="lanscan_copied_toast">已复制：%1$s</string>
+
+    <!-- LAN Scan tab -->
+    <string name="lanscan_local_network_title">当前局域网</string>
+    <string name="lanscan_local_ip_label">本机 IP：%1$s</string>
+    <string name="lanscan_interface_label">网卡接口：%1$s</string>
+    <string name="lanscan_subnet_input_label">网段（/24 前缀）</string>
+    <string name="lanscan_subnet_input_hint">例如 192.168.1 或 192.168.1.0/24</string>
+    <string name="lanscan_no_lan_detected">未检测到 Wi-Fi 或局域网 IPv4 地址</string>
+    <string name="lanscan_error_invalid_subnet">请输入有效的 /24 网段前缀（如 192.168.1）</string>
+    <string name="lanscan_progress_hosts">%1$d / %2$d 主机</string>
+    <string name="lanscan_hosts_found_summary">发现 %1$d 台在线</string>
+    <string name="lanscan_badge_this_device">本机</string>
+    <string name="lanscan_latency_ms">%1$d ms</string>
+    <string name="lanscan_port_adb_chip">5555 ADB</string>
+    <string name="lanscan_tap_host_hint">点击主机条目复制 IP，或直接跳转到端口扫描</string>
+    <string name="lanscan_empty_lan_results">点击“开始扫描”以发现当前 /24 子网中的在线设备。</string>
+    <string name="lanscan_scanning_lan_status">正在扫描 %1$s.1–254（ICMP + TCP 22, 80, 443, 5555, 8080）…</string>
+
+    <!-- Port Scan tab -->
+    <string name="lanscan_port_host_label">目标主机 / IP</string>
+    <string name="lanscan_port_host_hint">例如 192.168.1.1</string>
+    <string name="lanscan_port_mode_common">常用开发端口 (16)</string>
+    <string name="lanscan_port_mode_custom">自定义范围</string>
+    <string name="lanscan_port_common_summary">端口：21, 22, 53, 80, 443, 3000, 3306, 5000, 5432, 5555, 6379, 8000, 8080, 8443, 8888, 9000</string>
+    <string name="lanscan_port_start_label">起始端口</string>
+    <string name="lanscan_port_end_label">结束端口</string>
+    <string name="lanscan_port_custom_hint">有效范围：1–65535（单次最多 %1$d 个端口）</string>
+    <string name="lanscan_error_invalid_host">请输入有效的主机名或 IP 地址</string>
+    <string name="lanscan_error_port_empty">请输入起始端口和结束端口</string>
+    <string name="lanscan_error_port_format">端口必须是有效整数</string>
+    <string name="lanscan_error_port_range">端口必须在 1 到 65535 之间</string>
+    <string name="lanscan_error_port_inverted">起始端口不能大于结束端口</string>
+    <string name="lanscan_error_port_too_large">自定义范围单次最多支持 %1$d 个端口</string>
+    <string name="lanscan_error_host_unresolved">无法解析主机：%1$s</string>
+    <string name="lanscan_progress_ports">%1$d / %2$d 端口</string>
+    <string name="lanscan_open_ports_summary">%1$d 个开放</string>
+    <string name="lanscan_empty_port_results">输入目标主机并点击“开始扫描”以探测开放的 TCP 端口。</string>
+    <string name="lanscan_no_open_ports_found">在扫描范围内未检测到开放的 TCP 端口。</string>
+    <string name="lanscan_tap_port_hint">点击开放端口条目复制 host:port</string>
+
+    <!-- mDNS tab -->
+    <string name="lanscan_mdns_service_type_title">服务类型</string>
+    <string name="lanscan_mdns_discovering_status">正在局域网中发现 %1$s 服务…</string>
+    <string name="lanscan_mdns_idle_status">选择服务类型后点击“开始发现”以监听 mDNS/NSD 服务。</string>
+    <string name="lanscan_mdns_resolving">正在解析主机与端口…</string>
+    <string name="lanscan_mdns_empty_results">暂未发现服务。</string>
+    <string name="lanscan_mdns_error_code">mDNS 发现失败（错误码 %1$d）</string>
+    <string name="lanscan_mdns_services_count">%1$d 个服务</string>
+    <string name="lanscan_mdns_tap_hint">点击服务条目复制其地址</string>
+</resources>

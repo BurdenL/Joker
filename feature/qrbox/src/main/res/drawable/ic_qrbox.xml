@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#343AB8"
+        android:pathData="M10,4h28c3.31,0 6,2.69 6,6v28c0,3.31 -2.69,6 -6,6H10c-3.31,0 -6,-2.69 -6,-6V10c0,-3.31 2.69,-6 6,-6z" />
+    <!-- Top-left finder -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11,11h11v11h-11zM13.5,13.5v6h6v-6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15.2,15.2h2.6v2.6h-2.6z" />
+    <!-- Top-right finder -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,11h11v11h-11zM28.5,13.5v6h6v-6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30.2,15.2h2.6v2.6h-2.6z" />
+    <!-- Bottom-left finder -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11,26h11v11h-11zM13.5,28.5v6h6v-6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15.2,30.2h2.6v2.6h-2.6z" />
+    <!-- Bottom-right data modules -->
+    <path
+        android:fillColor="#A5B4FC"
+        android:pathData="M26,26h3.5v3.5h-3.5zM33.5,26h3.5v3.5h-3.5zM29.75,29.75h3.5v3.5h-3.5zM26,33.5h3.5v3.5h-3.5zM33.5,33.5h3.5v3.5h-3.5z" />
+</vector>

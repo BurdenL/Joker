@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M10,4h28c3.31,0 6,2.69 6,6v28c0,3.31 -2.69,6 -6,6H10c-3.31,0 -6,-2.69 -6,-6V10c0,-3.31 2.69,-6 6,-6z" />
+    <!-- Top-left regex dot -->
+    <path
+        android:fillColor="#5EEAD4"
+        android:pathData="M14.5,19a2.5,2.5 0,1 1,0 5a2.5,2.5 0,1 1,0 -5z" />
+    <!-- Top-left regex asterisk -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,11.5V21.5M19.7,14L28.3,19M28.3,14L19.7,19"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Divider -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M11,26.5H37"
+        android:strokeWidth="1.6"
+        android:strokeColor="#99F6E4"
+        android:strokeLineCap="round" />
+    <!-- Diff plus (added) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M13,34.5H20M16.5,31V38"
+        android:strokeWidth="2.6"
+        android:strokeColor="#6EE7B7"
+        android:strokeLineCap="round" />
+    <!-- Diff minus (removed) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,34.5H35"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FCA5A5"
+        android:strokeLineCap="round" />
+</vector>

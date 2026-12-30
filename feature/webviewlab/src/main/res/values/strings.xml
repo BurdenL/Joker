@@ -1,0 +1,59 @@
+<resources>
+    <string name="webviewlab_app_name">WebView Lab</string>
+    <string name="webviewlab_title">WebView Lab</string>
+    <string name="webviewlab_subtitle_default">H5 Inspector &amp; JS Console</string>
+
+    <!-- URL Bar & Navigation -->
+    <string name="webviewlab_url_placeholder">Enter URL (e.g. example.com)</string>
+    <string name="webviewlab_action_back">Back</string>
+    <string name="webviewlab_action_forward">Forward</string>
+    <string name="webviewlab_action_reload">Reload</string>
+    <string name="webviewlab_action_stop">Stop</string>
+    <string name="webviewlab_action_go">Go</string>
+    <string name="webviewlab_action_clear_data">Clear Data</string>
+    <string name="webviewlab_action_apply">Apply</string>
+    <string name="webviewlab_action_cancel">Cancel</string>
+    <string name="webviewlab_action_run">Run</string>
+    <string name="webviewlab_action_copy_all">Copy All</string>
+    <string name="webviewlab_action_clear_logs">Clear</string>
+
+    <!-- Quick Controls -->
+    <string name="webviewlab_chip_ua_format">UA: %1$s</string>
+    <string name="webviewlab_chip_console">Console</string>
+    <string name="webviewlab_chip_console_badge">Console (%1$d)</string>
+    <string name="webviewlab_chip_console_error_badge">Console (%1$d err)</string>
+    <string name="webviewlab_chip_remote_debug">Remote Debug</string>
+
+    <!-- User-Agent Dialog -->
+    <string name="webviewlab_ua_dialog_title">User-Agent Preset</string>
+    <string name="webviewlab_ua_default">Default</string>
+    <string name="webviewlab_ua_android_mobile">Android Mobile</string>
+    <string name="webviewlab_ua_ios_safari">iOS Safari</string>
+    <string name="webviewlab_ua_desktop_chrome">Desktop Chrome</string>
+    <string name="webviewlab_ua_custom">Custom UA</string>
+    <string name="webviewlab_ua_custom_label">Custom User-Agent String</string>
+    <string name="webviewlab_ua_custom_hint">Mozilla/5.0 …</string>
+
+    <!-- Toasts & Feedback -->
+    <string name="webviewlab_toast_ua_applied">User-Agent updated: %1$s</string>
+    <string name="webviewlab_toast_data_cleared">Cookies, storage &amp; cache cleared</string>
+    <string name="webviewlab_toast_remote_debug_on">Remote debugging enabled (chrome://inspect)</string>
+    <string name="webviewlab_toast_remote_debug_off">Remote debugging disabled</string>
+    <string name="webviewlab_toast_copied">Copied to clipboard</string>
+    <string name="webviewlab_toast_copied_all">Copied all console logs</string>
+
+    <!-- Validation & Errors -->
+    <string name="webviewlab_error_empty_url">Please enter a URL</string>
+    <string name="webviewlab_error_blocked_scheme">Blocked unsafe or unsupported scheme: %1$s</string>
+    <string name="webviewlab_error_invalid_url">Invalid URL format</string>
+
+    <!-- Console & JS REPL -->
+    <string name="webviewlab_console_title">Console &amp; JS (%1$d)</string>
+    <string name="webviewlab_console_filter_all">All</string>
+    <string name="webviewlab_console_filter_errors">Errors</string>
+    <string name="webviewlab_console_empty">No console logs yet. Page logs, errors, and JS results appear here.</string>
+    <string name="webviewlab_js_input_placeholder">Evaluate JavaScript…</string>
+    <string name="webviewlab_log_blocked_navigation">Blocked navigation to %1$s</string>
+    <string name="webviewlab_log_web_error">WebError %1$d: %2$s (%3$s)</string>
+    <string name="webviewlab_log_http_error">HTTP %1$d %2$s (%3$s)</string>
+</resources>

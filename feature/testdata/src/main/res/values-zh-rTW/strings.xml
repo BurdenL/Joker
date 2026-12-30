@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="testdata_title">測試資料</string>
+    <string name="testdata_subtitle">離線 QA 邊界資料工廠與快捷片段庫</string>
+
+    <string name="testdata_tab_generators">產生器</string>
+    <string name="testdata_tab_snippets">片段庫</string>
+
+    <string name="testdata_section_boundary">邊界字串產生器</string>
+    <string name="testdata_section_edge_cases">極端邊界用例</string>
+    <string name="testdata_section_mock_identity">模擬身分與金鑰</string>
+
+    <string name="testdata_label_length_presets">預設長度</string>
+    <string name="testdata_label_custom_length">自訂長度（1–20,000）</string>
+    <string name="testdata_label_charset">字元集</string>
+    <string name="testdata_charset_ascii_alnum">ASCII 英數</string>
+    <string name="testdata_charset_cjk">中文 / CJK</string>
+    <string name="testdata_charset_digits">純數字</string>
+    <string name="testdata_charset_emoji_zwj">Emoji / ZWJ</string>
+    <string name="testdata_charset_special">特殊符號</string>
+
+    <string name="testdata_stats_format">字元數：%1$d · UTF-8：%2$d 位元組</string>
+    <string name="testdata_truncated_preview_hint">僅預覽前 %1$d 個字元（複製將取得完整 %2$d 個字元）</string>
+    <string name="testdata_action_regenerate">重新產生</string>
+    <string name="testdata_action_regenerate_all">全部重新整理</string>
+    <string name="testdata_action_copy">複製</string>
+    <string name="testdata_copied">已複製到剪貼簿</string>
+
+    <string name="testdata_edge_multiscript_title">多語系與 RTL 混排</string>
+    <string name="testdata_edge_multiscript_desc">阿拉伯文、希伯來文、中日韓、希臘文、西里爾與雙向控制字元</string>
+    <string name="testdata_edge_emoji_title">複合 Emoji 與 ZWJ</string>
+    <string name="testdata_edge_emoji_desc">零寬連接家庭表情、膚色修飾符、國旗與按鍵序列</string>
+    <string name="testdata_edge_whitespace_title">空白字元與零寬字元</string>
+    <string name="testdata_edge_whitespace_desc">定位字元、不換行空格、零寬空格、BOM 與尾隨空格</string>
+    <string name="testdata_edge_escaping_title">跳脫字元與引號</string>
+    <string name="testdata_edge_escaping_desc">單雙引號、反斜線、HTML 標籤、URL 編碼與範本字元</string>
+    <string name="testdata_edge_sqli_xss_title">SQL / XSS 測試字串</string>
+    <string name="testdata_edge_sqli_xss_desc">QA 輸入過濾與跳脫探針（用於自測表單健壯性）</string>
+    <string name="testdata_edge_sqli_xss_badge">QA 探針</string>
+    <string name="testdata_edge_numeric_title">數值極值</string>
+    <string name="testdata_edge_numeric_desc">Int/Long 邊界、-0.0、NaN、Infinity 與 20 位超大整數</string>
+
+    <string name="testdata_mock_email">隨機電子郵件</string>
+    <string name="testdata_mock_mobile">測試手機號碼</string>
+    <string name="testdata_mock_password">高強度密碼</string>
+    <string name="testdata_mock_password_length">密碼長度</string>
+    <string name="testdata_mock_uuid">UUID v4</string>
+    <string name="testdata_mock_json_user">模擬使用者 JSON</string>
+
+    <string name="testdata_snippets_search_hint">搜尋標題、內容或分類標籤</string>
+    <string name="testdata_snippets_add">新增片段</string>
+    <string name="testdata_snippets_add_first">新增第一筆片段</string>
+    <string name="testdata_snippets_empty_title">尚無已儲存的片段</string>
+    <string name="testdata_snippets_empty_desc">離線儲存常用測試帳號、Token、邀請碼或測試環境網址，隨時一鍵複製。</string>
+    <string name="testdata_snippets_no_match">找不到符合搜尋條件的片段</string>
+    <string name="testdata_snippets_pinned">已釘選</string>
+    <string name="testdata_snippets_action_pin">釘選</string>
+    <string name="testdata_snippets_action_unpin">取消釘選</string>
+    <string name="testdata_snippets_action_delete">刪除</string>
+
+    <string name="testdata_dialog_add_title">新增快捷片段</string>
+    <string name="testdata_dialog_field_title">標題</string>
+    <string name="testdata_dialog_field_value">內容</string>
+    <string name="testdata_dialog_field_category">分類標籤（選填）</string>
+    <string name="testdata_dialog_save">儲存</string>
+    <string name="testdata_dialog_cancel">取消</string>
+    <string name="testdata_dialog_error_required">標題與內容為必填項目</string>
+    <string name="testdata_snippet_saved">已儲存片段</string>
+    <string name="testdata_snippet_deleted">已刪除片段</string>
+</resources>

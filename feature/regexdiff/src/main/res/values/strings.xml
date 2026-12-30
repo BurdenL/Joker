@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="regexdiff_app_name">Regex &amp; Diff</string>
+    <string name="regexdiff_title">Regex &amp; Diff</string>
+    <string name="regexdiff_subtitle">Regex Tester &amp; Line Diff</string>
+
+    <string name="regexdiff_tab_regex">Regex</string>
+    <string name="regexdiff_tab_diff">Text Diff</string>
+
+    <string name="regexdiff_clipboard_label">RegexDiff Output</string>
+    <string name="regexdiff_toast_copied">Copied to clipboard</string>
+    <string name="regexdiff_toast_copy_failed">Copy failed: content is too large for clipboard</string>
+    <string name="regexdiff_clipboard_empty">Clipboard has no text</string>
+
+    <string name="regexdiff_action_copy">Copy</string>
+    <string name="regexdiff_action_paste">Paste</string>
+    <string name="regexdiff_action_clear">Clear</string>
+    <string name="regexdiff_action_swap">Swap ↑↓</string>
+    <string name="regexdiff_action_sample">Sample</string>
+
+    <!-- Regex Tab -->
+    <string name="regexdiff_pattern_label">Regular Expression</string>
+    <string name="regexdiff_pattern_hint">Enter regex pattern, e.g. (\\w+)@([\\w.]+)</string>
+    <string name="regexdiff_flag_ignore_case">IgnoreCase</string>
+    <string name="regexdiff_flag_multiline">Multiline</string>
+    <string name="regexdiff_flag_dot_all">DotMatchesAll</string>
+
+    <string name="regexdiff_presets_label">Presets</string>
+    <string name="regexdiff_preset_email">Email</string>
+    <string name="regexdiff_preset_url">URL</string>
+    <string name="regexdiff_preset_ipv4">IPv4</string>
+    <string name="regexdiff_preset_uuid">UUID</string>
+    <string name="regexdiff_preset_semver">SemVer</string>
+    <string name="regexdiff_preset_cn_phone">CN Phone</string>
+    <string name="regexdiff_preset_date_ymd">Date YYYY-MM-DD</string>
+    <string name="regexdiff_preset_hex_color">Hex Color</string>
+
+    <string name="regexdiff_test_text_label">Test Text</string>
+    <string name="regexdiff_test_text_hint">Enter or paste text to test against the regex…</string>
+    <string name="regexdiff_replacement_label">Replacement (optional)</string>
+    <string name="regexdiff_replacement_hint">e.g. $1-$2 or literal text</string>
+    <string name="regexdiff_preview_remove_matches">Preview removal</string>
+
+    <string name="regexdiff_error_syntax_title">Invalid regex pattern</string>
+    <string name="regexdiff_error_syntax_with_index">At index %1$d: %2$s</string>
+    <string name="regexdiff_error_replacement">Replacement error: %1$s</string>
+
+    <string name="regexdiff_highlighted_preview_title">Highlighted Preview</string>
+    <string name="regexdiff_match_count">%1$d matches</string>
+    <string name="regexdiff_match_count_capped">%1$d+ matches (capped at %2$d)</string>
+    <string name="regexdiff_no_matches">No matches found</string>
+
+    <string name="regexdiff_matches_list_title">Matches &amp; Capture Groups</string>
+    <string name="regexdiff_match_header">#%1$d  [%2$d..%3$d)</string>
+    <string name="regexdiff_match_empty_string">(empty match)</string>
+    <string name="regexdiff_group_item">$%1$d: %2$s</string>
+    <string name="regexdiff_group_unmatched">(not matched)</string>
+    <string name="regexdiff_tap_to_copy">Tap any match to copy</string>
+
+    <string name="regexdiff_replacement_preview_title">Replacement Preview</string>
+    <string name="regexdiff_action_copy_replacement">Copy Result</string>
+
+    <!-- Text Diff Tab -->
+    <string name="regexdiff_diff_original_label">Original (Left)</string>
+    <string name="regexdiff_diff_original_hint">Paste original text or JSON…</string>
+    <string name="regexdiff_diff_modified_label">Modified (Right)</string>
+    <string name="regexdiff_diff_modified_hint">Paste modified text or JSON…</string>
+    <string name="regexdiff_diff_ignore_whitespace">Ignore Whitespace</string>
+    <string name="regexdiff_diff_format_json">Format JSON First</string>
+    <string name="regexdiff_diff_copy_unified">Copy Unified Diff</string>
+    <string name="regexdiff_diff_stats">+%1$d added  -%2$d removed  (%3$d unchanged)</string>
+    <string name="regexdiff_diff_no_changes">No differences found</string>
+    <string name="regexdiff_diff_empty_hint">Enter text in Original and Modified to compare line by line.</string>
+    <string name="regexdiff_diff_output_title">Line-by-Line Diff</string>
+    <string name="regexdiff_diff_json_formatted">JSON formatted</string>
+    <string name="regexdiff_diff_json_error_original">Original is not valid JSON: %1$s</string>
+    <string name="regexdiff_diff_json_error_modified">Modified is not valid JSON: %1$s</string>
+    <string name="regexdiff_diff_json_empty">Enter JSON text first</string>
+</resources>

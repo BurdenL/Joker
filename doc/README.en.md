@@ -6,7 +6,7 @@ An all-in-one, multi-module Android debugging, QA, and device utility toolbox bu
 
 ## Application Introduction
 
-**JokerBox (`com.jerryteam.jokerbox`)** brings 11 everyday testing and debugging utilities together in a single lightweight app:
+**JokerBox (`com.jerryteam.jokerbox`)** brings 19 everyday testing and debugging utilities together in a single lightweight app:
 
 - **Icon-Matched Modern UI**: Indigo-to-Royal-Blue Material 3 theme accented with Cyan, Gold, and Coral colors extracted from the JokerBox adaptive icon, supporting Light/Dark modes and optional Material You dynamic color.
 - **Fast Discovery & Quick Launch**: Pill search bar, one-tap 2-column grid / 1-column list toggle in the top bar, category filter chips (`All` / `Device` / `Network` / `Dev & Debug`), and a persistent **Recent** quick-launch strip.
@@ -14,25 +14,27 @@ An all-in-one, multi-module Android debugging, QA, and device utility toolbox bu
 
 ### Permissions
 
-The app declares only the permissions needed by specific modules (`IntentLab`, `ScreenTest`, `StressTest`, and `DevCodec` require zero permissions):
+The app declares only the permissions needed by specific modules (`IntentLab`, `ScreenTest`, `StressTest`, `DevCodec`, `MediaLab`, `RegexDiff`, `FileHash`, `TestData`, and `QrBox` require zero permissions):
 
 | Permission | Used By | Purpose |
 |---|---|---|
-| `INTERNET` | `NetTest`, `LanBridge` | Network probes, speed tests, and local LAN HTTP server (normal permission) |
-| `ACCESS_NETWORK_STATE` | `DeviceInfo`, `NetTest`, `LanBridge` | Read active network type, interface, DNS, gateway, proxy, and link capabilities (normal permission) |
+| `INTERNET` | `NetTest`, `LanBridge`, `LanScan`, `WebViewLab` | Network probes, LAN scanning, H5 debugging, speed tests, and local LAN HTTP server (normal permission) |
+| `ACCESS_NETWORK_STATE` | `DeviceInfo`, `NetTest`, `LanBridge`, `LanScan` | Read active network type, interface, DNS, gateway, proxy, and link capabilities (normal permission) |
 | `SET_WALLPAPER` | `DisplayJ` | Apply the generated device-label bitmap as system wallpaper (normal permission) |
 | `RECEIVE_BOOT_COMPLETED` | `DisplayJ` | Automatically restore the saved wallpaper and ongoing notification after reboot (normal permission) |
+| `VIBRATE` | `AudioTest` | Trigger vibration motor patterns and haptic amplitude checks (normal permission) |
 | `com.google.android.gms.permission.AD_ID` | `DisplayJ`, `DeviceInfo` | Read Google Advertising ID (GAID) on Android 13+ (normal permission) |
 | `QUERY_ALL_PACKAGES` | `AppInspector` | Enumerate installed packages to inspect metadata, signing certs, and permissions |
 | `POST_NOTIFICATIONS` | `DisplayJ` | Display the ongoing device-label notification on Android 13+ (requested on demand) |
 | `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | `SensorLab` | Read live GPS/GNSS coordinates and satellite status (requested only when manually starting GNSS monitoring) |
+| `RECORD_AUDIO` | `AudioTest` | Live microphone dBFS meter and 3-second loopback test (requested only when manually starting mic tests) |
 | `BIND_NOTIFICATION_LISTENER_SERVICE` | `NotifLog` | Capture notification history (manually granted by the user in system Notification Access settings) |
 
 ---
 
 ## Module Overview
 
-This repository follows an **`app` host + `core` shared library + 11 independent `feature/*` libraries + `build-logic` convention plugins** architecture. All feature modules remain cohesive and decoupled, and `:app` packages them into a single unified APK.
+This repository follows an **`app` host + `core` shared library + 19 independent `feature/*` libraries + `build-logic` convention plugins** architecture. All feature modules remain cohesive and decoupled, and `:app` packages them into a single unified APK.
 
 | Module | Type / Namespace | Description |
 |---|---|---|
@@ -49,6 +51,14 @@ This repository follows an **`app` host + `core` shared library + 11 independent
 | `:feature:lanbridge` | Library (`com.jerryteam.lanbridge`) | LAN text & file transfer: embedded pure-Java `ServerSocket` HTTP server for browser-based bidirectional clipboard sync and file upload/download (with optional PIN) |
 | `:feature:notiflog` | Library (`com.jerryteam.notiflog`) | Notification logger & push debugger: `NotificationListenerService`-based history capture with search, per-app filter, and plain-text/JSON export |
 | `:feature:devcodec` | Library (`com.jerryteam.devcodec`) | Offline developer codec toolbox: Base64/URL encode & decode, MD5/SHA hashes, JWT payload inspector, Unix timestamp/UUID generator, and JSON formatter/validator |
+| `:feature:medialab` | Library (`com.jerryteam.medialab`) | Media & camera capabilities inspector: HW/SW codecs, Widevine DRM security level, display HDR capabilities, and Camera2 lens specs |
+| `:feature:audiotest` | Library (`com.jerryteam.audiotest`) | Audio & haptics verifier: stereo L/R/sweep speaker & earpiece synth, vibration patterns/amplitudes, and on-demand mic dBFS meter & loopback |
+| `:feature:lanscan` | Library (`com.jerryteam.lanscan`) | LAN host scanner & discovery: concurrent `/24` subnet host scan, dev port probe (highlighting `5555 ADB`), and `NsdManager` mDNS service discovery |
+| `:feature:webviewlab` | Library (`com.jerryteam.webviewlab`) | Embedded WebView / H5 debugger: URL navigation, UA presets, cookie/storage wipe, live console capture, and JS REPL |
+| `:feature:regexdiff` | Library (`com.jerryteam.regexdiff`) | Regex tester & text diff: live highlighted matches, capture groups, presets, and LCS line-by-line text/JSON diff |
+| `:feature:filehash` | Library (`com.jerryteam.filehash`) | File & uninstalled APK verifier: zero-permission SAF streaming MD5/SHA checksums, uninstalled `.apk` cert/manifest analysis, and text/hex preview |
+| `:feature:testdata` | Library (`com.jerryteam.testdata`) | QA test data & snippets vault: exact-length boundary strings, edge-case payloads, mock generators, and persistent quick-paste snippets |
+| `:feature:qrbox` | Library (`com.jerryteam.qrbox`) | Offline QR workbench: ISO QR generator (L/M/Q/H) with templates, 1024px PNG share, structured payload parser, and history |
 
 ---
 
@@ -199,10 +209,105 @@ A completely offline, zero-permission developer encoding, hashing, and formattin
 
 ---
 
+### 12. MediaLab (`:feature:medialab`)
+
+A zero-permission media codec, DRM, HDR, and Camera2 hardware capability inspector for playback compatibility checks and camera specification audits.
+
+#### Features
+
+- **Hardware & Software Codec Catalog**: Enumerates all audio and video encoders/decoders (H.264, HEVC, AV1, VP9, AAC, etc.) with HW/SW/Video/Audio filter chips, real-time search, and max supported video resolution and frame rate.
+- **Widevine DRM & Display HDR**: Inspects Widevine security level (`L1 / L3`), system ID, algorithms, and HDCP levels alongside display HDR capabilities (HDR10, HDR10+, HLG, Dolby Vision) and luminance bounds.
+- **Zero-Permission Camera2 Specs**: Reads every front, back, and external camera's hardware level (`LEGACY / LIMITED / FULL / LEVEL_3`), physical sensor size, max JPEG resolution, focal lengths, apertures, and OIS support with one-tap full report copy.
+
+---
+
+### 13. AudioTest (`:feature:audiotest`)
+
+A hardware verification tool for testing speakers, earpieces, vibration motors, and microphones to complement display testing during device QA.
+
+#### Features
+
+- **Speaker & Earpiece Synthesizer**: Pure-local sine-wave PCM generator supporting Left, Right, and Stereo isolation, fixed tones (`250 Hz`–`8000 Hz`), continuous `200→4000 Hz` frequency sweeps, and Speaker vs Earpiece output routing.
+- **Vibration & Haptics Suite**: Reports vibrator and amplitude-control capabilities and provides one-tap tests for short taps, double pulses, SOS patterns, Strong/Medium/Light intensities, and system haptic constants (`CLOCK_TICK / CONFIRM / REJECT / LONG_PRESS`).
+- **On-Demand Mic Meter & Loopback**: Requests `RECORD_AUDIO` only when manually started to display live RMS/peak dBFS meters with a scrolling waveform chart, plus a 3-second in-memory record-and-playback loopback check.
+
+---
+
+### 14. LanScan (`:feature:lanscan`)
+
+A local-network discovery tool combining subnet host scanning, TCP port probing, and mDNS/Bonjour service browsing for lab and QA environments.
+
+#### Features
+
+- **Concurrent `/24` Subnet Scan**: Detects the active LAN subnet and scans online hosts using both reachability probes and fast TCP checks (catching ICMP-blocking devices), displaying latency, hostnames, and open-port chips (highlighting `5555 ADB`).
+- **Bounded TCP Port Probe**: Pre-fills targets directly from LAN scan results, offers a 16-port common developer preset and custom port ranges (capped at 500), and lists open ports with latency and service labels.
+- **mDNS / NSD Service Discovery**: Uses Android's `NsdManager` to discover and resolve live LAN services including HTTP, wireless ADB (`_adb-tls-connect._tcp.` / `_adb-tls-pairing._tcp.`), printers, cast devices, and SSH.
+
+---
+
+### 15. WebViewLab (`:feature:webviewlab`)
+
+An embedded H5 and Hybrid web debugging browser for verifying web campaigns, User-Agent rendering, storage state, and script errors right on the test device.
+
+#### Features
+
+- **Controlled Embedded Browser**: Supports URL navigation (auto-prepending `https://` while blocking unsafe local schemes), back/forward/reload controls, loading progress, and a toggle for Chrome remote debugging (`chrome://inspect`).
+- **User-Agent Switcher & Data Wipe**: Quickly switch between Default, Android Mobile, iOS Safari, Desktop Chrome, and custom User-Agents, or wipe Cookies, WebStorage, and WebView cache in one tap.
+- **Live Console & JS REPL**: Expandable split console capturing `console.log / warn / error` and page errors in real time, paired with a live `evaluateJavascript` REPL and quick inspection presets (`document.title`, `navigator.userAgent`, `document.cookie`, `localStorage`).
+
+---
+
+### 16. RegexDiff (`:feature:regexdiff`)
+
+A zero-permission offline regular expression workbench and line-by-line Text/JSON diff viewer for verifying response payloads and regex rules on the go.
+
+#### Features
+
+- **Live Regex Highlighting & Capture Groups**: Supports `IgnoreCase / Multiline / DotMatchesAll` flags and 8 built-in developer presets (Email, URL, IPv4, UUID, SemVer, CN Phone, Date, Hex Color) with highlighted matches, numbered capture groups, and replacement previews.
+- **Line-by-Line Text & JSON Diff**: Pure-local LCS diff engine highlighting added and removed lines with line numbers and summary counts, featuring ignore-whitespace, one-tap JSON pretty-printing before diffing, and unified diff copy.
+
+---
+
+### 17. FileHash (`:feature:filehash`)
+
+A zero-storage-permission file integrity verifier and uninstalled APK inspector powered by Android's system SAF file picker.
+
+#### Features
+
+- **Single-Pass Multi-Hash Verification**: Streams any picked file once to compute **MD5 / SHA-1 / SHA-256 / SHA-512** simultaneously with progress feedback, and compares pasted expected checksums with instant Match/Mismatch badges.
+- **Uninstalled APK Analysis**: Automatically inspects selected `.apk` files for package ID, label, version, Min/Target SDK, requested permissions, and **MD5 / SHA-1 / SHA-256** signing fingerprints while cleaning up temporary cache files immediately.
+- **Text & Hex Dump Preview**: Toggle between safe UTF-8 text preview (first 16 KB) and canonical Hex Dump view (first 4 KB).
+
+---
+
+### 18. TestData (`:feature:testdata`)
+
+A zero-permission offline QA test data factory and quick-paste snippet vault designed to streamline form validation and regression testing.
+
+#### Features
+
+- **Exact-Length Boundary Strings**: Generates strings of preset (`16 / 64 / 255 / 1024 / 4096`) or custom lengths (up to 20,000 characters) across ASCII, CJK, Digits, Emoji/ZWJ, and Symbol sets with live character and UTF-8 byte counts.
+- **Edge-Case Payloads & Mock Generators**: One-tap copy cards for RTL scripts, ZWJ emoji sequences, zero-width whitespace, quote/escape characters, sanitization probes, and numeric extremes, plus mock Email, Mobile, Strong Password, UUID, and JSON user generators.
+- **Offline Snippets Vault**: Persists frequently pasted test accounts, domains, and commands with tags, search, pin-to-top sorting, and one-tap copy.
+
+---
+
+### 19. QrBox (`:feature:qrbox`)
+
+A zero-permission offline QR code generator, PNG sharer, and structured payload parser for debugging, Wi-Fi sharing, and DeepLink inspection.
+
+#### Features
+
+- **Full-Level Offline QR Generator**: Pure-Kotlin ISO/IEC 18004 encoder supporting **L / M / Q / H** error correction (V1–V12) and 4 foreground colors, with templates for Text/URL, Wi-Fi, MECARD contacts, and DeepLinks plus 1024×1024 PNG export/share.
+- **Structured Payload Inspector**: Paste any QR payload (or pull from clipboard) to automatically parse `WIFI:`, `MECARD / vCard`, `HTTP / DeepLink` (with query parameter table and direct launch), `mailto / tel / geo`, and JSON payloads.
+- **Local History**: Stores up to 30 saved QR entries for instant reload, copy, or removal.
+
+---
+
 ## Build & Test
 
 ```bash
-# Build the unified JokerBox APK (includes all 11 feature modules)
+# Build the unified JokerBox APK (includes all 19 feature modules)
 ./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
 

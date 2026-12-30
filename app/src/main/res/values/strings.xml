@@ -47,6 +47,30 @@
     <string name="joker_tool_devcodec_title">Dev Codec</string>
     <string name="joker_tool_devcodec_desc">Base64, URL, Hash, JWT, time, UUID &amp; JSON</string>
 
+    <string name="joker_tool_medialab_title">Media &amp; Camera</string>
+    <string name="joker_tool_medialab_desc">HW codecs, Widevine DRM, HDR &amp; Camera2 specs</string>
+
+    <string name="joker_tool_audiotest_title">Audio &amp; Haptics</string>
+    <string name="joker_tool_audiotest_desc">Stereo speaker, earpiece, vibration &amp; mic loopback</string>
+
+    <string name="joker_tool_lanscan_title">LAN Scanner</string>
+    <string name="joker_tool_lanscan_desc">Subnet hosts, port probe &amp; mDNS discovery</string>
+
+    <string name="joker_tool_webviewlab_title">WebView Lab</string>
+    <string name="joker_tool_webviewlab_desc">H5 debug browser, UA switch, console &amp; JS REPL</string>
+
+    <string name="joker_tool_regexdiff_title">Regex &amp; Diff</string>
+    <string name="joker_tool_regexdiff_desc">Live regex matches, capture groups &amp; text/JSON diff</string>
+
+    <string name="joker_tool_filehash_title">File &amp; APK Check</string>
+    <string name="joker_tool_filehash_desc">File hash verify, uninstalled APK certs &amp; hex view</string>
+
+    <string name="joker_tool_testdata_title">Test Data</string>
+    <string name="joker_tool_testdata_desc">Boundary strings, mock data &amp; quick-paste vault</string>
+
+    <string name="joker_tool_qrbox_title">QR Workbench</string>
+    <string name="joker_tool_qrbox_desc">Offline QR generator, PNG share &amp; payload parser</string>
+
     <!-- Menu -->
     <string name="joker_menu_more">More</string>
     <string name="joker_menu_settings">Settings</string>

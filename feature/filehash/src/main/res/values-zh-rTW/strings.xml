@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filehash_app_name">檔案雜湊與 APK 分析</string>
+    <string name="filehash_title">檔案雜湊與 APK 分析</string>
+    <string name="filehash_subtitle">SAF 串流雜湊驗證與未安裝 APK 解析</string>
+
+    <string name="filehash_clipboard_label">檔案雜湊結果</string>
+    <string name="filehash_toast_copied">已複製到剪貼簿</string>
+    <string name="filehash_toast_copy_failed">複製失敗：內容過大</string>
+    <string name="filehash_clipboard_empty">剪貼簿中沒有文字</string>
+
+    <string name="filehash_action_pick_file">選擇檔案</string>
+    <string name="filehash_action_pick_another">重新選擇</string>
+    <string name="filehash_action_clear">清除</string>
+    <string name="filehash_action_cancel">取消</string>
+    <string name="filehash_action_copy">複製</string>
+    <string name="filehash_action_copy_all">複製全部</string>
+    <string name="filehash_action_paste">貼上</string>
+
+    <string name="filehash_empty_title">驗證任意本機檔案</string>
+    <string name="filehash_empty_description">透過系統儲存空間存取架構（SAF）選擇任意檔案，無須儲存權限。單次串流讀取同步計算 MD5、SHA-1、SHA-256 與 SHA-512，支援文字／十六進位預覽，並自動解析未安裝的 .apk 套件檔。</string>
+
+    <string name="filehash_overview_title">檔案概覽</string>
+    <string name="filehash_meta_name">檔案名稱</string>
+    <string name="filehash_meta_size">大小</string>
+    <string name="filehash_meta_size_with_exact">%1$s（%2$s）</string>
+    <string name="filehash_meta_mime">MIME 類型</string>
+    <string name="filehash_meta_modified">修改時間</string>
+    <string name="filehash_value_unknown">未知</string>
+
+    <string name="filehash_hashes_title">串流雜湊驗證</string>
+    <string name="filehash_hashing_progress">正在計算雜湊… %1$s / %2$s（%3$d%%）</string>
+    <string name="filehash_hashing_progress_unknown">正在計算雜湊… 已讀取 %1$s</string>
+    <string name="filehash_hashing_cancelled">已取消雜湊計算</string>
+    <string name="filehash_hashing_error">計算雜湊失敗：%1$s</string>
+    <string name="filehash_toggle_uppercase">大寫顯示</string>
+    <string name="filehash_tap_to_copy">點擊任意數值即可複製</string>
+    <string name="filehash_hash_md5">MD5</string>
+    <string name="filehash_hash_sha1">SHA-1</string>
+    <string name="filehash_hash_sha256">SHA-256</string>
+    <string name="filehash_hash_sha512">SHA-512</string>
+
+    <string name="filehash_verify_label">比對預期雜湊值</string>
+    <string name="filehash_verify_hint">貼上預期的 MD5 / SHA-1 / SHA-256 / SHA-512…</string>
+    <string name="filehash_verify_match">相符（%1$s）</string>
+    <string name="filehash_verify_mismatch">不相符</string>
+
+    <string name="filehash_apk_title">未安裝 APK 解析</string>
+    <string name="filehash_apk_loading">正在解析 APK 資訊…</string>
+    <string name="filehash_apk_parse_error">無法解析 APK 資訊（檔案無效或已毀損）</string>
+    <string name="filehash_apk_app_label">應用程式名稱</string>
+    <string name="filehash_apk_package_name">套件名稱</string>
+    <string name="filehash_apk_version">版本</string>
+    <string name="filehash_apk_sdk">SDK 版本</string>
+    <string name="filehash_apk_sdk_value">minSdk %1$s  /  targetSdk %2$s</string>
+    <string name="filehash_apk_signatures_title">簽章憑證（%1$d）</string>
+    <string name="filehash_apk_signatures_empty">找不到簽章憑證</string>
+    <string name="filehash_apk_cert_title">憑證 #%1$d</string>
+    <string name="filehash_apk_permissions_title">要求權限（%1$d）</string>
+    <string name="filehash_apk_permissions_empty">未宣告任何權限</string>
+    <string name="filehash_apk_permissions_expand">展開全部（%1$d）</string>
+    <string name="filehash_apk_permissions_collapse">收合</string>
+
+    <string name="filehash_preview_title">內容預覽</string>
+    <string name="filehash_preview_tab_text">文字預覽（16 KB）</string>
+    <string name="filehash_preview_tab_hex">十六進位（4 KB）</string>
+    <string name="filehash_preview_loading">正在讀取預覽…</string>
+    <string name="filehash_preview_empty">檔案為空（0 位元組）</string>
+    <string name="filehash_preview_truncated_text">僅顯示前 16 KB（UTF-8）</string>
+    <string name="filehash_preview_truncated_hex">僅顯示前 4 KB（Hex）</string>
+    <string name="filehash_preview_error">讀取預覽失敗：%1$s</string>
+</resources>

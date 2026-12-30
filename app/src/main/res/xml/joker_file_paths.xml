@@ -3,6 +3,9 @@
     <cache-path
         name="shared_apks"
         path="shared_apks/" />
+    <cache-path
+        name="qrbox_exports"
+        path="qrbox_exports/" />
     <files-path
         name="lanbridge_files"
         path="lanbridge_files/" />

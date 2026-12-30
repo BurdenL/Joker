@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="regexdiff_app_name">正規與比對</string>
+    <string name="regexdiff_title">正規與比對</string>
+    <string name="regexdiff_subtitle">正規表示式測試與文字比對</string>
+
+    <string name="regexdiff_tab_regex">正規測試</string>
+    <string name="regexdiff_tab_diff">文字比對</string>
+
+    <string name="regexdiff_clipboard_label">正規與比對結果</string>
+    <string name="regexdiff_toast_copied">已複製到剪貼簿</string>
+    <string name="regexdiff_toast_copy_failed">複製失敗：內容過大</string>
+    <string name="regexdiff_clipboard_empty">剪貼簿中沒有文字</string>
+
+    <string name="regexdiff_action_copy">複製</string>
+    <string name="regexdiff_action_paste">貼上</string>
+    <string name="regexdiff_action_clear">清除</string>
+    <string name="regexdiff_action_swap">互換 ↑↓</string>
+    <string name="regexdiff_action_sample">範例</string>
+
+    <!-- Regex Tab -->
+    <string name="regexdiff_pattern_label">正規表示式</string>
+    <string name="regexdiff_pattern_hint">輸入正規表示式，例如 (\\w+)@([\\w.]+)</string>
+    <string name="regexdiff_flag_ignore_case">忽略大小寫</string>
+    <string name="regexdiff_flag_multiline">多行模式</string>
+    <string name="regexdiff_flag_dot_all">點號比對換行</string>
+
+    <string name="regexdiff_presets_label">常用預設</string>
+    <string name="regexdiff_preset_email">電子郵件</string>
+    <string name="regexdiff_preset_url">URL</string>
+    <string name="regexdiff_preset_ipv4">IPv4</string>
+    <string name="regexdiff_preset_uuid">UUID</string>
+    <string name="regexdiff_preset_semver">語意版本</string>
+    <string name="regexdiff_preset_cn_phone">中國手機號</string>
+    <string name="regexdiff_preset_date_ymd">日期 YYYY-MM-DD</string>
+    <string name="regexdiff_preset_hex_color">十六進位色碼</string>
+
+    <string name="regexdiff_test_text_label">測試文字</string>
+    <string name="regexdiff_test_text_hint">輸入或貼上待比對的文字…</string>
+    <string name="regexdiff_replacement_label">取代範本（選填）</string>
+    <string name="regexdiff_replacement_hint">例如 $1-$2 或一般文字</string>
+    <string name="regexdiff_preview_remove_matches">預覽移除比對項</string>
+
+    <string name="regexdiff_error_syntax_title">正規表示式語法錯誤</string>
+    <string name="regexdiff_error_syntax_with_index">位置 %1$d：%2$s</string>
+    <string name="regexdiff_error_replacement">取代錯誤：%1$s</string>
+
+    <string name="regexdiff_highlighted_preview_title">醒目提示預覽</string>
+    <string name="regexdiff_match_count">共 %1$d 處符合</string>
+    <string name="regexdiff_match_count_capped">%1$d+ 處符合（最多顯示 %2$d 處）</string>
+    <string name="regexdiff_no_matches">找不到符合項目</string>
+
+    <string name="regexdiff_matches_list_title">符合項目與擷取群組</string>
+    <string name="regexdiff_match_header">#%1$d  [%2$d..%3$d)</string>
+    <string name="regexdiff_match_empty_string">（空符合）</string>
+    <string name="regexdiff_group_item">$%1$d: %2$s</string>
+    <string name="regexdiff_group_unmatched">（未擷取）</string>
+    <string name="regexdiff_tap_to_copy">點擊任意符合項目即可複製</string>
+
+    <string name="regexdiff_replacement_preview_title">取代結果預覽</string>
+    <string name="regexdiff_action_copy_replacement">複製結果</string>
+
+    <!-- Text Diff Tab -->
+    <string name="regexdiff_diff_original_label">原始文字（左）</string>
+    <string name="regexdiff_diff_original_hint">貼上原始文字或 JSON…</string>
+    <string name="regexdiff_diff_modified_label">修改後文字（右）</string>
+    <string name="regexdiff_diff_modified_hint">貼上修改後的文字或 JSON…</string>
+    <string name="regexdiff_diff_ignore_whitespace">忽略空白字元</string>
+    <string name="regexdiff_diff_format_json">先格式化 JSON</string>
+    <string name="regexdiff_diff_copy_unified">複製 Unified Diff</string>
+    <string name="regexdiff_diff_stats">+%1$d 新增  -%2$d 刪除  （%3$d 未變更）</string>
+    <string name="regexdiff_diff_no_changes">兩側文字完全一致</string>
+    <string name="regexdiff_diff_empty_hint">在「原始文字」與「修改後文字」中輸入內容即可逐行比對。</string>
+    <string name="regexdiff_diff_output_title">逐行差異比對</string>
+    <string name="regexdiff_diff_json_formatted">JSON 已格式化</string>
+    <string name="regexdiff_diff_json_error_original">原始文字不是有效的 JSON：%1$s</string>
+    <string name="regexdiff_diff_json_error_modified">修改後文字不是有效的 JSON：%1$s</string>
+    <string name="regexdiff_diff_json_empty">請先輸入 JSON 內容</string>
+</resources>

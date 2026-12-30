@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="medialab_title">Media Lab</string>
+    <string name="medialab_subtitle">Zero-permission Codecs, DRM, HDR &amp; Cameras</string>
+    <string name="medialab_action_copy_report">Copy Report</string>
+    <string name="medialab_toast_report_copied">Media report copied to clipboard</string>
+    <string name="medialab_loading">Inspecting media capabilities…</string>
+    <string name="medialab_not_available">N/A</string>
+    <string name="medialab_yes">Yes</string>
+    <string name="medialab_no">No</string>
+
+    <string name="medialab_tab_codecs">Codecs</string>
+    <string name="medialab_tab_drm_hdr">DRM &amp; HDR</string>
+    <string name="medialab_tab_cameras">Cameras</string>
+
+    <string name="medialab_codecs_summary">Total: %1$d  ·  HW: %2$d  ·  SW: %3$d</string>
+    <string name="medialab_codecs_search_hint">Search codec name or MIME type</string>
+    <string name="medialab_filter_all">All</string>
+    <string name="medialab_filter_hardware">Hardware</string>
+    <string name="medialab_filter_software">Software</string>
+    <string name="medialab_filter_video">Video</string>
+    <string name="medialab_filter_audio">Audio</string>
+    <string name="medialab_codecs_empty">No matching codecs found</string>
+    <string name="medialab_badge_encoder">Encoder</string>
+    <string name="medialab_badge_decoder">Decoder</string>
+    <string name="medialab_badge_hardware">HW</string>
+    <string name="medialab_badge_software">SW</string>
+    <string name="medialab_badge_video">Video</string>
+    <string name="medialab_badge_audio">Audio</string>
+    <string name="medialab_codec_mimes">MIME Types</string>
+    <string name="medialab_codec_max_res">Max Resolution</string>
+    <string name="medialab_codec_max_fps">Max Frame Rate</string>
+    <string name="medialab_fps_value">%1$d fps</string>
+
+    <string name="medialab_drm_section_title">Widevine DRM</string>
+    <string name="medialab_drm_supported">Supported</string>
+    <string name="medialab_drm_unsupported">Unsupported</string>
+    <string name="medialab_drm_unavailable_desc">Widevine DRM is not supported on this device or could not be initialized.</string>
+    <string name="medialab_drm_security_level">Security Level</string>
+    <string name="medialab_drm_vendor">Vendor</string>
+    <string name="medialab_drm_version">Version</string>
+    <string name="medialab_drm_system_id">System ID</string>
+    <string name="medialab_drm_max_hdcp">Max HDCP Level</string>
+    <string name="medialab_drm_connected_hdcp">Connected HDCP Level</string>
+    <string name="medialab_drm_algorithms">Algorithms</string>
+
+    <string name="medialab_hdr_section_title">Display HDR Capabilities</string>
+    <string name="medialab_hdr_supported_formats">Supported Formats</string>
+    <string name="medialab_hdr_none">SDR Only (No HDR reported)</string>
+    <string name="medialab_hdr_max_luminance">Max Luminance</string>
+    <string name="medialab_hdr_avg_luminance">Max Average Luminance</string>
+    <string name="medialab_hdr_min_luminance">Min Luminance</string>
+    <string name="medialab_nits_value">%1$.1f nits</string>
+
+    <string name="medialab_cameras_summary">Detected Camera2 IDs: %1$d</string>
+    <string name="medialab_cameras_empty">No cameras reported by CameraManager</string>
+    <string name="medialab_camera_id_title">Camera #%1$s</string>
+    <string name="medialab_lens_front">Front</string>
+    <string name="medialab_lens_back">Back</string>
+    <string name="medialab_lens_external">External</string>
+    <string name="medialab_lens_unknown">Unknown</string>
+    <string name="medialab_camera_hw_level">Camera2 Hardware Level</string>
+    <string name="medialab_camera_max_jpeg">Max JPEG Output</string>
+    <string name="medialab_camera_pixel_array">Pixel Array Size</string>
+    <string name="medialab_camera_sensor_size">Sensor Physical Size</string>
+    <string name="medialab_camera_focal_lengths">Focal Lengths</string>
+    <string name="medialab_camera_apertures">Apertures</string>
+    <string name="medialab_camera_flash">Flash Available</string>
+    <string name="medialab_camera_ois">Optical Stabilization (OIS)</string>
+    <string name="medialab_supported_label">Supported</string>
+    <string name="medialab_unsupported_label">Not Supported</string>
+</resources>

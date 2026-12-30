@@ -47,6 +47,30 @@
     <string name="joker_tool_devcodec_title">開發編解碼</string>
     <string name="joker_tool_devcodec_desc">Base64、雜湊、JWT、時間戳與 JSON</string>
 
+    <string name="joker_tool_medialab_title">媒體與相機能力</string>
+    <string name="joker_tool_medialab_desc">硬解編碼器、Widevine DRM、HDR 與鏡頭規格</string>
+
+    <string name="joker_tool_audiotest_title">音訊與馬達檢測</string>
+    <string name="joker_tool_audiotest_desc">左右聲道、聽筒外放、震動觸感與麥克風迴環</string>
+
+    <string name="joker_tool_lanscan_title">區域網路掃描</string>
+    <string name="joker_tool_lanscan_desc">子網線上裝置、連接埠探測與 mDNS 服務發現</string>
+
+    <string name="joker_tool_webviewlab_title">WebView 除錯</string>
+    <string name="joker_tool_webviewlab_desc">H5 瀏覽、UA 切換、Console 日誌與 JS 執行</string>
+
+    <string name="joker_tool_regexdiff_title">正則與比對</string>
+    <string name="joker_tool_regexdiff_desc">正則即時高光、擷取群組與文字/JSON 差異比對</string>
+
+    <string name="joker_tool_filehash_title">檔案與 APK 校驗</string>
+    <string name="joker_tool_filehash_desc">檔案雜湊校驗、未安裝 APK 驗簽與十六進位預覽</string>
+
+    <string name="joker_tool_testdata_title">測試資料與速貼</string>
+    <string name="joker_tool_testdata_desc">超長邊界字元、模擬測試資料與常用速貼板</string>
+
+    <string name="joker_tool_qrbox_title">QR Code 工作台</string>
+    <string name="joker_tool_qrbox_desc">離線 QR Code 產生、PNG 分享與內容結構化解析</string>
+
     <!-- Menu -->
     <string name="joker_menu_more">更多</string>
     <string name="joker_menu_settings">設定</string>

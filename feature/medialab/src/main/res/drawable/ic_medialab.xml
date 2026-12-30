@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#6D28D9"
+        android:pathData="M10,4h28c3.31,0 6,2.69 6,6v28c0,3.31 -2.69,6 -6,6H10c-3.31,0 -6,-2.69 -6,-6V10c0,-3.31 2.69,-6 6,-6z" />
+    <!-- Outer film / viewfinder frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M13,12h22c1.66,0 3,1.34 3,3v18c0,1.66 -1.34,3 -3,3H13c-1.66,0 -3,-1.34 -3,-3V15c0,-1.66 1.34,-3 3,-3z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#DDD6FE" />
+    <!-- Lens ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,16.5a7.5,7.5 0 1,0 0,15a7.5,7.5 0 1,0 0,-15z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#FFFFFF" />
+    <!-- Play triangle inside lens -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,20.2L28.2,24L22,27.8Z" />
+    <!-- Top-right HDR indicator dot -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M33.2,15.5a1.6,1.6 0 1,0 0,3.2a1.6,1.6 0 1,0 0,-3.2z" />
+</vector>

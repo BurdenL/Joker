@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="testdata_title">Test Data</string>
+    <string name="testdata_subtitle">Offline QA boundary factory &amp; snippets vault</string>
+
+    <string name="testdata_tab_generators">Generators</string>
+    <string name="testdata_tab_snippets">Snippets</string>
+
+    <string name="testdata_section_boundary">Boundary String Generator</string>
+    <string name="testdata_section_edge_cases">Edge-Case Payloads</string>
+    <string name="testdata_section_mock_identity">Mock Identity &amp; Secrets</string>
+
+    <string name="testdata_label_length_presets">Length Presets</string>
+    <string name="testdata_label_custom_length">Custom length (1–20,000)</string>
+    <string name="testdata_label_charset">Character Set</string>
+    <string name="testdata_charset_ascii_alnum">ASCII Alnum</string>
+    <string name="testdata_charset_cjk">CJK / Chinese</string>
+    <string name="testdata_charset_digits">Digits</string>
+    <string name="testdata_charset_emoji_zwj">Emoji / ZWJ</string>
+    <string name="testdata_charset_special">Special Symbols</string>
+
+    <string name="testdata_stats_format">Chars: %1$d · UTF-8: %2$d B</string>
+    <string name="testdata_truncated_preview_hint">Showing first %1$d chars (Copy copies full %2$d chars)</string>
+    <string name="testdata_action_regenerate">Regenerate</string>
+    <string name="testdata_action_regenerate_all">Regenerate All</string>
+    <string name="testdata_action_copy">Copy</string>
+    <string name="testdata_copied">Copied to clipboard</string>
+
+    <string name="testdata_edge_multiscript_title">Multi-Script &amp; RTL</string>
+    <string name="testdata_edge_multiscript_desc">Arabic, Hebrew, CJK, Greek, Cyrillic &amp; bidi markers</string>
+    <string name="testdata_edge_emoji_title">Complex Emoji &amp; ZWJ</string>
+    <string name="testdata_edge_emoji_desc">ZWJ family, skin tones, flags &amp; keycap sequences</string>
+    <string name="testdata_edge_whitespace_title">Whitespace &amp; Zero-Width</string>
+    <string name="testdata_edge_whitespace_desc">Tabs, NBSP, ZWSP, BOM &amp; trailing spaces</string>
+    <string name="testdata_edge_escaping_title">Escaping &amp; Quotes</string>
+    <string name="testdata_edge_escaping_desc">Quotes, backslashes, XML tags, URL &amp; template chars</string>
+    <string name="testdata_edge_sqli_xss_title">SQL / XSS Test Strings</string>
+    <string name="testdata_edge_sqli_xss_desc">QA input sanitization probe strings (for testing own forms)</string>
+    <string name="testdata_edge_sqli_xss_badge">QA Probe</string>
+    <string name="testdata_edge_numeric_title">Numeric Extremes</string>
+    <string name="testdata_edge_numeric_desc">Int/Long bounds, -0.0, NaN, Infinity &amp; 20-digit overflow</string>
+
+    <string name="testdata_mock_email">Random Email</string>
+    <string name="testdata_mock_mobile">Test Mobile Number</string>
+    <string name="testdata_mock_password">Strong Password</string>
+    <string name="testdata_mock_password_length">Password length</string>
+    <string name="testdata_mock_uuid">UUID v4</string>
+    <string name="testdata_mock_json_user">Mock JSON User</string>
+
+    <string name="testdata_snippets_search_hint">Search title, value, or category</string>
+    <string name="testdata_snippets_add">Add Snippet</string>
+    <string name="testdata_snippets_add_first">Add First Snippet</string>
+    <string name="testdata_snippets_empty_title">No saved snippets yet</string>
+    <string name="testdata_snippets_empty_desc">Store test accounts, tokens, invite codes, or staging URLs for 1-tap offline copy.</string>
+    <string name="testdata_snippets_no_match">No snippets match your search</string>
+    <string name="testdata_snippets_pinned">Pinned</string>
+    <string name="testdata_snippets_action_pin">Pin</string>
+    <string name="testdata_snippets_action_unpin">Unpin</string>
+    <string name="testdata_snippets_action_delete">Delete</string>
+
+    <string name="testdata_dialog_add_title">New Snippet</string>
+    <string name="testdata_dialog_field_title">Title</string>
+    <string name="testdata_dialog_field_value">Value</string>
+    <string name="testdata_dialog_field_category">Category tag (optional)</string>
+    <string name="testdata_dialog_save">Save</string>
+    <string name="testdata_dialog_cancel">Cancel</string>
+    <string name="testdata_dialog_error_required">Title and value are required</string>
+    <string name="testdata_snippet_saved">Snippet saved</string>
+    <string name="testdata_snippet_deleted">Snippet deleted</string>
+</resources>

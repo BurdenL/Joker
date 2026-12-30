@@ -107,6 +107,70 @@ enum class JokerTool(
         iconRes = com.jerryteam.devcodec.R.drawable.ic_devcodec,
         category = ToolCategory.DEBUG,
         keywords = "devcodec base64 url hash md5 sha256 jwt timestamp uuid json"
+    ),
+    MEDIA_LAB(
+        id = "medialab",
+        titleRes = R.string.joker_tool_medialab_title,
+        descRes = R.string.joker_tool_medialab_desc,
+        iconRes = com.jerryteam.medialab.R.drawable.ic_medialab,
+        category = ToolCategory.DEVICE,
+        keywords = "medialab codec h264 hevc av1 vp9 drm widevine l1 l3 hdr camera2"
+    ),
+    AUDIO_TEST(
+        id = "audiotest",
+        titleRes = R.string.joker_tool_audiotest_title,
+        descRes = R.string.joker_tool_audiotest_desc,
+        iconRes = com.jerryteam.audiotest.R.drawable.ic_audiotest,
+        category = ToolCategory.DEVICE,
+        keywords = "audiotest speaker stereo left right earpiece haptics vibrate mic db loopback"
+    ),
+    LAN_SCAN(
+        id = "lanscan",
+        titleRes = R.string.joker_tool_lanscan_title,
+        descRes = R.string.joker_tool_lanscan_desc,
+        iconRes = com.jerryteam.lanscan.R.drawable.ic_lanscan,
+        category = ToolCategory.NETWORK,
+        keywords = "lanscan subnet scan hosts port 5555 adb mdns bonjour nsd"
+    ),
+    WEBVIEW_LAB(
+        id = "webviewlab",
+        titleRes = R.string.joker_tool_webviewlab_title,
+        descRes = R.string.joker_tool_webviewlab_desc,
+        iconRes = com.jerryteam.webviewlab.R.drawable.ic_webviewlab,
+        category = ToolCategory.DEBUG,
+        keywords = "webviewlab webview h5 hybrid browser useragent ua cookie console js repl"
+    ),
+    REGEX_DIFF(
+        id = "regexdiff",
+        titleRes = R.string.joker_tool_regexdiff_title,
+        descRes = R.string.joker_tool_regexdiff_desc,
+        iconRes = com.jerryteam.regexdiff.R.drawable.ic_regexdiff,
+        category = ToolCategory.DEBUG,
+        keywords = "regexdiff regex regexp pattern match group diff compare text json"
+    ),
+    FILE_HASH(
+        id = "filehash",
+        titleRes = R.string.joker_tool_filehash_title,
+        descRes = R.string.joker_tool_filehash_desc,
+        iconRes = com.jerryteam.filehash.R.drawable.ic_filehash,
+        category = ToolCategory.DEBUG,
+        keywords = "filehash file hash checksum md5 sha1 sha256 sha512 apk cert hex saf"
+    ),
+    TEST_DATA(
+        id = "testdata",
+        titleRes = R.string.joker_tool_testdata_title,
+        descRes = R.string.joker_tool_testdata_desc,
+        iconRes = com.jerryteam.testdata.R.drawable.ic_testdata,
+        category = ToolCategory.DEBUG,
+        keywords = "testdata boundary string emoji rtl xss sql mock email password snippet vault"
+    ),
+    QR_BOX(
+        id = "qrbox",
+        titleRes = R.string.joker_tool_qrbox_title,
+        descRes = R.string.joker_tool_qrbox_desc,
+        iconRes = com.jerryteam.qrbox.R.drawable.ic_qrbox,
+        category = ToolCategory.DEBUG,
+        keywords = "qrbox qr qrcode wifi mecard deeplink uri share png parser"
     );
 
     companion object {

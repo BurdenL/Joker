@@ -47,6 +47,30 @@
     <string name="joker_tool_devcodec_title">开发编解码</string>
     <string name="joker_tool_devcodec_desc">Base64、哈希、JWT、时间戳与 JSON</string>
 
+    <string name="joker_tool_medialab_title">媒体与相机能力</string>
+    <string name="joker_tool_medialab_desc">硬解编码器、Widevine DRM、HDR 与镜头参数</string>
+
+    <string name="joker_tool_audiotest_title">音频与马达检测</string>
+    <string name="joker_tool_audiotest_desc">左右声道、听筒外放、震动触感与麦克风回环</string>
+
+    <string name="joker_tool_lanscan_title">局域网扫描</string>
+    <string name="joker_tool_lanscan_desc">子网在线设备、端口探测与 mDNS 服务发现</string>
+
+    <string name="joker_tool_webviewlab_title">WebView 调试</string>
+    <string name="joker_tool_webviewlab_desc">H5 浏览、UA 切换、Console 日志与 JS 执行</string>
+
+    <string name="joker_tool_regexdiff_title">正则与对比</string>
+    <string name="joker_tool_regexdiff_desc">正则实时高亮、捕获组与文本/JSON 差异对比</string>
+
+    <string name="joker_tool_filehash_title">文件与 APK 校验</string>
+    <string name="joker_tool_filehash_desc">文件哈希校验、未装 APK 验签与十六进制预览</string>
+
+    <string name="joker_tool_testdata_title">测试数据与速贴</string>
+    <string name="joker_tool_testdata_desc">超长边界字符、模拟测试数据与常用速贴板</string>
+
+    <string name="joker_tool_qrbox_title">二维码工作台</string>
+    <string name="joker_tool_qrbox_desc">离线二维码生成、PNG 分享与内容结构化解析</string>
+
     <!-- Menu -->
     <string name="joker_menu_more">更多</string>
     <string name="joker_menu_settings">设置</string>

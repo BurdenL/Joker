@@ -66,9 +66,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jerryteam.appinspector.ui.AppInspectorScreen
+import com.jerryteam.audiotest.ui.AudioTestScreen
 import com.jerryteam.devcodec.ui.DevCodecScreen
 import com.jerryteam.deviceinfo.ui.DeviceInfoScreen
 import com.jerryteam.displayj.ui.DisplayJScreen
+import com.jerryteam.filehash.ui.FileHashScreen
 import com.jerryteam.intentlab.ui.IntentLabScreen
 import com.jerryteam.jokerbox.R
 import com.jerryteam.jokerbox.core.ui.JokerClearButton
@@ -82,12 +84,18 @@ import com.jerryteam.jokerbox.ui.theme.JokerIndigoStart
 import com.jerryteam.lanbridge.engine.LanBridgeRuntime
 import com.jerryteam.lanbridge.engine.ServerStatus
 import com.jerryteam.lanbridge.ui.LanBridgeScreen
+import com.jerryteam.lanscan.ui.LanScanScreen
+import com.jerryteam.medialab.ui.MediaLabScreen
 import com.jerryteam.nettest.ui.NetTestScreen
 import com.jerryteam.notiflog.ui.NotifLogScreen
+import com.jerryteam.qrbox.ui.QrBoxScreen
+import com.jerryteam.regexdiff.ui.RegexDiffScreen
 import com.jerryteam.screentest.ui.ScreenTestScreen
 import com.jerryteam.sensorlab.ui.SensorLabScreen
 import com.jerryteam.stresstest.engine.MemoryStressController
 import com.jerryteam.stresstest.ui.StressTestScreen
+import com.jerryteam.testdata.ui.TestDataScreen
+import com.jerryteam.webviewlab.ui.WebViewLabScreen
 
 private const val ROUTE_SETTINGS = "__settings__"
 private const val ROUTE_ABOUT = "__about__"
@@ -132,6 +140,14 @@ fun JokerApp(
                         JokerTool.LAN_BRIDGE -> LanBridgeScreen(onBack = navigateBack)
                         JokerTool.NOTIF_LOG -> NotifLogScreen(onBack = navigateBack)
                         JokerTool.DEV_CODEC -> DevCodecScreen(onBack = navigateBack)
+                        JokerTool.MEDIA_LAB -> MediaLabScreen(onBack = navigateBack)
+                        JokerTool.AUDIO_TEST -> AudioTestScreen(onBack = navigateBack)
+                        JokerTool.LAN_SCAN -> LanScanScreen(onBack = navigateBack)
+                        JokerTool.WEBVIEW_LAB -> WebViewLabScreen(onBack = navigateBack)
+                        JokerTool.REGEX_DIFF -> RegexDiffScreen(onBack = navigateBack)
+                        JokerTool.FILE_HASH -> FileHashScreen(onBack = navigateBack)
+                        JokerTool.TEST_DATA -> TestDataScreen(onBack = navigateBack)
+                        JokerTool.QR_BOX -> QrBoxScreen(onBack = navigateBack)
                     }
                 } else {
                     JokerDashboardScreen(

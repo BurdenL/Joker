@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filehash_app_name">File Hash &amp; APK</string>
+    <string name="filehash_title">File Hash &amp; APK</string>
+    <string name="filehash_subtitle">SAF Checksum Verifier &amp; APK Inspector</string>
+
+    <string name="filehash_clipboard_label">FileHash Value</string>
+    <string name="filehash_toast_copied">Copied to clipboard</string>
+    <string name="filehash_toast_copy_failed">Copy failed: content is too large for clipboard</string>
+    <string name="filehash_clipboard_empty">Clipboard has no text</string>
+
+    <string name="filehash_action_pick_file">Select File</string>
+    <string name="filehash_action_pick_another">Pick File</string>
+    <string name="filehash_action_clear">Clear</string>
+    <string name="filehash_action_cancel">Cancel</string>
+    <string name="filehash_action_copy">Copy</string>
+    <string name="filehash_action_copy_all">Copy All</string>
+    <string name="filehash_action_paste">Paste</string>
+
+    <string name="filehash_empty_title">Verify Any Local File</string>
+    <string name="filehash_empty_description">Pick any file via Android Storage Access Framework (zero storage permissions). Computes MD5, SHA-1, SHA-256, and SHA-512 in a single streaming pass, previews text/hex, and automatically inspects uninstalled .apk packages.</string>
+
+    <string name="filehash_overview_title">File Overview</string>
+    <string name="filehash_meta_name">File Name</string>
+    <string name="filehash_meta_size">Size</string>
+    <string name="filehash_meta_size_with_exact">%1$s (%2$s)</string>
+    <string name="filehash_meta_mime">MIME Type</string>
+    <string name="filehash_meta_modified">Last Modified</string>
+    <string name="filehash_value_unknown">Unknown</string>
+
+    <string name="filehash_hashes_title">Streaming Hash Verification</string>
+    <string name="filehash_hashing_progress">Computing hashes… %1$s / %2$s (%3$d%%)</string>
+    <string name="filehash_hashing_progress_unknown">Computing hashes… %1$s read</string>
+    <string name="filehash_hashing_cancelled">Hash calculation cancelled</string>
+    <string name="filehash_hashing_error">Failed to compute hashes: %1$s</string>
+    <string name="filehash_toggle_uppercase">Uppercase</string>
+    <string name="filehash_tap_to_copy">Tap any value to copy</string>
+    <string name="filehash_hash_md5">MD5</string>
+    <string name="filehash_hash_sha1">SHA-1</string>
+    <string name="filehash_hash_sha256">SHA-256</string>
+    <string name="filehash_hash_sha512">SHA-512</string>
+
+    <string name="filehash_verify_label">Verify Expected Hash</string>
+    <string name="filehash_verify_hint">Paste expected MD5 / SHA-1 / SHA-256 / SHA-512…</string>
+    <string name="filehash_verify_match">MATCH (%1$s)</string>
+    <string name="filehash_verify_mismatch">MISMATCH</string>
+
+    <string name="filehash_apk_title">Uninstalled APK Analyzer</string>
+    <string name="filehash_apk_loading">Inspecting APK package…</string>
+    <string name="filehash_apk_parse_error">Unable to parse APK metadata (invalid or corrupted archive)</string>
+    <string name="filehash_apk_app_label">App Name</string>
+    <string name="filehash_apk_package_name">Package Name</string>
+    <string name="filehash_apk_version">Version</string>
+    <string name="filehash_apk_sdk">SDK Levels</string>
+    <string name="filehash_apk_sdk_value">minSdk %1$s  /  targetSdk %2$s</string>
+    <string name="filehash_apk_signatures_title">Signing Certificates (%1$d)</string>
+    <string name="filehash_apk_signatures_empty">No signing certificate found</string>
+    <string name="filehash_apk_cert_title">Certificate #%1$d</string>
+    <string name="filehash_apk_permissions_title">Requested Permissions (%1$d)</string>
+    <string name="filehash_apk_permissions_empty">No permissions requested</string>
+    <string name="filehash_apk_permissions_expand">Show All (%1$d)</string>
+    <string name="filehash_apk_permissions_collapse">Collapse</string>
+
+    <string name="filehash_preview_title">Content Preview</string>
+    <string name="filehash_preview_tab_text">Text (16 KB)</string>
+    <string name="filehash_preview_tab_hex">Hex Dump (4 KB)</string>
+    <string name="filehash_preview_loading">Loading preview…</string>
+    <string name="filehash_preview_empty">File is empty (0 bytes)</string>
+    <string name="filehash_preview_truncated_text">Showing first 16 KB (UTF-8)</string>
+    <string name="filehash_preview_truncated_hex">Showing first 4 KB (Hex)</string>
+    <string name="filehash_preview_error">Failed to read preview: %1$s</string>
+</resources>

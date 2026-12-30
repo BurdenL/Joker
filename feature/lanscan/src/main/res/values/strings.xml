@@ -1,0 +1,69 @@
+<resources>
+    <string name="lanscan_app_name">LAN Scanner</string>
+    <string name="lanscan_title">LAN Scanner</string>
+    <string name="lanscan_subtitle">Host discovery, TCP port probe &amp; mDNS</string>
+
+    <!-- Tabs -->
+    <string name="lanscan_tab_lan">LAN Scan</string>
+    <string name="lanscan_tab_port">Port Scan</string>
+    <string name="lanscan_tab_mdns">mDNS</string>
+
+    <!-- Common actions -->
+    <string name="lanscan_action_scan">Start Scan</string>
+    <string name="lanscan_action_cancel">Cancel</string>
+    <string name="lanscan_action_refresh">Refresh</string>
+    <string name="lanscan_action_port_scan">Port Scan</string>
+    <string name="lanscan_action_start_discovery">Start Discovery</string>
+    <string name="lanscan_action_stop_discovery">Stop</string>
+    <string name="lanscan_action_copy">Copy</string>
+    <string name="lanscan_copied_toast">Copied: %1$s</string>
+
+    <!-- LAN Scan tab -->
+    <string name="lanscan_local_network_title">Local Network</string>
+    <string name="lanscan_local_ip_label">Local IP: %1$s</string>
+    <string name="lanscan_interface_label">Interface: %1$s</string>
+    <string name="lanscan_subnet_input_label">Subnet (/24 Prefix)</string>
+    <string name="lanscan_subnet_input_hint">e.g. 192.168.1 or 192.168.1.0/24</string>
+    <string name="lanscan_no_lan_detected">No Wi-Fi or LAN IPv4 address detected</string>
+    <string name="lanscan_error_invalid_subnet">Enter a valid /24 subnet prefix (e.g. 192.168.1)</string>
+    <string name="lanscan_progress_hosts">%1$d / %2$d hosts</string>
+    <string name="lanscan_hosts_found_summary">%1$d online</string>
+    <string name="lanscan_badge_this_device">This Device</string>
+    <string name="lanscan_latency_ms">%1$d ms</string>
+    <string name="lanscan_port_adb_chip">5555 ADB</string>
+    <string name="lanscan_tap_host_hint">Tap a host to copy its IP, or open Port Scan</string>
+    <string name="lanscan_empty_lan_results">Tap Start Scan to discover active devices on your /24 subnet.</string>
+    <string name="lanscan_scanning_lan_status">Scanning %1$s.1–254 (ICMP + TCP 22, 80, 443, 5555, 8080)…</string>
+
+    <!-- Port Scan tab -->
+    <string name="lanscan_port_host_label">Target Host / IP</string>
+    <string name="lanscan_port_host_hint">e.g. 192.168.1.1</string>
+    <string name="lanscan_port_mode_common">Common Dev (16)</string>
+    <string name="lanscan_port_mode_custom">Custom Range</string>
+    <string name="lanscan_port_common_summary">Ports: 21, 22, 53, 80, 443, 3000, 3306, 5000, 5432, 5555, 6379, 8000, 8080, 8443, 8888, 9000</string>
+    <string name="lanscan_port_start_label">Start Port</string>
+    <string name="lanscan_port_end_label">End Port</string>
+    <string name="lanscan_port_custom_hint">Valid range: 1–65535 (max %1$d ports per scan)</string>
+    <string name="lanscan_error_invalid_host">Please enter a valid host or IP address</string>
+    <string name="lanscan_error_port_empty">Enter both start and end ports</string>
+    <string name="lanscan_error_port_format">Ports must be valid integers</string>
+    <string name="lanscan_error_port_range">Ports must be between 1 and 65535</string>
+    <string name="lanscan_error_port_inverted">Start port must be less than or equal to end port</string>
+    <string name="lanscan_error_port_too_large">Custom range is capped at %1$d ports</string>
+    <string name="lanscan_error_host_unresolved">Unable to resolve host: %1$s</string>
+    <string name="lanscan_progress_ports">%1$d / %2$d ports</string>
+    <string name="lanscan_open_ports_summary">%1$d open</string>
+    <string name="lanscan_empty_port_results">Enter a target host and tap Start Scan to probe open TCP ports.</string>
+    <string name="lanscan_no_open_ports_found">No open TCP ports detected in the scanned range.</string>
+    <string name="lanscan_tap_port_hint">Tap an open port to copy host:port</string>
+
+    <!-- mDNS tab -->
+    <string name="lanscan_mdns_service_type_title">Service Type</string>
+    <string name="lanscan_mdns_discovering_status">Discovering %1$s on local network…</string>
+    <string name="lanscan_mdns_idle_status">Select a service type and start mDNS/NSD discovery.</string>
+    <string name="lanscan_mdns_resolving">Resolving host &amp; port…</string>
+    <string name="lanscan_mdns_empty_results">No services discovered yet.</string>
+    <string name="lanscan_mdns_error_code">mDNS discovery error (code %1$d)</string>
+    <string name="lanscan_mdns_services_count">%1$d services</string>
+    <string name="lanscan_mdns_tap_hint">Tap a service to copy its address</string>
+</resources>

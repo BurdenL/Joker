@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qrbox_title">QR 碼工坊</string>
+    <string name="qrbox_subtitle">離線 QR 碼產生、PNG 分享與酬載解析器</string>
+
+    <string name="qrbox_tab_generate">產生</string>
+    <string name="qrbox_tab_parse">解析</string>
+    <string name="qrbox_tab_history">歷史</string>
+
+    <string name="qrbox_template_text">文字 / 網址</string>
+    <string name="qrbox_template_wifi">Wi-Fi</string>
+    <string name="qrbox_template_contact">聯絡人 (MECARD)</string>
+    <string name="qrbox_template_deeplink">DeepLink / URI</string>
+
+    <string name="qrbox_field_text_label">文字或網址</string>
+    <string name="qrbox_field_text_hint">輸入要編碼的文字、網址或任意酬載</string>
+    <string name="qrbox_field_wifi_ssid">網路名稱 (SSID)</string>
+    <string name="qrbox_field_wifi_password">密碼</string>
+    <string name="qrbox_field_wifi_security">加密方式</string>
+    <string name="qrbox_field_wifi_hidden">隱藏網路</string>
+    <string name="qrbox_wifi_sec_wpa">WPA / WPA2</string>
+    <string name="qrbox_wifi_sec_wep">WEP</string>
+    <string name="qrbox_wifi_sec_none">無密碼</string>
+
+    <string name="qrbox_field_contact_name">姓名</string>
+    <string name="qrbox_field_contact_phone">電話</string>
+    <string name="qrbox_field_contact_email">電子郵件</string>
+    <string name="qrbox_field_contact_org">組織 / 公司</string>
+
+    <string name="qrbox_field_deeplink_label">DeepLink / 自訂 URI</string>
+    <string name="qrbox_field_deeplink_hint">例如：myapp://product/42?ref=qa</string>
+    <string name="qrbox_action_test_uri">測試開啟 URI</string>
+
+    <string name="qrbox_label_ecc">容錯等級</string>
+    <string name="qrbox_ecc_l">L (7%)</string>
+    <string name="qrbox_ecc_m">M (15%)</string>
+    <string name="qrbox_ecc_q">Q (25%)</string>
+    <string name="qrbox_ecc_h">H (30%)</string>
+
+    <string name="qrbox_label_color">前景色</string>
+    <string name="qrbox_color_black">純黑</string>
+    <string name="qrbox_color_indigo">Joker 靛藍</string>
+    <string name="qrbox_color_emerald">祖母綠</string>
+    <string name="qrbox_color_coral">珊瑚紅</string>
+
+    <string name="qrbox_meta_version">V%1$d</string>
+    <string name="qrbox_meta_matrix">%1$d×%1$d</string>
+    <string name="qrbox_meta_bytes">UTF-8：%1$d 位元組</string>
+    <string name="qrbox_truncated_notice">內容超出 V12 (%1$s) 容量上限，已安全截斷為 %2$d / %3$d 位元組。</string>
+    <string name="qrbox_preview_empty">在上方輸入內容即可即時繪製 QR 碼。</string>
+
+    <string name="qrbox_action_share_png">分享 PNG</string>
+    <string name="qrbox_action_copy_payload">複製酬載</string>
+    <string name="qrbox_action_save_history">儲存</string>
+    <string name="qrbox_action_copy">複製</string>
+    <string name="qrbox_action_paste">從剪貼簿貼上</string>
+    <string name="qrbox_action_open_uri">開啟 URI</string>
+    <string name="qrbox_action_open">開啟</string>
+    <string name="qrbox_action_delete">刪除</string>
+    <string name="qrbox_action_clear_all">全部清除</string>
+
+    <string name="qrbox_share_chooser_title">分享 QR 碼 PNG</string>
+    <string name="qrbox_share_failed">無法分享 QR 碼圖片</string>
+    <string name="qrbox_uri_open_failed">找不到可開啟此 URI 的應用程式</string>
+    <string name="qrbox_copied">已複製到剪貼簿</string>
+    <string name="qrbox_clipboard_empty">剪貼簿為空</string>
+    <string name="qrbox_saved_to_history">已儲存至歷史紀錄</string>
+    <string name="qrbox_reloaded_from_history">已載入至產生頁</string>
+
+    <string name="qrbox_parse_input_label">QR 碼酬載字串</string>
+    <string name="qrbox_parse_input_hint">貼上任意掃描結果（WIFI:、MECARD:、VCARD、URL、DeepLink、JSON 等）</string>
+    <string name="qrbox_parse_empty_hint">在上方貼上 QR 碼字串即可離線自動分類並擷取結構化欄位。</string>
+
+    <string name="qrbox_type_wifi">Wi-Fi 設定</string>
+    <string name="qrbox_type_contact">聯絡人名片</string>
+    <string name="qrbox_type_url">網頁連結</string>
+    <string name="qrbox_type_deeplink">DeepLink / URI</string>
+    <string name="qrbox_type_mailto">電子郵件 (mailto)</string>
+    <string name="qrbox_type_tel">電話號碼 (tel)</string>
+    <string name="qrbox_type_geo">地理座標 (geo)</string>
+    <string name="qrbox_type_json">JSON 文件</string>
+    <string name="qrbox_type_text">純文字</string>
+
+    <string name="qrbox_parse_field_scheme">通訊協定 (Scheme)</string>
+    <string name="qrbox_parse_field_host">主機 (Host)</string>
+    <string name="qrbox_parse_field_path">路徑 (Path)</string>
+    <string name="qrbox_parse_field_query_params">查詢參數</string>
+    <string name="qrbox_parse_field_email_to">收件人</string>
+    <string name="qrbox_parse_field_email_subject">主旨</string>
+    <string name="qrbox_parse_field_email_body">內文</string>
+    <string name="qrbox_parse_field_phone">號碼</string>
+    <string name="qrbox_parse_field_lat">緯度</string>
+    <string name="qrbox_parse_field_lng">經度</string>
+    <string name="qrbox_parse_field_geo_query">查詢標籤</string>
+    <string name="qrbox_parse_field_yes">是</string>
+    <string name="qrbox_parse_field_no">否</string>
+
+    <string name="qrbox_history_count">已儲存：%1$d / %2$d</string>
+    <string name="qrbox_history_empty_title">尚無 QR 碼歷史紀錄</string>
+    <string name="qrbox_history_empty_desc">在「產生」頁點擊儲存，可於本機保存最多 30 筆 QR 碼設定以便快速重複使用。</string>
+    <string name="qrbox_history_tap_hint">點擊載入至產生頁</string>
+</resources>

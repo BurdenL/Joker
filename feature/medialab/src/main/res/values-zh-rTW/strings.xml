@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="medialab_title">媒體實驗室</string>
+    <string name="medialab_subtitle">零權限編解碼器、DRM、HDR 與相機能力檢測</string>
+    <string name="medialab_action_copy_report">複製報告</string>
+    <string name="medialab_toast_report_copied">媒體能力報告已複製到剪貼簿</string>
+    <string name="medialab_loading">正在檢測媒體能力…</string>
+    <string name="medialab_not_available">不可用</string>
+    <string name="medialab_yes">是</string>
+    <string name="medialab_no">否</string>
+
+    <string name="medialab_tab_codecs">編解碼器</string>
+    <string name="medialab_tab_drm_hdr">DRM 與 HDR</string>
+    <string name="medialab_tab_cameras">相機</string>
+
+    <string name="medialab_codecs_summary">總計：%1$d  ·  硬體：%2$d  ·  軟體：%3$d</string>
+    <string name="medialab_codecs_search_hint">搜尋編解碼器名稱或 MIME 類型</string>
+    <string name="medialab_filter_all">全部</string>
+    <string name="medialab_filter_hardware">硬體</string>
+    <string name="medialab_filter_software">軟體</string>
+    <string name="medialab_filter_video">視訊</string>
+    <string name="medialab_filter_audio">音訊</string>
+    <string name="medialab_codecs_empty">找不到相符的編解碼器</string>
+    <string name="medialab_badge_encoder">編碼器</string>
+    <string name="medialab_badge_decoder">解碼器</string>
+    <string name="medialab_badge_hardware">硬解</string>
+    <string name="medialab_badge_software">軟解</string>
+    <string name="medialab_badge_video">視訊</string>
+    <string name="medialab_badge_audio">音訊</string>
+    <string name="medialab_codec_mimes">MIME 類型</string>
+    <string name="medialab_codec_max_res">最大解析度</string>
+    <string name="medialab_codec_max_fps">最大影格率</string>
+    <string name="medialab_fps_value">%1$d fps</string>
+
+    <string name="medialab_drm_section_title">Widevine DRM</string>
+    <string name="medialab_drm_supported">支援</string>
+    <string name="medialab_drm_unsupported">不支援</string>
+    <string name="medialab_drm_unavailable_desc">此裝置不支援 Widevine DRM，或無法完成初始化。</string>
+    <string name="medialab_drm_security_level">安全等級</string>
+    <string name="medialab_drm_vendor">廠商</string>
+    <string name="medialab_drm_version">版本</string>
+    <string name="medialab_drm_system_id">系統 ID</string>
+    <string name="medialab_drm_max_hdcp">最高 HDCP 等級</string>
+    <string name="medialab_drm_connected_hdcp">目前連線 HDCP 等級</string>
+    <string name="medialab_drm_algorithms">加密演算法</string>
+
+    <string name="medialab_hdr_section_title">螢幕 HDR 能力</string>
+    <string name="medialab_hdr_supported_formats">支援格式</string>
+    <string name="medialab_hdr_none">僅 SDR（未回報 HDR 支援）</string>
+    <string name="medialab_hdr_max_luminance">峰值亮度</string>
+    <string name="medialab_hdr_avg_luminance">最大平均亮度</string>
+    <string name="medialab_hdr_min_luminance">最低亮度</string>
+    <string name="medialab_nits_value">%1$.1f nits</string>
+
+    <string name="medialab_cameras_summary">偵測到 Camera2 鏡頭 ID：%1$d</string>
+    <string name="medialab_cameras_empty">CameraManager 未回報任何相機</string>
+    <string name="medialab_camera_id_title">相機 #%1$s</string>
+    <string name="medialab_lens_front">前置</string>
+    <string name="medialab_lens_back">後置</string>
+    <string name="medialab_lens_external">外接</string>
+    <string name="medialab_lens_unknown">未知</string>
+    <string name="medialab_camera_hw_level">Camera2 硬體等級</string>
+    <string name="medialab_camera_max_jpeg">最大 JPEG 輸出</string>
+    <string name="medialab_camera_pixel_array">感光元件像素陣列</string>
+    <string name="medialab_camera_sensor_size">感光元件實體尺寸</string>
+    <string name="medialab_camera_focal_lengths">焦距</string>
+    <string name="medialab_camera_apertures">光圈</string>
+    <string name="medialab_camera_flash">閃光燈</string>
+    <string name="medialab_camera_ois">光學防手震（OIS）</string>
+    <string name="medialab_supported_label">支援</string>
+    <string name="medialab_unsupported_label">不支援</string>
+</resources>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audiotest_title">音訊與觸覺測試</string>
+    <string name="audiotest_subtitle">喇叭、聽筒、震動馬達與麥克風</string>
+
+    <string name="audiotest_tab_speaker">喇叭</string>
+    <string name="audiotest_tab_haptics">震動觸覺</string>
+    <string name="audiotest_tab_mic">麥克風</string>
+
+    <!-- Speaker Tab -->
+    <string name="audiotest_speaker_status_idle">準備就緒，點擊開始播放測試音</string>
+    <string name="audiotest_speaker_status_playing">正在播放 %1$d Hz  ·  %2$s  ·  %3$s</string>
+    <string name="audiotest_speaker_status_sweep">掃頻中 %1$d Hz（200–4000 Hz） ·  %2$s  ·  %3$s</string>
+    <string name="audiotest_speaker_channel_label">聲道選擇</string>
+    <string name="audiotest_channel_left">左聲道</string>
+    <string name="audiotest_channel_right">右聲道</string>
+    <string name="audiotest_channel_stereo">立體聲</string>
+    <string name="audiotest_speaker_route_label">輸出路徑</string>
+    <string name="audiotest_route_speaker">喇叭</string>
+    <string name="audiotest_route_earpiece">聽筒</string>
+    <string name="audiotest_route_earpiece_hint">使用通話路徑輸出至聽筒；停止或離開頁面時會自動還原系統音訊路徑。</string>
+    <string name="audiotest_speaker_freq_label">頻率預設</string>
+    <string name="audiotest_freq_250">250 Hz</string>
+    <string name="audiotest_freq_440">440 Hz</string>
+    <string name="audiotest_freq_1000">1000 Hz</string>
+    <string name="audiotest_freq_4000">4000 Hz</string>
+    <string name="audiotest_freq_8000">8000 Hz</string>
+    <string name="audiotest_freq_sweep">掃頻（200→4000 Hz）</string>
+    <string name="audiotest_action_start_tone">開始播放</string>
+    <string name="audiotest_action_stop_tone">停止播放</string>
+    <string name="audiotest_speaker_error">無法啟動音訊播放</string>
+
+    <!-- Haptics Tab -->
+    <string name="audiotest_haptics_cap_title">馬達能力</string>
+    <string name="audiotest_haptics_has_vibrator">硬體震動器</string>
+    <string name="audiotest_haptics_amplitude_control">振幅分級控制</string>
+    <string name="audiotest_haptics_vibrator_count">震動器數量</string>
+    <string name="audiotest_supported">支援</string>
+    <string name="audiotest_unsupported">不支援</string>
+    <string name="audiotest_available">可用</string>
+    <string name="audiotest_unavailable">不可用</string>
+    <string name="audiotest_haptics_patterns_title">震動模式測試</string>
+    <string name="audiotest_haptics_short_tap">短按輕觸（30ms）</string>
+    <string name="audiotest_haptics_double_pulse">雙脈衝</string>
+    <string name="audiotest_haptics_sos">SOS 摩斯模式</string>
+    <string name="audiotest_haptics_cancel">停止震動</string>
+    <string name="audiotest_haptics_intensity_title">震動強度測試</string>
+    <string name="audiotest_haptics_intensity_fallback_hint">此裝置不支援硬體振幅控制，將自動降級為時長區分。</string>
+    <string name="audiotest_haptics_strong">強（255）</string>
+    <string name="audiotest_haptics_medium">中（128）</string>
+    <string name="audiotest_haptics_light">輕（50）</string>
+    <string name="audiotest_haptics_system_title">系統觸覺回饋</string>
+    <string name="audiotest_haptics_clock_tick">CLOCK_TICK</string>
+    <string name="audiotest_haptics_confirm">CONFIRM</string>
+    <string name="audiotest_haptics_reject">REJECT</string>
+    <string name="audiotest_haptics_long_press">LONG_PRESS</string>
+    <string name="audiotest_haptics_no_vibrator_hint">未在此裝置上偵測到硬體震動馬達。</string>
+
+    <!-- Mic Tab -->
+    <string name="audiotest_mic_permission_hint">僅在您點擊開始測試時才會請求麥克風權限。錄音資料僅在記憶體中即時處理，不會儲存檔案。</string>
+    <string name="audiotest_mic_permission_denied">麥克風權限遭拒絕。請授予 RECORD_AUDIO 權限後再進行麥克風測試。</string>
+    <string name="audiotest_mic_meter_title">即時輸入電平（16 kHz 單聲道）</string>
+    <string name="audiotest_mic_rms_label">RMS 電平</string>
+    <string name="audiotest_mic_peak_label">峰值電平</string>
+    <string name="audiotest_mic_db_value">%1$.1f dBFS</string>
+    <string name="audiotest_mic_reset_peak">重設峰值</string>
+    <string name="audiotest_mic_waveform_label">即時波形</string>
+    <string name="audiotest_mic_start_monitor">開始監測</string>
+    <string name="audiotest_mic_stop_monitor">停止監測</string>
+    <string name="audiotest_mic_loopback_title">3 秒錄音回放迴路測試</string>
+    <string name="audiotest_mic_loopback_desc">在記憶體中錄製 3 秒音訊並立即透過喇叭回放，端到端驗證麥克風與喇叭是否正常。</string>
+    <string name="audiotest_mic_start_loopback">開始 3 秒迴路測試</string>
+    <string name="audiotest_mic_stop_loopback">取消迴路</string>
+    <string name="audiotest_mic_status_recording">正在錄音… %1$d%%</string>
+    <string name="audiotest_mic_status_playing">正在回放… %1$d%%</string>
+    <string name="audiotest_mic_status_done">迴路測試已完成</string>
+    <string name="audiotest_mic_error">無法初始化麥克風錄音器</string>
+</resources>
