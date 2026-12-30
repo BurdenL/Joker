@@ -158,7 +158,7 @@ object LabelImageGenerator {
             color = Color.WHITE
             style = Paint.Style.FILL
         }
-        val cornerRadius = cardSize * 0.08f
+        val cornerRadius = cardSize * 0.04f
         canvas.drawRoundRect(
             RectF(left, top, left + cardSize, top + cardSize),
             cornerRadius,
@@ -166,7 +166,7 @@ object LabelImageGenerator {
             cardPaint
         )
 
-        val quietModules = 3
+        val quietModules = 4
         val totalModules = matrix.size + quietModules * 2
         val moduleSize = cardSize / totalModules.toFloat()
         val darkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

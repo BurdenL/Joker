@@ -43,6 +43,7 @@
     <string name="displayj_pos_bottom">底部</string>
     <string name="displayj_qr_toggle">桌布嵌入 QR Code</string>
     <string name="displayj_qr_desc">純本機將標籤文字編碼為 QR Code，掃碼即可讀取編號或 GAID</string>
+    <string name="displayj_qr_truncated_warning">標籤文字超出 QR Code %1$d 位元組上限（目前 %2$d 位元組），QR Code 內容將被截斷。</string>
 
     <string name="displayj_section_delivery">生效目標</string>
     <string name="displayj_apply_wallpaper_toggle">更新桌布</string>

@@ -265,6 +265,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                         AssistChip(
                             onClick = {
                                 body = DeviceQuickFields.appendLineIfMissing(body, DeviceQuickFields.deviceModel())
+                                    .take(LabelConfig.MAX_BODY_LENGTH)
                             },
                             enabled = !isApplying,
                             label = { Text(stringResource(R.string.displayj_chip_model)) }
@@ -272,6 +273,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                         AssistChip(
                             onClick = {
                                 body = DeviceQuickFields.appendLineIfMissing(body, DeviceQuickFields.androidVersion())
+                                    .take(LabelConfig.MAX_BODY_LENGTH)
                             },
                             enabled = !isApplying,
                             label = { Text(stringResource(R.string.displayj_chip_android)) }
@@ -282,6 +284,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                                     val ip = withContext(Dispatchers.IO) { DeviceQuickFields.lanIpAddress() }
                                     if (ip != null) {
                                         body = DeviceQuickFields.appendLineIfMissing(body, "IP: $ip")
+                                            .take(LabelConfig.MAX_BODY_LENGTH)
                                     } else {
                                         Toast.makeText(
                                             context,
@@ -299,6 +302,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                                 val androidId = DeviceQuickFields.androidId(context)
                                 if (androidId != null) {
                                     body = DeviceQuickFields.appendLineIfMissing(body, "ID: $androidId")
+                                        .take(LabelConfig.MAX_BODY_LENGTH)
                                 } else {
                                     Toast.makeText(
                                         context,
@@ -318,6 +322,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                                         when (val result = GaidProvider.fetch(context)) {
                                             is GaidProvider.Result.Success -> {
                                                 body = DeviceQuickFields.appendLineIfMissing(body, result.gaid)
+                                                    .take(LabelConfig.MAX_BODY_LENGTH)
                                             }
                                             is GaidProvider.Result.Failure -> {
                                                 Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
@@ -443,6 +448,23 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                         checked = includeQrCode,
                         onCheckedChange = { includeQrCode = it }
                     )
+                }
+
+                if (includeQrCode) {
+                    val qrBytes = remember(title, body) {
+                        currentConfig.sanitized().fullText().toByteArray(Charsets.UTF_8).size
+                    }
+                    if (qrBytes > QrCodeGenerator.MAX_QR_PAYLOAD_BYTES) {
+                        Text(
+                            text = stringResource(
+                                R.string.displayj_qr_truncated_warning,
+                                QrCodeGenerator.MAX_QR_PAYLOAD_BYTES,
+                                qrBytes
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
         }

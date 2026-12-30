@@ -43,6 +43,7 @@
     <string name="displayj_pos_bottom">底部</string>
     <string name="displayj_qr_toggle">壁纸嵌入二维码</string>
     <string name="displayj_qr_desc">纯本地将标签文本编码为二维码，扫码即可读取编号或 GAID</string>
+    <string name="displayj_qr_truncated_warning">标签文本超出二维码 %1$d 字节上限（当前 %2$d 字节），二维码内容将被截断。</string>
 
     <string name="displayj_section_delivery">生效目标</string>
     <string name="displayj_apply_wallpaper_toggle">更新壁纸</string>

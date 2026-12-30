@@ -8,6 +8,8 @@ import kotlin.math.abs
  */
 object QrCodeGenerator {
 
+    const val MAX_QR_PAYLOAD_BYTES = 213
+
     data class QrMatrix(
         val size: Int,
         val modules: BooleanArray

@@ -43,6 +43,7 @@
     <string name="displayj_pos_bottom">Bottom</string>
     <string name="displayj_qr_toggle">Embed QR Code on Wallpaper</string>
     <string name="displayj_qr_desc">Encodes label text locally so scanners can read IDs or GAID</string>
+    <string name="displayj_qr_truncated_warning">Label exceeds %1$d UTF-8 bytes (%2$d B); QR code content will be truncated.</string>
 
     <string name="displayj_section_delivery">Apply Targets</string>
     <string name="displayj_apply_wallpaper_toggle">Update Wallpaper</string>
