@@ -51,12 +51,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -332,8 +338,19 @@ private fun GenerateTab(
         }
     }
 
-    val qrMatrix = remember(activePayload, eccLevel) {
-        if (activePayload.isEmpty()) null else QrBoxEncoder.encode(activePayload, eccLevel)
+    val scope = rememberCoroutineScope()
+    var isExporting by remember { mutableStateOf(false) }
+    var qrMatrix by remember { mutableStateOf<QrMatrix?>(null) }
+
+    LaunchedEffect(activePayload, eccLevel) {
+        if (activePayload.isEmpty()) {
+            qrMatrix = null
+        } else {
+            delay(50)
+            qrMatrix = withContext(Dispatchers.Default) {
+                QrBoxEncoder.encode(activePayload, eccLevel)
+            }
+        }
     }
 
     val colorPreset = QR_COLOR_PRESETS[selectedColorIndex.coerceIn(0, QR_COLOR_PRESETS.lastIndex)]
@@ -525,7 +542,8 @@ private fun GenerateTab(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (qrMatrix != null) {
+                    val currentQr = qrMatrix
+                    if (currentQr != null) {
                         Surface(
                             color = Color.White,
                             shape = RoundedCornerShape(12.dp),
@@ -536,7 +554,7 @@ private fun GenerateTab(
                                 .aspectRatio(1f)
                         ) {
                             QrMatrixCanvas(
-                                qrMatrix = qrMatrix,
+                                qrMatrix = currentQr,
                                 foregroundColor = fgColor,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -548,18 +566,18 @@ private fun GenerateTab(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            MetadataPill(stringResource(R.string.qrbox_meta_version, qrMatrix.version))
-                            MetadataPill(stringResource(R.string.qrbox_meta_matrix, qrMatrix.size))
-                            MetadataPill(stringResource(R.string.qrbox_meta_bytes, qrMatrix.encodedByteCount))
+                            MetadataPill(stringResource(R.string.qrbox_meta_version, currentQr.version))
+                            MetadataPill(stringResource(R.string.qrbox_meta_matrix, currentQr.size))
+                            MetadataPill(stringResource(R.string.qrbox_meta_bytes, currentQr.encodedByteCount))
                         }
 
-                        if (qrMatrix.wasTruncated) {
+                        if (currentQr.wasTruncated) {
                             Text(
                                 text = stringResource(
                                     R.string.qrbox_truncated_notice,
-                                    qrMatrix.eccLevel.name,
-                                    qrMatrix.encodedByteCount,
-                                    qrMatrix.originalByteCount
+                                    currentQr.eccLevel.name,
+                                    currentQr.encodedByteCount,
+                                    currentQr.originalByteCount
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
@@ -679,17 +697,25 @@ private fun GenerateTab(
                 Button(
                     onClick = {
                         val matrix = qrMatrix ?: return@Button
-                        val result = QrPngExporter.exportAndSharePng(
-                            context = context,
-                            qrMatrix = matrix,
-                            foregroundArgb = colorPreset.argb.toInt(),
-                            chooserTitle = shareTitle
-                        )
-                        if (result.isFailure) {
-                            Toast.makeText(context, shareFailedMsg, Toast.LENGTH_SHORT).show()
+                        if (isExporting) return@Button
+                        scope.launch {
+                            isExporting = true
+                            try {
+                                val result = QrPngExporter.exportAndSharePng(
+                                    context = context,
+                                    qrMatrix = matrix,
+                                    foregroundArgb = colorPreset.argb.toInt(),
+                                    chooserTitle = shareTitle
+                                )
+                                if (result.isFailure) {
+                                    Toast.makeText(context, shareFailedMsg, Toast.LENGTH_SHORT).show()
+                                }
+                            } finally {
+                                isExporting = false
+                            }
                         }
                     },
-                    enabled = qrMatrix != null,
+                    enabled = qrMatrix != null && !isExporting,
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(

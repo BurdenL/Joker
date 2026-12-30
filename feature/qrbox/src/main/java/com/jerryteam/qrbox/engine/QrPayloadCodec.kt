@@ -201,20 +201,37 @@ object QrPayloadCodec {
         var email = ""
         var org = ""
 
-        val lines = raw.replace("\r\n", "\n").replace("\r", "\n").split('\n')
+        val unfolded = raw
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
+            .replace(Regex("\n[ \t]"), "")
+        val lines = unfolded.split('\n')
         for (line in lines) {
             val colonIdx = line.indexOf(':')
             if (colonIdx <= 0) continue
-            val propName = line.substring(0, colonIdx).substringBefore(';').trim().uppercase(Locale.US)
-            val value = line.substring(colonIdx + 1).trim()
+            val propName = line.substring(0, colonIdx)
+                .substringBefore(';')
+                .substringAfterLast('.')
+                .trim()
+                .uppercase(Locale.US)
+            val rawValue = line.substring(colonIdx + 1).trim()
+            val value = unescapeVCardValue(rawValue)
             when (propName) {
                 "FN" -> if (fn.isEmpty()) fn = value
                 "N" -> if (nField.isEmpty()) {
-                    nField = value.split(';').filter { it.isNotBlank() }.joinToString(" ")
+                    nField = splitEscaped(rawValue, ';')
+                        .map { unescapeVCardValue(it).trim() }
+                        .filter { it.isNotBlank() }
+                        .joinToString(" ")
                 }
                 "TEL" -> if (phone.isEmpty()) phone = value
                 "EMAIL" -> if (email.isEmpty()) email = value
-                "ORG" -> if (org.isEmpty()) org = value.replace(';', ' ').trim()
+                "ORG" -> if (org.isEmpty()) {
+                    org = splitEscaped(rawValue, ';')
+                        .map { unescapeVCardValue(it).trim() }
+                        .filter { it.isNotBlank() }
+                        .joinToString(" ")
+                }
             }
         }
 
@@ -225,6 +242,30 @@ object QrPayloadCodec {
             email = email,
             org = org
         )
+    }
+
+    private fun unescapeVCardValue(value: String): String {
+        if (!value.contains('\\')) return value
+        val sb = StringBuilder(value.length)
+        var i = 0
+        while (i < value.length) {
+            val ch = value[i]
+            if (ch == '\\' && i + 1 < value.length) {
+                when (val next = value[i + 1]) {
+                    'n', 'N' -> sb.append('\n')
+                    ',', ';', '\\' -> sb.append(next)
+                    else -> {
+                        sb.append('\\')
+                        sb.append(next)
+                    }
+                }
+                i += 2
+            } else {
+                sb.append(ch)
+                i++
+            }
+        }
+        return sb.toString()
     }
 
     private fun parseMailTo(raw: String): ParsedQrPayload.MailTo {

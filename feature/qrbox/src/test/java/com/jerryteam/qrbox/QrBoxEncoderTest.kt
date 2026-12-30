@@ -175,6 +175,17 @@ class QrBoxEncoderTest {
         assertEquals("Joker QA Lab", parsedVCard.org)
         assertEquals("+86-13800138000", parsedVCard.phone)
         assertEquals("jordan@example.test", parsedVCard.email)
+
+        // iOS grouped properties, folded continuation lines, and escaped commas/semicolons
+        val iosVCard = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Lin\\, Alex\r\n" +
+            "ORG:Joker\\;Labs \r\n QA Division\r\n" +
+            "item1.TEL;type=CELL:+1-555-0199\r\n" +
+            "item2.EMAIL;type=INTERNET:alex@joker.dev\r\nEND:VCARD"
+        val parsedIosVCard = QrPayloadCodec.parsePayload(iosVCard) as ParsedQrPayload.Contact
+        assertEquals("Lin, Alex", parsedIosVCard.name)
+        assertEquals("Joker;Labs QA Division", parsedIosVCard.org)
+        assertEquals("+1-555-0199", parsedIosVCard.phone)
+        assertEquals("alex@joker.dev", parsedIosVCard.email)
     }
 
     @Test

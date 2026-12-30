@@ -1,5 +1,6 @@
 package com.jerryteam.qrbox.engine
 
+import android.app.Activity
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -8,8 +9,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 
 object QrPngExporter {
 
@@ -51,43 +55,54 @@ object QrPngExporter {
         return bitmap
     }
 
-    fun exportAndSharePng(
+    suspend fun exportAndSharePng(
         context: Context,
         qrMatrix: QrMatrix,
         foregroundArgb: Int,
         chooserTitle: String
     ): Result<File> {
         return runCatching {
-            val exportDir = File(context.cacheDir, EXPORT_DIR_NAME)
-            if (!exportDir.exists()) {
-                exportDir.mkdirs()
-            }
-            val outFile = File(exportDir, EXPORT_FILE_NAME)
-            val bitmap = renderBitmap(qrMatrix, foregroundArgb, EXPORT_SIZE_PX)
-            try {
-                FileOutputStream(outFile).use { fos ->
-                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)
-                    fos.flush()
+            val outFile = withContext(Dispatchers.IO) {
+                val exportDir = File(context.cacheDir, EXPORT_DIR_NAME)
+                if (!exportDir.exists()) {
+                    exportDir.mkdirs()
                 }
-            } finally {
-                bitmap.recycle()
+                val target = File(exportDir, EXPORT_FILE_NAME)
+                val bitmap = renderBitmap(qrMatrix, foregroundArgb, EXPORT_SIZE_PX)
+                try {
+                    FileOutputStream(target).use { fos ->
+                        val compressed = bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)
+                        if (!compressed) {
+                            throw IOException("Failed to encode QR PNG")
+                        }
+                        fos.flush()
+                    }
+                } finally {
+                    bitmap.recycle()
+                }
+                target
             }
 
-            val contentUri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                outFile
-            )
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
-                putExtra(Intent.EXTRA_STREAM, contentUri)
-                clipData = ClipData.newRawUri("QR Code PNG", contentUri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            withContext(Dispatchers.Main) {
+                val contentUri = FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    outFile
+                )
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, contentUri)
+                    clipData = ClipData.newRawUri("QR Code PNG", contentUri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                val chooser = Intent.createChooser(shareIntent, chooserTitle).apply {
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    if (context !is Activity) {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                }
+                context.startActivity(chooser)
             }
-            val chooser = Intent.createChooser(shareIntent, chooserTitle).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(chooser)
             outFile
         }
     }
