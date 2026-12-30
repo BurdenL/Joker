@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import com.jerryteam.jokerbox.R
@@ -33,9 +34,6 @@ object JokerPreferences {
 
     @Volatile
     private var initialized = false
-
-    @Volatile
-    private var initialSystemLocale: Locale? = null
 
     fun ensureLoaded(context: Context) {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -89,28 +87,41 @@ object JokerPreferences {
                 LocaleList.forLanguageTags(language.tag)
             }
         } else {
+            applyApplicationLocale(context.applicationContext)
             findActivity(context)?.recreate()
         }
     }
 
     fun wrapBaseContext(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
-        if (initialSystemLocale == null) {
-            val systemLocales = base.resources.configuration.locales
-            initialSystemLocale = if (!systemLocales.isEmpty) systemLocales[0] else Locale.getDefault()
-        }
         val prefs = base.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val language = AppLanguage.fromTag(prefs.getString(KEY_APP_LANGUAGE, null))
-        if (language == AppLanguage.SYSTEM) {
-            initialSystemLocale?.let { Locale.setDefault(it) }
-            return base
-        }
-
-        val locale = Locale.forLanguageTag(language.tag)
-        Locale.setDefault(locale)
+        val targetLocale = resolveTargetLocale(language)
+        Locale.setDefault(targetLocale)
         val config = Configuration(base.resources.configuration)
-        config.setLocales(LocaleList(locale))
+        config.setLocales(LocaleList(targetLocale))
         return base.createConfigurationContext(config)
+    }
+
+    @Suppress("DEPRECATION")
+    fun applyApplicationLocale(appContext: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+        val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val language = AppLanguage.fromTag(prefs.getString(KEY_APP_LANGUAGE, null))
+        val targetLocale = resolveTargetLocale(language)
+        Locale.setDefault(targetLocale)
+        val res = appContext.resources
+        val config = Configuration(res.configuration)
+        config.setLocales(LocaleList(targetLocale))
+        res.updateConfiguration(config, res.displayMetrics)
+    }
+
+    private fun resolveTargetLocale(language: AppLanguage): Locale {
+        if (language != AppLanguage.SYSTEM) {
+            return Locale.forLanguageTag(language.tag)
+        }
+        val sysLocales = Resources.getSystem().configuration.locales
+        return if (!sysLocales.isEmpty) sysLocales[0] else Locale.getDefault()
     }
 
     private fun findActivity(context: Context): Activity? {
