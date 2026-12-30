@@ -90,6 +90,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
 
     var analysisJob by remember { mutableStateOf<Job?>(null) }
+    var analysisToken by remember { mutableLongStateOf(0L) }
 
     var fileMeta by remember { mutableStateOf<SelectedFileMeta?>(null) }
     var isHashing by remember { mutableStateOf(false) }
@@ -120,6 +121,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
     }
 
     fun resetState() {
+        analysisToken += 1L
         analysisJob?.cancel()
         analysisJob = null
         fileMeta = null
@@ -141,6 +143,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
     }
 
     fun analyzeUri(uri: Uri) {
+        val token = ++analysisToken
         analysisJob?.cancel()
         isHashing = true
         bytesRead = 0L
@@ -160,6 +163,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
         analysisJob = scope.launch {
             try {
                 val meta = FileHashRepository.queryFileMeta(context, uri)
+                if (analysisToken != token) return@launch
                 fileMeta = meta
                 totalBytesForProgress = meta.sizeBytes ?: -1L
                 val looksLikeApk = FileHashUtils.isApkFile(meta.displayName, meta.mimeType)
@@ -167,13 +171,20 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
 
                 // 1. Fast bounded content preview (up to 16 KB)
                 try {
-                    preview = FileHashRepository.readContentPreview(context, uri)
+                    val loadedPreview = FileHashRepository.readContentPreview(context, uri)
+                    if (analysisToken == token) {
+                        preview = loadedPreview
+                    }
                 } catch (ce: CancellationException) {
                     throw ce
                 } catch (e: Exception) {
-                    previewError = e.message ?: e.javaClass.simpleName
+                    if (analysisToken == token) {
+                        previewError = e.message ?: e.javaClass.simpleName
+                    }
                 } finally {
-                    isLoadingPreview = false
+                    if (analysisToken == token) {
+                        isLoadingPreview = false
+                    }
                 }
 
                 // 2. Single-pass streaming hash calculation (64 KB buffer)
@@ -183,44 +194,62 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                         uri = uri,
                         knownSizeBytes = meta.sizeBytes,
                         onProgress = { read, total ->
-                            bytesRead = read
-                            if (total >= 0L) {
-                                totalBytesForProgress = total
+                            if (analysisToken == token) {
+                                bytesRead = read
+                                if (total >= 0L) {
+                                    totalBytesForProgress = total
+                                }
                             }
                         }
                     )
-                    hashResult = computed
-                    if (meta.sizeBytes == null) {
-                        fileMeta = meta.copy(sizeBytes = computed.bytesProcessed)
+                    if (analysisToken == token) {
+                        hashResult = computed
+                        if (meta.sizeBytes == null) {
+                            fileMeta = meta.copy(sizeBytes = computed.bytesProcessed)
+                        }
                     }
                 } catch (ce: CancellationException) {
-                    hashCancelled = true
+                    if (analysisToken == token) {
+                        hashCancelled = true
+                    }
                     throw ce
                 } catch (e: Exception) {
-                    hashError = e.message ?: e.javaClass.simpleName
+                    if (analysisToken == token) {
+                        hashError = e.message ?: e.javaClass.simpleName
+                    }
                 } finally {
-                    isHashing = false
+                    if (analysisToken == token) {
+                        isHashing = false
+                    }
                 }
 
                 // 3. Automatic uninstalled .apk inspection
-                if (looksLikeApk) {
+                if (looksLikeApk && analysisToken == token) {
                     isInspectingApk = true
                     try {
                         val parsed = FileHashRepository.inspectUninstalledApk(context, uri)
-                        apkInfo = parsed
-                        apkParseFailed = parsed == null
+                        if (analysisToken == token) {
+                            apkInfo = parsed
+                            apkParseFailed = parsed == null
+                        }
                     } catch (ce: CancellationException) {
                         throw ce
                     } catch (_: Exception) {
-                        apkParseFailed = true
+                        if (analysisToken == token) {
+                            apkParseFailed = true
+                        }
                     } finally {
-                        isInspectingApk = false
+                        if (analysisToken == token) {
+                            isInspectingApk = false
+                        }
                     }
                 }
             } catch (_: CancellationException) {
-                isHashing = false
-                isLoadingPreview = false
-                isInspectingApk = false
+                if (analysisToken == token) {
+                    isHashing = false
+                    isLoadingPreview = false
+                    isInspectingApk = false
+                }
             }
         }
     }
@@ -647,7 +676,17 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                                 )
                             }
 
-                            preview == null || preview?.previewBytesRead == 0 -> {
+                            preview == null -> {
+                                if (hashCancelled) {
+                                    Text(
+                                        text = stringResource(R.string.filehash_hashing_cancelled),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            preview?.previewBytesRead == 0 -> {
                                 Text(
                                     text = stringResource(R.string.filehash_preview_empty),
                                     style = MaterialTheme.typography.bodySmall,

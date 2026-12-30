@@ -220,6 +220,8 @@ object FileHashRepository {
                 val primaryFlags = PackageManager.GET_PERMISSIONS or sigFlag
 
                 val pkgInfo = getPackageArchiveInfoCompat(pm, archivePath, primaryFlags)
+                    ?: getPackageArchiveInfoCompat(pm, archivePath, PackageManager.GET_PERMISSIONS)
+                    ?: getPackageArchiveInfoCompat(pm, archivePath, 0)
                     ?: return@withContext null
 
                 val appInfo = pkgInfo.applicationInfo
