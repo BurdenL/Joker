@@ -7,7 +7,9 @@ enum class CodecFilter {
     HARDWARE,
     SOFTWARE,
     VIDEO,
-    AUDIO
+    AUDIO,
+    ENCODER,
+    DECODER
 }
 
 data class CodecCapabilityInfo(
@@ -162,6 +164,8 @@ object MediaLabEngine {
                 CodecFilter.SOFTWARE -> !codec.isHardwareAccelerated
                 CodecFilter.VIDEO -> codec.isVideo
                 CodecFilter.AUDIO -> codec.isAudio
+                CodecFilter.ENCODER -> codec.isEncoder
+                CodecFilter.DECODER -> !codec.isEncoder
             }
             if (!matchesFilter) return@filter false
             if (trimmedQuery.isEmpty()) return@filter true

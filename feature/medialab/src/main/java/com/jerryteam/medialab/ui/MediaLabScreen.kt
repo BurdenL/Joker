@@ -3,7 +3,9 @@ package com.jerryteam.medialab.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +26,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,9 +54,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jerryteam.jokerbox.core.ui.JokerBackButton
@@ -81,9 +87,13 @@ private enum class MediaLabTab(val titleRes: Int) {
 fun MediaLabScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedFilterName by rememberSaveable { mutableStateOf(CodecFilter.ALL.name) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
     var snapshot by remember { mutableStateOf<MediaLabSnapshot?>(null) }
 
-    LaunchedEffect(context) {
+    LaunchedEffect(context, refreshTrigger) {
+        snapshot = null
         snapshot = withContext(Dispatchers.IO) {
             MediaLabCollector.collectSnapshot(context)
         }
@@ -91,6 +101,16 @@ fun MediaLabScreen(onBack: (() -> Unit)? = null) {
 
     val tabs = MediaLabTab.entries
     val copiedMessage = stringResource(R.string.medialab_toast_report_copied)
+
+    fun copyItemValue(label: String, value: String) {
+        if (value.isBlank()) return
+        copyToClipboard(
+            context = context,
+            label = label,
+            content = value,
+            toastMessage = context.getString(R.string.medialab_toast_item_copied, value)
+        )
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -118,6 +138,12 @@ fun MediaLabScreen(onBack: (() -> Unit)? = null) {
                     }
                 },
                 actions = {
+                    TextButton(
+                        enabled = snapshot != null,
+                        onClick = { refreshTrigger++ }
+                    ) {
+                        Text(stringResource(R.string.medialab_action_refresh))
+                    }
                     TextButton(
                         enabled = snapshot != null,
                         onClick = {
@@ -175,12 +201,23 @@ fun MediaLabScreen(onBack: (() -> Unit)? = null) {
                 }
             } else {
                 when (tabs[selectedTabIndex]) {
-                    MediaLabTab.CODECS -> CodecsTab(codecs = currentSnapshot.codecs)
+                    MediaLabTab.CODECS -> CodecsTab(
+                        codecs = currentSnapshot.codecs,
+                        searchQuery = searchQuery,
+                        onSearchQueryChange = { searchQuery = it },
+                        selectedFilterName = selectedFilterName,
+                        onSelectedFilterNameChange = { selectedFilterName = it },
+                        onCopyItem = ::copyItemValue
+                    )
                     MediaLabTab.DRM_HDR -> DrmAndHdrTab(
                         widevine = currentSnapshot.widevine,
-                        hdr = currentSnapshot.hdr
+                        hdr = currentSnapshot.hdr,
+                        onCopyItem = ::copyItemValue
                     )
-                    MediaLabTab.CAMERAS -> CamerasTab(cameras = currentSnapshot.cameras)
+                    MediaLabTab.CAMERAS -> CamerasTab(
+                        cameras = currentSnapshot.cameras,
+                        onCopyItem = ::copyItemValue
+                    )
                 }
             }
         }
@@ -188,9 +225,15 @@ fun MediaLabScreen(onBack: (() -> Unit)? = null) {
 }
 
 @Composable
-private fun CodecsTab(codecs: List<CodecCapabilityInfo>) {
-    var searchQuery by rememberSaveable { mutableStateOf("") }
-    var selectedFilterName by rememberSaveable { mutableStateOf(CodecFilter.ALL.name) }
+private fun CodecsTab(
+    codecs: List<CodecCapabilityInfo>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    selectedFilterName: String,
+    onSelectedFilterNameChange: (String) -> Unit,
+    onCopyItem: (String, String) -> Unit
+) {
+    val focusManager = LocalFocusManager.current
     val selectedFilter = remember(selectedFilterName) {
         runCatching { CodecFilter.valueOf(selectedFilterName) }.getOrDefault(CodecFilter.ALL)
     }
@@ -223,13 +266,15 @@ private fun CodecsTab(codecs: List<CodecCapabilityInfo>) {
 
                 OutlinedTextField(
                     value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    onValueChange = onSearchQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                     placeholder = { Text(stringResource(R.string.medialab_codecs_search_hint)) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
-                            JokerClearButton(onClick = { searchQuery = "" })
+                            JokerClearButton(onClick = { onSearchQueryChange("") })
                         }
                     }
                 )
@@ -247,10 +292,12 @@ private fun CodecsTab(codecs: List<CodecCapabilityInfo>) {
                             CodecFilter.SOFTWARE -> R.string.medialab_filter_software
                             CodecFilter.VIDEO -> R.string.medialab_filter_video
                             CodecFilter.AUDIO -> R.string.medialab_filter_audio
+                            CodecFilter.ENCODER -> R.string.medialab_filter_encoder
+                            CodecFilter.DECODER -> R.string.medialab_filter_decoder
                         }
                         FilterChip(
                             selected = selectedFilter == filter,
-                            onClick = { selectedFilterName = filter.name },
+                            onClick = { onSelectedFilterNameChange(filter.name) },
                             label = { Text(stringResource(labelRes)) }
                         )
                     }
@@ -274,7 +321,10 @@ private fun CodecsTab(codecs: List<CodecCapabilityInfo>) {
                 items = filteredCodecs,
                 key = { idx, it -> "${idx}_${it.name}_${it.isEncoder}" }
             ) { _, codec ->
-                CodecItemCard(codec = codec)
+                CodecItemCard(
+                    codec = codec,
+                    onClick = { onCopyItem("codec", codec.name) }
+                )
             }
         }
     }
@@ -282,10 +332,17 @@ private fun CodecsTab(codecs: List<CodecCapabilityInfo>) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CodecItemCard(codec: CodecCapabilityInfo) {
+private fun CodecItemCard(
+    codec: CodecCapabilityInfo,
+    onClick: () -> Unit
+) {
     val maxRes = MediaLabEngine.formatResolution(codec.maxVideoWidth, codec.maxVideoHeight)
 
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -392,7 +449,8 @@ private fun CodecItemCard(codec: CodecCapabilityInfo) {
 @Composable
 private fun DrmAndHdrTab(
     widevine: WidevineDrmInfo,
-    hdr: DisplayHdrInfo
+    hdr: DisplayHdrInfo,
+    onCopyItem: (String, String) -> Unit
 ) {
     val notAvailable = stringResource(R.string.medialab_not_available)
 
@@ -450,36 +508,43 @@ private fun DrmAndHdrTab(
                         InfoRow(
                             label = stringResource(R.string.medialab_drm_security_level),
                             value = widevine.securityLevel ?: notAvailable,
-                            monospace = true
+                            monospace = true,
+                            onClick = widevine.securityLevel?.let { v -> { onCopyItem("widevine_level", v) } }
                         )
                         InfoRow(
                             label = stringResource(R.string.medialab_drm_vendor),
-                            value = widevine.vendor ?: notAvailable
+                            value = widevine.vendor ?: notAvailable,
+                            onClick = widevine.vendor?.let { v -> { onCopyItem("widevine_vendor", v) } }
                         )
                         InfoRow(
                             label = stringResource(R.string.medialab_drm_version),
                             value = widevine.version ?: notAvailable,
-                            monospace = true
+                            monospace = true,
+                            onClick = widevine.version?.let { v -> { onCopyItem("widevine_version", v) } }
                         )
                         InfoRow(
                             label = stringResource(R.string.medialab_drm_system_id),
                             value = widevine.systemId ?: notAvailable,
-                            monospace = true
+                            monospace = true,
+                            onClick = widevine.systemId?.let { v -> { onCopyItem("widevine_system_id", v) } }
                         )
                         InfoRow(
                             label = stringResource(R.string.medialab_drm_max_hdcp),
                             value = widevine.maxHdcpLevel ?: notAvailable,
-                            monospace = true
+                            monospace = true,
+                            onClick = widevine.maxHdcpLevel?.let { v -> { onCopyItem("widevine_max_hdcp", v) } }
                         )
                         InfoRow(
                             label = stringResource(R.string.medialab_drm_connected_hdcp),
                             value = widevine.connectedHdcpLevel ?: notAvailable,
-                            monospace = true
+                            monospace = true,
+                            onClick = widevine.connectedHdcpLevel?.let { v -> { onCopyItem("widevine_hdcp", v) } }
                         )
                         InfoRow(
                             label = stringResource(R.string.medialab_drm_algorithms),
                             value = widevine.algorithms ?: notAvailable,
-                            monospace = true
+                            monospace = true,
+                            onClick = widevine.algorithms?.let { v -> { onCopyItem("widevine_algorithms", v) } }
                         )
                     }
                 }
@@ -548,9 +613,12 @@ private fun DrmAndHdrTab(
                     InfoRow(
                         label = stringResource(R.string.medialab_hdr_min_luminance),
                         value = hdr.minLuminanceNits?.let {
-                            stringResource(R.string.medialab_nits_value, it)
+                            stringResource(R.string.medialab_nits_min_value, it)
                         } ?: notAvailable,
-                        monospace = true
+                        monospace = true,
+                        onClick = hdr.minLuminanceNits?.let { nits ->
+                            { onCopyItem("min_luminance", String.format("%.2f nits", nits)) }
+                        }
                     )
                 }
             }
@@ -559,7 +627,10 @@ private fun DrmAndHdrTab(
 }
 
 @Composable
-private fun CamerasTab(cameras: List<CameraCapabilityInfo>) {
+private fun CamerasTab(
+    cameras: List<CameraCapabilityInfo>,
+    onCopyItem: (String, String) -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -590,14 +661,17 @@ private fun CamerasTab(cameras: List<CameraCapabilityInfo>) {
                 items = cameras,
                 key = { it.cameraId }
             ) { camera ->
-                CameraItemCard(camera = camera)
+                CameraItemCard(camera = camera, onCopyItem = onCopyItem)
             }
         }
     }
 }
 
 @Composable
-private fun CameraItemCard(camera: CameraCapabilityInfo) {
+private fun CameraItemCard(
+    camera: CameraCapabilityInfo,
+    onCopyItem: (String, String) -> Unit
+) {
     val notAvailable = stringResource(R.string.medialab_not_available)
     val lensLabel = when (camera.lensFacing) {
         CameraLensFacing.FRONT -> stringResource(R.string.medialab_lens_front)
@@ -614,7 +688,16 @@ private fun CameraItemCard(camera: CameraCapabilityInfo) {
         else -> notAvailable
     }
 
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                onCopyItem(
+                    "camera_${camera.cameraId}",
+                    "Camera #${camera.cameraId} ($lensLabel, $hwLevelLabel, $maxJpegDisplay)"
+                )
+            }
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -724,10 +807,18 @@ private fun StatusBadge(
 private fun InfoRow(
     label: String,
     value: String,
-    monospace: Boolean = false
+    monospace: Boolean = false,
+    onClick: (() -> Unit)? = null
 ) {
+    val rowModifier = if (onClick != null) {
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    } else {
+        Modifier.fillMaxWidth()
+    }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = rowModifier,
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top
     ) {
@@ -756,6 +847,10 @@ private fun copyToClipboard(
     toastMessage: String
 ) {
     val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    manager.setPrimaryClip(ClipData.newPlainText(label, content))
-    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    val ok = runCatching {
+        manager.setPrimaryClip(ClipData.newPlainText(label, content))
+    }.isSuccess
+    if (ok && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    }
 }
