@@ -77,7 +77,7 @@ object QrPayloadCodec {
         val sb = StringBuilder("WIFI:")
         sb.append("T:").append(security.qrToken).append(';')
         sb.append("S:").append(escapeQrValue(cleanSsid)).append(';')
-        if (security != WifiSecurity.NONE || password.isNotEmpty()) {
+        if (security != WifiSecurity.NONE && password.isNotEmpty()) {
             sb.append("P:").append(escapeQrValue(password)).append(';')
         }
         if (hidden) {

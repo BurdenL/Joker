@@ -415,7 +415,12 @@ private fun GenerateTab(
                                 WifiSecurity.entries.forEach { sec ->
                                     FilterChip(
                                         selected = wifiSecurity == sec,
-                                        onClick = { onWifiSecurityChange(sec) },
+                                        onClick = {
+                                            onWifiSecurityChange(sec)
+                                            if (sec == WifiSecurity.NONE) {
+                                                onWifiPasswordChange("")
+                                            }
+                                        },
                                         label = {
                                             Text(
                                                 stringResource(

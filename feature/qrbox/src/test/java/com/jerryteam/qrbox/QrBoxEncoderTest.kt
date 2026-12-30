@@ -138,6 +138,17 @@ class QrBoxEncoderTest {
         assertEquals("WPA", parsedWifi.security)
         assertTrue(parsedWifi.hidden)
 
+        // Open (NONE) Wi-Fi must never leak a leftover password into the QR payload
+        val openWifi = QrPayloadCodec.formatWifiPayload(
+            ssid = "GuestNet",
+            password = "should-never-leak",
+            security = WifiSecurity.NONE,
+            hidden = false
+        )
+        assertFalse(openWifi.contains("should-never-leak"))
+        assertFalse(openWifi.contains("P:"))
+        assertEquals("WIFI:T:nopass;S:GuestNet;;", openWifi)
+
         val meCardStr = QrPayloadCodec.formatMeCardPayload(
             name = "Alex Chen",
             phone = "+1-555-0100",
