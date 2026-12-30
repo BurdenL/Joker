@@ -91,6 +91,43 @@ sealed class RegexExecutionResult {
 
 object RegexEngine {
     const val MAX_MATCHES = 500
+    private const val MAX_CHAR_ACCESS_STEPS = 1_000_000
+    private const val MAX_EVAL_NANOS = 1_500_000_000L
+
+    private class RegexTimeoutException : RuntimeException("Regex evaluation exceeded step limit")
+
+    private class StepBudget(
+        private val maxSteps: Int = MAX_CHAR_ACCESS_STEPS,
+        private val deadlineNanos: Long = System.nanoTime() + MAX_EVAL_NANOS
+    ) {
+        private var steps = 0
+
+        fun tick() {
+            val current = ++steps
+            if ((current and 0xFF) == 0) {
+                if (current > maxSteps || System.nanoTime() > deadlineNanos || Thread.currentThread().isInterrupted) {
+                    throw RegexTimeoutException()
+                }
+            }
+        }
+    }
+
+    private class BoundedCharSequence(
+        private val delegate: CharSequence,
+        private val budget: StepBudget = StepBudget()
+    ) : CharSequence {
+        override val length: Int get() = delegate.length
+
+        override fun get(index: Int): Char {
+            budget.tick()
+            return delegate[index]
+        }
+
+        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence =
+            BoundedCharSequence(delegate.subSequence(startIndex, endIndex), budget)
+
+        override fun toString(): String = delegate.toString()
+    }
 
     fun evaluate(
         patternText: String,
@@ -115,37 +152,46 @@ object RegexEngine {
         }
 
         val effectiveCap = maxMatches.coerceAtLeast(1)
-        val matcher = compiled.matcher(inputText)
         val matches = ArrayList<RegexMatchItem>()
         var truncated = false
+        val safeInput = BoundedCharSequence(inputText)
+        val matcher = compiled.matcher(safeInput)
 
-        while (matcher.find()) {
-            if (matches.size >= effectiveCap) {
-                truncated = true
-                break
-            }
-            val groupCount = matcher.groupCount()
-            val groups = if (groupCount > 0) {
-                List(groupCount) { idx ->
-                    val groupIndex = idx + 1
-                    RegexCaptureGroup(
-                        index = groupIndex,
-                        value = matcher.group(groupIndex),
-                        start = matcher.start(groupIndex),
-                        end = matcher.end(groupIndex)
-                    )
+        try {
+            while (matcher.find()) {
+                if (matches.size >= effectiveCap) {
+                    truncated = true
+                    break
                 }
-            } else {
-                emptyList()
-            }
-            matches.add(
-                RegexMatchItem(
-                    index = matches.size + 1,
-                    fullMatch = matcher.group() ?: "",
-                    start = matcher.start(),
-                    end = matcher.end(),
-                    groups = groups
+                val groupCount = matcher.groupCount()
+                val groups = if (groupCount > 0) {
+                    List(groupCount) { idx ->
+                        val groupIndex = idx + 1
+                        RegexCaptureGroup(
+                            index = groupIndex,
+                            value = matcher.group(groupIndex),
+                            start = matcher.start(groupIndex),
+                            end = matcher.end(groupIndex)
+                        )
+                    }
+                } else {
+                    emptyList()
+                }
+                matches.add(
+                    RegexMatchItem(
+                        index = matches.size + 1,
+                        fullMatch = matcher.group() ?: "",
+                        start = matcher.start(),
+                        end = matcher.end(),
+                        groups = groups
+                    )
                 )
+            }
+        } catch (e: RegexTimeoutException) {
+            return RegexExecutionResult.SyntaxError(
+                description = e.message ?: "Regex evaluation timed out",
+                errorIndex = -1,
+                rawMessage = e.message ?: "Regex evaluation timed out"
             )
         }
 
@@ -153,7 +199,17 @@ object RegexEngine {
         var replacementError: String? = null
         if (replacementText != null) {
             try {
-                replacedText = compiled.matcher(inputText).replaceAll(replacementText)
+                val replaceMatcher = compiled.matcher(BoundedCharSequence(inputText))
+                val sb = StringBuffer()
+                var count = 0
+                while (replaceMatcher.find() && count < effectiveCap) {
+                    replaceMatcher.appendReplacement(sb, replacementText)
+                    count++
+                }
+                replaceMatcher.appendTail(sb)
+                replacedText = sb.toString()
+            } catch (e: RegexTimeoutException) {
+                replacementError = e.message ?: "Replacement timed out"
             } catch (e: IllegalArgumentException) {
                 replacementError = e.message ?: "Invalid replacement pattern"
             } catch (e: IndexOutOfBoundsException) {

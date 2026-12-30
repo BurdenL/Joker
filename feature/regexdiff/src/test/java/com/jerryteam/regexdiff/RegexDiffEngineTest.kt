@@ -30,6 +30,12 @@ class RegexDiffEngineTest {
     }
 
     @Test
+    fun regexBacktrackingReDoSAbortsGracefully() {
+        val result = RegexEngine.evaluate("(.*a){20}b", "a".repeat(30) + "c")
+        assertTrue("Expected SyntaxError on ReDoS, got: $result", result is RegexExecutionResult.SyntaxError)
+    }
+
+    @Test
     fun regexMatchesCaptureGroupsAndFlags() {
         val result = RegexEngine.evaluate(
             patternText = """([a-z]+)=(\d+)(?:-([a-z]+))?""",

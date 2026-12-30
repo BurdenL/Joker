@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
@@ -47,12 +48,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -149,7 +154,9 @@ private fun RegexTesterTab() {
     var previewRemoval by rememberSaveable { mutableStateOf(false) }
 
     val shouldComputeReplacement = replacement.isNotEmpty() || previewRemoval
-    val result = remember(
+    var resultState by remember { mutableStateOf<RegexExecutionResult>(RegexExecutionResult.EmptyPattern) }
+
+    LaunchedEffect(
         pattern,
         testText,
         replacement,
@@ -158,17 +165,25 @@ private fun RegexTesterTab() {
         dotMatchesAll,
         shouldComputeReplacement
     ) {
-        RegexEngine.evaluate(
-            patternText = pattern,
-            inputText = testText,
-            flags = RegexFlags(
-                ignoreCase = ignoreCase,
-                multiline = multiline,
-                dotMatchesAll = dotMatchesAll
-            ),
-            replacementText = if (shouldComputeReplacement) replacement else null
-        )
+        if (pattern.isEmpty()) {
+            resultState = RegexExecutionResult.EmptyPattern
+            return@LaunchedEffect
+        }
+        delay(100L)
+        resultState = withContext(Dispatchers.Default) {
+            RegexEngine.evaluate(
+                patternText = pattern,
+                inputText = testText,
+                flags = RegexFlags(
+                    ignoreCase = ignoreCase,
+                    multiline = multiline,
+                    dotMatchesAll = dotMatchesAll
+                ),
+                replacementText = if (shouldComputeReplacement) replacement else null
+            )
+        }
     }
+    val result = resultState
 
     val highlightPrimaryBg = MaterialTheme.colorScheme.primaryContainer
     val highlightPrimaryFg = MaterialTheme.colorScheme.onPrimaryContainer
@@ -473,13 +488,13 @@ private fun RegexTesterTab() {
                     }
                 }
 
-                // Matches & Capture Groups
+                // Matches & Capture Groups (virtualized via LazyColumn itemsIndexed)
                 if (result.matches.isNotEmpty()) {
-                    item {
+                    item(key = "matches_header") {
                         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                             Column(
                                 modifier = Modifier.padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
                                     text = stringResource(R.string.regexdiff_matches_list_title),
@@ -491,16 +506,19 @@ private fun RegexTesterTab() {
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                HorizontalDivider()
-                                result.matches.forEachIndexed { idx, match ->
-                                    MatchDetailRow(
-                                        match = match,
-                                        onCopy = { value -> copyToClipboard(context, value) }
-                                    )
-                                    if (idx < result.matches.lastIndex) {
-                                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                                    }
-                                }
+                            }
+                        }
+                    }
+                    itemsIndexed(
+                        items = result.matches,
+                        key = { idx, m -> "match_${idx}_${m.start}_${m.end}" }
+                    ) { _, match ->
+                        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                            Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                                MatchDetailRow(
+                                    match = match,
+                                    onCopy = { value -> copyToClipboard(context, value) }
+                                )
                             }
                         }
                     }
@@ -577,13 +595,29 @@ private fun TextDiffTab() {
     var ignoreWhitespace by rememberSaveable { mutableStateOf(false) }
     var jsonErrorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val diffResult = remember(originalText, modifiedText, ignoreWhitespace) {
-        TextDiffEngine.diff(
-            original = originalText,
-            modified = modifiedText,
-            ignoreWhitespace = ignoreWhitespace
-        )
+    var diffResultState by remember { mutableStateOf(TextDiffEngine.diff("", "", false)) }
+    LaunchedEffect(originalText, modifiedText, ignoreWhitespace) {
+        if (originalText.isEmpty() && modifiedText.isEmpty()) {
+            diffResultState = TextDiffEngine.diff("", "", false)
+            return@LaunchedEffect
+        }
+        delay(120L)
+        diffResultState = withContext(Dispatchers.Default) {
+            TextDiffEngine.diff(
+                original = originalText,
+                modified = modifiedText,
+                ignoreWhitespace = ignoreWhitespace
+            )
+        }
     }
+    val diffResult = diffResultState
+    val lineNumWidth = remember(diffResult.lines.size) {
+        val maxLine = diffResult.lines.maxOfOrNull {
+            maxOf(it.oldLine ?: 0, it.newLine ?: 0)
+        } ?: 1
+        maxOf(2, maxLine.toString().length)
+    }
+    val sharedDiffHScroll = rememberScrollState()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -778,30 +812,24 @@ private fun TextDiffTab() {
                         }
 
                         HorizontalDivider()
+                    }
+                }
+            }
 
-                        val lineNumWidth = remember(diffResult.lines.size) {
-                            val maxLine = diffResult.lines.maxOfOrNull {
-                                maxOf(it.oldLine ?: 0, it.newLine ?: 0)
-                            } ?: 1
-                            maxOf(2, maxLine.toString().length)
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                        ) {
-                            SelectionContainer {
-                                Column {
-                                    diffResult.lines.forEach { diffLine ->
-                                        DiffOutputRow(
-                                            diffLine = diffLine,
-                                            lineNumWidth = lineNumWidth
-                                        )
-                                    }
-                                }
-                            }
-                        }
+            itemsIndexed(
+                items = diffResult.lines,
+                key = { idx, _ -> "diff_row_$idx" }
+            ) { _, diffLine ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(sharedDiffHScroll)
+                ) {
+                    SelectionContainer {
+                        DiffOutputRow(
+                            diffLine = diffLine,
+                            lineNumWidth = lineNumWidth
+                        )
                     }
                 }
             }
