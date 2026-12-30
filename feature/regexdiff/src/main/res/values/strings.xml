@@ -61,11 +61,14 @@
     <string name="regexdiff_action_copy_replacement">Copy Result</string>
 
     <!-- Text Diff Tab -->
-    <string name="regexdiff_diff_original_label">Original (Left)</string>
+    <string name="regexdiff_diff_original_label">Original</string>
     <string name="regexdiff_diff_original_hint">Paste original text or JSON…</string>
-    <string name="regexdiff_diff_modified_label">Modified (Right)</string>
+    <string name="regexdiff_diff_modified_label">Modified</string>
     <string name="regexdiff_diff_modified_hint">Paste modified text or JSON…</string>
     <string name="regexdiff_diff_ignore_whitespace">Ignore Whitespace</string>
+    <string name="regexdiff_diff_changes_only">Changes Only</string>
+    <string name="regexdiff_diff_hide_inputs">Hide Inputs</string>
+    <string name="regexdiff_diff_show_inputs">Show Inputs</string>
     <string name="regexdiff_diff_format_json">Format JSON First</string>
     <string name="regexdiff_diff_copy_unified">Copy Unified Diff</string>
     <string name="regexdiff_diff_stats">+%1$d added  -%2$d removed  (%3$d unchanged)</string>

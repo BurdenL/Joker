@@ -294,6 +294,12 @@ private fun RegexTesterTab() {
                     Text(stringResource(R.string.regexdiff_action_paste))
                 }
                 TextButton(
+                    enabled = testText.isNotEmpty(),
+                    onClick = { testText = "" }
+                ) {
+                    Text(stringResource(R.string.regexdiff_action_clear))
+                }
+                TextButton(
                     onClick = {
                         val samplePreset = RegexPresetKey.EMAIL
                         pattern = samplePreset.pattern
@@ -616,6 +622,11 @@ private fun TextDiffTab() {
         }
     }
     val diffResult = diffResultState
+    var changesOnly by rememberSaveable { mutableStateOf(false) }
+    var inputsCollapsed by rememberSaveable { mutableStateOf(false) }
+    val visibleDiffLines = remember(diffResult.lines, changesOnly) {
+        if (changesOnly) diffResult.lines.filter { it.type != DiffLineType.UNCHANGED } else diffResult.lines
+    }
     val lineNumWidth = remember(diffResult.lines.size) {
         val maxLine = diffResult.lines.maxOfOrNull {
             maxOf(it.oldLine ?: 0, it.newLine ?: 0)
@@ -629,36 +640,104 @@ private fun TextDiffTab() {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
-            OutlinedTextField(
-                value = originalText,
-                onValueChange = {
-                    originalText = it
-                    jsonErrorMessage = null
-                },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.regexdiff_diff_original_label)) },
-                placeholder = { Text(stringResource(R.string.regexdiff_diff_original_hint)) },
-                minLines = 4,
-                maxLines = 8,
-                textStyle = monoTextStyle()
-            )
-        }
+        if (!inputsCollapsed) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.regexdiff_diff_original_label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row {
+                            TextButton(
+                                onClick = {
+                                    readFromClipboard(context)?.let {
+                                        originalText = it
+                                        jsonErrorMessage = null
+                                    }
+                                }
+                            ) {
+                                Text(stringResource(R.string.regexdiff_action_paste))
+                            }
+                            TextButton(
+                                enabled = originalText.isNotEmpty(),
+                                onClick = {
+                                    originalText = ""
+                                    jsonErrorMessage = null
+                                }
+                            ) {
+                                Text(stringResource(R.string.regexdiff_action_clear))
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = originalText,
+                        onValueChange = {
+                            originalText = it
+                            jsonErrorMessage = null
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.regexdiff_diff_original_hint)) },
+                        minLines = 4,
+                        maxLines = 8,
+                        textStyle = monoTextStyle()
+                    )
+                }
+            }
 
-        item {
-            OutlinedTextField(
-                value = modifiedText,
-                onValueChange = {
-                    modifiedText = it
-                    jsonErrorMessage = null
-                },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.regexdiff_diff_modified_label)) },
-                placeholder = { Text(stringResource(R.string.regexdiff_diff_modified_hint)) },
-                minLines = 4,
-                maxLines = 8,
-                textStyle = monoTextStyle()
-            )
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.regexdiff_diff_modified_label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row {
+                            TextButton(
+                                onClick = {
+                                    readFromClipboard(context)?.let {
+                                        modifiedText = it
+                                        jsonErrorMessage = null
+                                    }
+                                }
+                            ) {
+                                Text(stringResource(R.string.regexdiff_action_paste))
+                            }
+                            TextButton(
+                                enabled = modifiedText.isNotEmpty(),
+                                onClick = {
+                                    modifiedText = ""
+                                    jsonErrorMessage = null
+                                }
+                            ) {
+                                Text(stringResource(R.string.regexdiff_action_clear))
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = modifiedText,
+                        onValueChange = {
+                            modifiedText = it
+                            jsonErrorMessage = null
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.regexdiff_diff_modified_hint)) },
+                        minLines = 4,
+                        maxLines = 8,
+                        textStyle = monoTextStyle()
+                    )
+                }
+            }
         }
 
         item {
@@ -670,6 +749,23 @@ private fun TextDiffTab() {
                     selected = ignoreWhitespace,
                     onClick = { ignoreWhitespace = !ignoreWhitespace },
                     label = { Text(stringResource(R.string.regexdiff_diff_ignore_whitespace)) }
+                )
+                FilterChip(
+                    selected = changesOnly,
+                    onClick = { changesOnly = !changesOnly },
+                    label = { Text(stringResource(R.string.regexdiff_diff_changes_only)) }
+                )
+                FilterChip(
+                    selected = inputsCollapsed,
+                    onClick = { inputsCollapsed = !inputsCollapsed },
+                    label = {
+                        Text(
+                            stringResource(
+                                if (inputsCollapsed) R.string.regexdiff_diff_show_inputs
+                                else R.string.regexdiff_diff_hide_inputs
+                            )
+                        )
+                    }
                 )
 
                 Button(
@@ -822,7 +918,7 @@ private fun TextDiffTab() {
             }
 
             itemsIndexed(
-                items = diffResult.lines,
+                items = visibleDiffLines,
                 key = { idx, _ -> "diff_row_$idx" }
             ) { _, diffLine ->
                 val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -998,12 +1094,10 @@ private fun monoTextStyle(): TextStyle {
 
 private fun readFromClipboard(context: Context): String? {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
-    val clip = runCatching { clipboard.primaryClip }.getOrNull()
-    val pasted = if (clip != null && clip.itemCount > 0) {
-        clip.getItemAt(0).coerceToText(context)?.toString()
-    } else {
-        null
-    }
+    val pasted = runCatching {
+        val clip = clipboard.primaryClip ?: return@runCatching null
+        if (clip.itemCount > 0) clip.getItemAt(0).coerceToText(context)?.toString() else null
+    }.getOrNull()
     if (pasted.isNullOrEmpty()) {
         Toast.makeText(
             context,

@@ -61,11 +61,14 @@
     <string name="regexdiff_action_copy_replacement">複製結果</string>
 
     <!-- Text Diff Tab -->
-    <string name="regexdiff_diff_original_label">原始文字（左）</string>
+    <string name="regexdiff_diff_original_label">原始文字</string>
     <string name="regexdiff_diff_original_hint">貼上原始文字或 JSON…</string>
-    <string name="regexdiff_diff_modified_label">修改後文字（右）</string>
+    <string name="regexdiff_diff_modified_label">修改後文字</string>
     <string name="regexdiff_diff_modified_hint">貼上修改後的文字或 JSON…</string>
     <string name="regexdiff_diff_ignore_whitespace">忽略空白字元</string>
+    <string name="regexdiff_diff_changes_only">僅看差異行</string>
+    <string name="regexdiff_diff_hide_inputs">收合輸入區</string>
+    <string name="regexdiff_diff_show_inputs">展開輸入區</string>
     <string name="regexdiff_diff_format_json">先格式化 JSON</string>
     <string name="regexdiff_diff_copy_unified">複製 Unified Diff</string>
     <string name="regexdiff_diff_stats">+%1$d 新增  -%2$d 刪除  （%3$d 未變更）</string>

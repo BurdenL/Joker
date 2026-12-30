@@ -25,7 +25,7 @@ enum class RegexPresetKey(
         sampleReplacement = "[$1] $2"
     ),
     IPV4(
-        pattern = """\b((?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b""",
+        pattern = """\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b""",
         sampleText = "Nodes: 192.168.1.1, 10.0.0.254, invalid 999.1.2.3, loopback 127.0.0.1",
         sampleReplacement = "[IP]"
     ),
