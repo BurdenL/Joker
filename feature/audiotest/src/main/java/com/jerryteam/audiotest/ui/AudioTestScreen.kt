@@ -1,7 +1,10 @@
 package com.jerryteam.audiotest.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -99,6 +102,9 @@ private enum class PendingMicAction {
 @Composable
 fun AudioTestScreen(onBack: (() -> Unit)? = null) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var channelName by rememberSaveable { mutableStateOf(AudioChannel.STEREO.name) }
+    var routeName by rememberSaveable { mutableStateOf(OutputRoute.SPEAKER.name) }
+    var presetName by rememberSaveable { mutableStateOf(TonePreset.HZ_1000.name) }
     val tabs = AudioTestTab.entries
 
     Scaffold(
@@ -151,7 +157,14 @@ fun AudioTestScreen(onBack: (() -> Unit)? = null) {
             }
 
             when (tabs[selectedTabIndex]) {
-                AudioTestTab.SPEAKER -> SpeakerTab()
+                AudioTestTab.SPEAKER -> SpeakerTab(
+                    channelName = channelName,
+                    onChannelNameChange = { channelName = it },
+                    routeName = routeName,
+                    onRouteNameChange = { routeName = it },
+                    presetName = presetName,
+                    onPresetNameChange = { presetName = it }
+                )
                 AudioTestTab.HAPTICS -> HapticsTab()
                 AudioTestTab.MIC -> MicTab()
             }
@@ -179,15 +192,19 @@ private fun rememberIsLifecycleStarted(): Boolean {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SpeakerTab() {
+private fun SpeakerTab(
+    channelName: String,
+    onChannelNameChange: (String) -> Unit,
+    routeName: String,
+    onRouteNameChange: (String) -> Unit,
+    presetName: String,
+    onPresetNameChange: (String) -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isLifecycleStarted = rememberIsLifecycleStarted()
     val toneEngine = remember(context) { SpeakerToneEngine(context) }
 
-    var channelName by rememberSaveable { mutableStateOf(AudioChannel.STEREO.name) }
-    var routeName by rememberSaveable { mutableStateOf(OutputRoute.SPEAKER.name) }
-    var presetName by rememberSaveable { mutableStateOf(TonePreset.HZ_1000.name) }
     var isPlaying by remember { mutableStateOf(false) }
     var activeFreqHz by remember { mutableIntStateOf(1000) }
     var playbackError by remember { mutableStateOf(false) }
@@ -347,7 +364,7 @@ private fun SpeakerTab() {
                             }
                             FilterChip(
                                 selected = channel == option,
-                                onClick = { channelName = option.name },
+                                onClick = { onChannelNameChange(option.name) },
                                 label = { Text(stringResource(labelRes)) }
                             )
                         }
@@ -371,7 +388,7 @@ private fun SpeakerTab() {
                             }
                             FilterChip(
                                 selected = route == option,
-                                onClick = { routeName = option.name },
+                                onClick = { onRouteNameChange(option.name) },
                                 label = { Text(stringResource(labelRes)) }
                             )
                         }
@@ -390,6 +407,13 @@ private fun SpeakerTab() {
                                 MaterialTheme.colorScheme.error
                             }
                         )
+                        if (earpieceAvailable) {
+                            Text(
+                                text = stringResource(R.string.audiotest_route_earpiece_mono_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -423,7 +447,7 @@ private fun SpeakerTab() {
                             }
                             FilterChip(
                                 selected = preset == option,
-                                onClick = { presetName = option.name },
+                                onClick = { onPresetNameChange(option.name) },
                                 label = { Text(stringResource(labelRes)) }
                             )
                         }
@@ -663,6 +687,8 @@ private fun MicTab() {
         activeJob?.cancel()
         activeJob = null
         isMonitoring = false
+        currentMeter = 0f
+        currentRmsDb = AudioMath.MIN_DBFS
         if (loopbackPhase == LoopbackPhase.RECORDING || loopbackPhase == LoopbackPhase.PLAYING) {
             loopbackPhase = LoopbackPhase.IDLE
             loopbackProgress = 0f
@@ -784,6 +810,14 @@ private fun MicTab() {
     LaunchedEffect(isLifecycleStarted) {
         if (!isLifecycleStarted) {
             stopAllMicWork()
+        } else {
+            val grantedNow = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+            if (grantedNow) {
+                permissionDenied = false
+            }
         }
     }
 
@@ -815,14 +849,31 @@ private fun MicTab() {
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = stringResource(
-                        if (permissionDenied) R.string.audiotest_mic_permission_denied
-                        else R.string.audiotest_mic_permission_hint
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(14.dp)
-                )
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (permissionDenied) R.string.audiotest_mic_permission_denied
+                            else R.string.audiotest_mic_permission_hint
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (permissionDenied) {
+                        OutlinedButton(
+                            onClick = {
+                                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = Uri.fromParts("package", context.packageName, null)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                runCatching { context.startActivity(intent) }
+                            }
+                        ) {
+                            Text(stringResource(R.string.audiotest_mic_open_settings))
+                        }
+                    }
+                }
             }
         }
 

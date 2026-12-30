@@ -19,6 +19,7 @@
     <string name="audiotest_route_speaker">Speaker</string>
     <string name="audiotest_route_earpiece">Earpiece</string>
     <string name="audiotest_route_earpiece_hint">Uses voice communication routing; automatically restored when stopped or leaving this screen.</string>
+    <string name="audiotest_route_earpiece_mono_hint">Note: Earpiece output is typically mono; stereo L/R isolation applies to speakers.</string>
     <string name="audiotest_route_earpiece_unavailable">No built-in earpiece detected on this device; audio may play through the speaker instead.</string>
     <string name="audiotest_haptics_feedback_disabled">System touch/haptic feedback may be disabled in device settings.</string>
     <string name="audiotest_speaker_freq_label">Frequency Preset</string>
@@ -61,6 +62,7 @@
     <!-- Mic Tab -->
     <string name="audiotest_mic_permission_hint">Microphone permission is requested only when you start a test. Audio is processed locally in memory and never saved.</string>
     <string name="audiotest_mic_permission_denied">Microphone permission was denied. Grant RECORD_AUDIO permission to test the microphone.</string>
+    <string name="audiotest_mic_open_settings">Open App Settings</string>
     <string name="audiotest_mic_meter_title">Live Input Level (16 kHz Mono)</string>
     <string name="audiotest_mic_rms_label">RMS Level</string>
     <string name="audiotest_mic_peak_label">Peak Level</string>

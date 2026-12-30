@@ -19,6 +19,7 @@
     <string name="audiotest_route_speaker">喇叭</string>
     <string name="audiotest_route_earpiece">聽筒</string>
     <string name="audiotest_route_earpiece_hint">使用通話路徑輸出至聽筒；停止或離開頁面時會自動還原系統音訊路徑。</string>
+    <string name="audiotest_route_earpiece_mono_hint">提示：聽筒通常為單聲道輸出，左右聲道隔離僅適用於雙喇叭或耳機。</string>
     <string name="audiotest_route_earpiece_unavailable">未偵測到內建聽筒（如平板裝置），測試音可能會退回由喇叭播放。</string>
     <string name="audiotest_haptics_feedback_disabled">系統觸覺回饋可能已在裝置設定中停用。</string>
     <string name="audiotest_speaker_freq_label">頻率預設</string>
@@ -61,6 +62,7 @@
     <!-- Mic Tab -->
     <string name="audiotest_mic_permission_hint">僅在您點擊開始測試時才會請求麥克風權限。錄音資料僅在記憶體中即時處理，不會儲存檔案。</string>
     <string name="audiotest_mic_permission_denied">麥克風權限遭拒絕。請授予 RECORD_AUDIO 權限後再進行麥克風測試。</string>
+    <string name="audiotest_mic_open_settings">開啟應用程式設定</string>
     <string name="audiotest_mic_meter_title">即時輸入電平（16 kHz 單聲道）</string>
     <string name="audiotest_mic_rms_label">RMS 電平</string>
     <string name="audiotest_mic_peak_label">峰值電平</string>
