@@ -18,6 +18,7 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -170,6 +171,15 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                 ConsoleLogLevel.JS_RESULT,
                 WebViewLabUtils.formatJsEvaluationResult(rawResult)
             )
+        }
+    }
+
+    BackHandler(enabled = canGoBack || consoleOpen) {
+        val wv = webViewRef
+        if (wv != null && wv.canGoBack()) {
+            wv.goBack()
+        } else if (consoleOpen) {
+            consoleOpen = false
         }
     }
 
