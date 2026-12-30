@@ -25,6 +25,7 @@
     <string name="medialab_badge_decoder">解码器</string>
     <string name="medialab_badge_hardware">硬解</string>
     <string name="medialab_badge_software">软解</string>
+    <string name="medialab_badge_vendor">厂商</string>
     <string name="medialab_badge_video">视频</string>
     <string name="medialab_badge_audio">音频</string>
     <string name="medialab_codec_mimes">MIME 类型</string>

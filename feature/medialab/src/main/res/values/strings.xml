@@ -25,6 +25,7 @@
     <string name="medialab_badge_decoder">Decoder</string>
     <string name="medialab_badge_hardware">HW</string>
     <string name="medialab_badge_software">SW</string>
+    <string name="medialab_badge_vendor">Vendor</string>
     <string name="medialab_badge_video">Video</string>
     <string name="medialab_badge_audio">Audio</string>
     <string name="medialab_codec_mimes">MIME Types</string>

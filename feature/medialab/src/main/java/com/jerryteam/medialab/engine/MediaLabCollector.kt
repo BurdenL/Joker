@@ -51,6 +51,7 @@ object MediaLabCollector {
 
             var maxWidth: Int? = null
             var maxHeight: Int? = null
+            var maxArea = 0L
             var maxFps: Int? = null
 
             mimeTypes
@@ -60,13 +61,22 @@ object MediaLabCollector {
                         val videoCaps = info.getCapabilitiesForType(mime).videoCapabilities
                         if (videoCaps != null) {
                             val w = videoCaps.supportedWidths?.upper
-                            val h = videoCaps.supportedHeights?.upper
+                            val h = if (w != null) {
+                                runCatching { videoCaps.getSupportedHeightsFor(w).upper }.getOrNull()
+                                    ?: videoCaps.supportedHeights?.upper
+                            } else {
+                                videoCaps.supportedHeights?.upper
+                            }
+                            if (w != null && h != null) {
+                                val area = w.toLong() * h.toLong()
+                                if (area > maxArea) {
+                                    maxArea = area
+                                    maxWidth = w
+                                    maxHeight = h
+                                }
+                            }
                             val fps = videoCaps.supportedFrameRates?.upper
-                            val curW = maxWidth
-                            val curH = maxHeight
                             val curFps = maxFps
-                            if (w != null && (curW == null || w > curW)) maxWidth = w
-                            if (h != null && (curH == null || h > curH)) maxHeight = h
                             if (fps != null && (curFps == null || fps > curFps)) maxFps = fps
                         }
                     }

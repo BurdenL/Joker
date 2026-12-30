@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -269,10 +270,10 @@ private fun CodecsTab(codecs: List<CodecCapabilityInfo>) {
                 }
             }
         } else {
-            items(
+            itemsIndexed(
                 items = filteredCodecs,
-                key = { "${it.name}_${it.isEncoder}" }
-            ) { codec ->
+                key = { idx, it -> "${idx}_${it.name}_${it.isEncoder}" }
+            ) { _, codec ->
                 CodecItemCard(codec = codec)
             }
         }
@@ -335,6 +336,14 @@ private fun CodecItemCard(codec: CodecCapabilityInfo) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     }
                 )
+
+                if (codec.isVendor == true) {
+                    StatusBadge(
+                        text = stringResource(R.string.medialab_badge_vendor),
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
 
                 if (codec.isVideo) {
                     StatusBadge(
