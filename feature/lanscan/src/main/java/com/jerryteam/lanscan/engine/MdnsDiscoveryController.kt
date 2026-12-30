@@ -50,6 +50,7 @@ class MdnsDiscoveryController(
     private val discoveredMap = LinkedHashMap<String, MdnsServiceItem>()
     private var discoveryListener: NsdManager.DiscoveryListener? = null
     private var isActive = false
+    private var sessionId = 0L
 
     // API 34+ active ServiceInfoCallback registry for cleanup
     private val activeInfoCallbacks = mutableMapOf<String, Any>()
@@ -66,37 +67,68 @@ class MdnsDiscoveryController(
             return
         }
 
+        val mySession = synchronized(lock) { ++sessionId }
+
         val listener = object : NsdManager.DiscoveryListener {
             override fun onStartDiscoveryFailed(type: String, errorCode: Int) {
-                synchronized(lock) {
-                    isActive = false
-                    discoveryListener = null
+                val isCurrent = synchronized(lock) {
+                    if (discoveryListener !== this || sessionId != mySession) {
+                        false
+                    } else {
+                        isActive = false
+                        discoveryListener = null
+                        true
+                    }
                 }
                 runCatching { manager.stopServiceDiscovery(this) }
-                postState(false)
-                postError(errorCode)
+                if (isCurrent) {
+                    postState(false)
+                    postError(errorCode)
+                }
             }
 
             override fun onStopDiscoveryFailed(type: String, errorCode: Int) {
-                synchronized(lock) {
-                    isActive = false
-                    discoveryListener = null
+                val isCurrent = synchronized(lock) {
+                    if (discoveryListener !== this || sessionId != mySession) {
+                        false
+                    } else {
+                        isActive = false
+                        discoveryListener = null
+                        true
+                    }
                 }
-                postState(false)
+                if (isCurrent) {
+                    postState(false)
+                }
             }
 
             override fun onDiscoveryStarted(type: String) {
-                synchronized(lock) {
-                    isActive = true
+                val isCurrent = synchronized(lock) {
+                    if (discoveryListener !== this || sessionId != mySession) {
+                        false
+                    } else {
+                        isActive = true
+                        true
+                    }
                 }
-                postState(true)
+                if (isCurrent) {
+                    postState(true)
+                }
             }
 
             override fun onDiscoveryStopped(type: String) {
-                synchronized(lock) {
-                    isActive = false
+                val isCurrent = synchronized(lock) {
+                    if (discoveryListener !== this || sessionId != mySession) {
+                        false
+                    } else {
+                        isActive = false
+                        discoveryListener = null
+                        true
+                    }
                 }
-                postState(false)
+                if (isCurrent) {
+                    postState(false)
+                }
             }
 
             override fun onServiceFound(serviceInfo: NsdServiceInfo) {
@@ -108,13 +140,13 @@ class MdnsDiscoveryController(
                     resolved = false
                 )
                 synchronized(lock) {
-                    if (!isActive) return
+                    if (!isActive || discoveryListener !== this || sessionId != mySession) return
                     if (!discoveredMap.containsKey(item.key)) {
                         discoveredMap[item.key] = item
                     }
                 }
                 publishSnapshot()
-                resolveServiceInfo(manager, serviceInfo, serviceType)
+                resolveServiceInfo(manager, serviceInfo, serviceType, mySession)
             }
 
             override fun onServiceLost(serviceInfo: NsdServiceInfo) {
@@ -122,6 +154,7 @@ class MdnsDiscoveryController(
                     normalizeServiceType(serviceInfo.serviceType, serviceType)
                 }"
                 val callbackToUnregister: Any? = synchronized(lock) {
+                    if (discoveryListener !== this || sessionId != mySession) return
                     discoveredMap.remove(key)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                         activeInfoCallbacks.remove(key)
@@ -137,6 +170,7 @@ class MdnsDiscoveryController(
         }
 
         synchronized(lock) {
+            if (sessionId != mySession) return
             discoveredMap.clear()
             legacyResolveQueue.clear()
             legacyResolveInFlight = false
@@ -149,12 +183,19 @@ class MdnsDiscoveryController(
             manager.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener)
         }.isSuccess
         if (!started) {
-            synchronized(lock) {
-                isActive = false
-                discoveryListener = null
+            val isCurrent = synchronized(lock) {
+                if (discoveryListener !== listener || sessionId != mySession) {
+                    false
+                } else {
+                    isActive = false
+                    discoveryListener = null
+                    true
+                }
             }
-            postState(false)
-            postError(-2)
+            if (isCurrent) {
+                postState(false)
+                postError(-2)
+            }
         }
     }
 
@@ -163,6 +204,7 @@ class MdnsDiscoveryController(
         val listenerToStop: NsdManager.DiscoveryListener?
         val callbacksToUnregister: List<Any>
         synchronized(lock) {
+            sessionId++
             isActive = false
             listenerToStop = discoveryListener
             discoveryListener = null
@@ -188,12 +230,13 @@ class MdnsDiscoveryController(
     private fun resolveServiceInfo(
         manager: NsdManager,
         serviceInfo: NsdServiceInfo,
-        fallbackType: String
+        fallbackType: String,
+        mySession: Long
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            resolveServiceApi34(manager, serviceInfo, fallbackType)
+            resolveServiceApi34(manager, serviceInfo, fallbackType, mySession)
         } else {
-            enqueueLegacyResolve(manager, serviceInfo, fallbackType)
+            enqueueLegacyResolve(manager, serviceInfo, fallbackType, mySession)
         }
     }
 
@@ -201,7 +244,8 @@ class MdnsDiscoveryController(
     private fun resolveServiceApi34(
         manager: NsdManager,
         serviceInfo: NsdServiceInfo,
-        fallbackType: String
+        fallbackType: String,
+        mySession: Long
     ) {
         val key = "${serviceInfo.serviceName.orEmpty()}|${
             normalizeServiceType(serviceInfo.serviceType, fallbackType)
@@ -209,7 +253,9 @@ class MdnsDiscoveryController(
         val callback = object : NsdManager.ServiceInfoCallback {
             override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
                 synchronized(lock) {
-                    activeInfoCallbacks.remove(key)
+                    if (activeInfoCallbacks[key] === this) {
+                        activeInfoCallbacks.remove(key)
+                    }
                 }
             }
 
@@ -228,29 +274,40 @@ class MdnsDiscoveryController(
                     resolved = preferredHost != null
                 )
                 synchronized(lock) {
-                    if (!isActive) return
+                    if (!isActive || sessionId != mySession || activeInfoCallbacks[key] !== this) return
                     discoveredMap[item.key] = item
                 }
                 publishSnapshot()
             }
 
             override fun onServiceLost() {
-                synchronized(lock) {
-                    discoveredMap.remove(key)
-                    activeInfoCallbacks.remove(key)
+                val wasCurrent = synchronized(lock) {
+                    val current = activeInfoCallbacks[key] === this
+                    if (current) {
+                        activeInfoCallbacks.remove(key)
+                    }
+                    if (sessionId == mySession) {
+                        discoveredMap.remove(key)
+                    }
+                    current
                 }
-                publishSnapshot()
+                unregisterCallbackApi34(manager, this)
+                if (wasCurrent) {
+                    publishSnapshot()
+                }
             }
 
             override fun onServiceInfoCallbackUnregistered() {
                 synchronized(lock) {
-                    activeInfoCallbacks.remove(key)
+                    if (activeInfoCallbacks[key] === this) {
+                        activeInfoCallbacks.remove(key)
+                    }
                 }
             }
         }
 
         val previous = synchronized(lock) {
-            if (!isActive) return
+            if (!isActive || sessionId != mySession) return
             activeInfoCallbacks.put(key, callback)
         }
         if (previous != null) {
@@ -260,7 +317,9 @@ class MdnsDiscoveryController(
             manager.registerServiceInfoCallback(serviceInfo, mainExecutor, callback)
         }.onFailure {
             synchronized(lock) {
-                activeInfoCallbacks.remove(key)
+                if (activeInfoCallbacks[key] === callback) {
+                    activeInfoCallbacks.remove(key)
+                }
             }
         }
     }
@@ -274,10 +333,11 @@ class MdnsDiscoveryController(
     private fun enqueueLegacyResolve(
         manager: NsdManager,
         serviceInfo: NsdServiceInfo,
-        fallbackType: String
+        fallbackType: String,
+        mySession: Long
     ) {
         val nextToResolve: NsdServiceInfo? = synchronized(lock) {
-            if (!isActive) return
+            if (!isActive || sessionId != mySession) return
             legacyResolveQueue.addLast(serviceInfo)
             if (legacyResolveInFlight) {
                 null
@@ -287,7 +347,7 @@ class MdnsDiscoveryController(
             }
         }
         if (nextToResolve != null) {
-            runLegacyResolve(manager, nextToResolve, fallbackType)
+            runLegacyResolve(manager, nextToResolve, fallbackType, mySession)
         }
     }
 
@@ -295,11 +355,12 @@ class MdnsDiscoveryController(
     private fun runLegacyResolve(
         manager: NsdManager,
         target: NsdServiceInfo,
-        fallbackType: String
+        fallbackType: String,
+        mySession: Long
     ) {
         val listener = object : NsdManager.ResolveListener {
             override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
-                advanceLegacyQueue(manager, fallbackType)
+                advanceLegacyQueue(manager, fallbackType, mySession)
             }
 
             override fun onServiceResolved(resolved: NsdServiceInfo) {
@@ -313,28 +374,35 @@ class MdnsDiscoveryController(
                     attributes = attrs,
                     resolved = hostIp != null
                 )
-                synchronized(lock) {
-                    if (isActive) {
+                val updated = synchronized(lock) {
+                    if (isActive && sessionId == mySession) {
                         discoveredMap[item.key] = item
+                        true
+                    } else {
+                        false
                     }
                 }
-                publishSnapshot()
-                advanceLegacyQueue(manager, fallbackType)
+                if (updated) {
+                    publishSnapshot()
+                }
+                advanceLegacyQueue(manager, fallbackType, mySession)
             }
         }
         val started = runCatching {
             manager.resolveService(target, listener)
         }.isSuccess
         if (!started) {
-            advanceLegacyQueue(manager, fallbackType)
+            advanceLegacyQueue(manager, fallbackType, mySession)
         }
     }
 
-    private fun advanceLegacyQueue(manager: NsdManager, fallbackType: String) {
+    private fun advanceLegacyQueue(manager: NsdManager, fallbackType: String, mySession: Long) {
         val next: NsdServiceInfo? = synchronized(lock) {
-            if (!isActive) {
-                legacyResolveInFlight = false
-                legacyResolveQueue.clear()
+            if (!isActive || sessionId != mySession) {
+                if (sessionId == mySession) {
+                    legacyResolveInFlight = false
+                    legacyResolveQueue.clear()
+                }
                 null
             } else {
                 val polled = legacyResolveQueue.removeFirstOrNull()
@@ -345,7 +413,7 @@ class MdnsDiscoveryController(
             }
         }
         if (next != null) {
-            runLegacyResolve(manager, next, fallbackType)
+            runLegacyResolve(manager, next, fallbackType, mySession)
         }
     }
 

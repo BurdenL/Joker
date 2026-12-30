@@ -89,6 +89,7 @@ private class LanScanSessionState {
     // LAN scan state
     var localLanInfo by mutableStateOf<LocalLanInfo?>(null)
     var lanScanJob by mutableStateOf<Job?>(null)
+    var lanScanToken: Long = 0L
     var lanProgress by mutableStateOf(LanScanProgress(0, 254))
     var lanResults by mutableStateOf<List<LanHostResult>>(emptyList())
     var lanScanningPrefix by mutableStateOf<String?>(null)
@@ -96,6 +97,7 @@ private class LanScanSessionState {
 
     // Port scan state
     var portScanJob by mutableStateOf<Job?>(null)
+    var portScanToken: Long = 0L
     var portProgress by mutableStateOf(PortScanProgress(0, 0))
     var portResults by mutableStateOf<List<PortScanResult>>(emptyList())
     var portHasScanned by mutableStateOf(false)
@@ -218,6 +220,7 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                             session.lanError = context.getString(R.string.lanscan_error_invalid_subnet)
                             return@LanHostScanTab
                         }
+                        val myToken = ++session.lanScanToken
                         session.lanScanJob?.cancel()
                         session.lanError = null
                         session.lanResults = emptyList()
@@ -231,26 +234,37 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                                     subnetPrefix = prefix,
                                     localIp = session.localLanInfo?.ipAddress,
                                     onProgress = { progress ->
-                                        scope.launch { session.lanProgress = progress }
+                                        withContext(Dispatchers.Main) {
+                                            if (session.lanScanToken == myToken &&
+                                                progress.scanned >= session.lanProgress.scanned
+                                            ) {
+                                                session.lanProgress = progress
+                                            }
+                                        }
                                     },
                                     onHostFound = { host ->
-                                        scope.launch {
-                                            foundMap[host.ip] = host
-                                            session.lanResults = LanScanUtils.sortByIp(
-                                                foundMap.values.toList()
-                                            ) { it.ip }
+                                        withContext(Dispatchers.Main) {
+                                            if (session.lanScanToken == myToken) {
+                                                foundMap[host.ip] = host
+                                                session.lanResults = LanScanUtils.sortByIp(
+                                                    foundMap.values.toList()
+                                                ) { it.ip }
+                                            }
                                         }
                                     }
                                 )
                             } catch (_: CancellationException) {
                                 // Cancelled by user
                             } finally {
-                                session.lanScanJob = null
-                                session.lanScanningPrefix = null
+                                if (session.lanScanToken == myToken) {
+                                    session.lanScanJob = null
+                                    session.lanScanningPrefix = null
+                                }
                             }
                         }
                     },
                     onCancelScan = {
+                        session.lanScanToken++
                         session.lanScanJob?.cancel()
                         session.lanScanJob = null
                         session.lanScanningPrefix = null
@@ -317,6 +331,7 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                             }
                         }
 
+                        val myToken = ++session.portScanToken
                         session.portScanJob?.cancel()
                         session.portError = null
                         session.portResults = emptyList()
@@ -330,16 +345,24 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                                     host = host,
                                     ports = ports,
                                     onProgress = { progress ->
-                                        scope.launch { session.portProgress = progress }
+                                        withContext(Dispatchers.Main) {
+                                            if (session.portScanToken == myToken &&
+                                                progress.scanned >= session.portProgress.scanned
+                                            ) {
+                                                session.portProgress = progress
+                                            }
+                                        }
                                     },
                                     onPortOpen = { result ->
-                                        scope.launch {
-                                            openList.add(result)
-                                            session.portResults = openList.sortedBy { it.port }
+                                        withContext(Dispatchers.Main) {
+                                            if (session.portScanToken == myToken) {
+                                                openList.add(result)
+                                                session.portResults = openList.sortedBy { it.port }
+                                            }
                                         }
                                     }
                                 )
-                                if (!resolved) {
+                                if (!resolved && session.portScanToken == myToken) {
                                     session.portError = context.getString(
                                         R.string.lanscan_error_host_unresolved,
                                         host
@@ -348,11 +371,14 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                             } catch (_: CancellationException) {
                                 // Cancelled by user
                             } finally {
-                                session.portScanJob = null
+                                if (session.portScanToken == myToken) {
+                                    session.portScanJob = null
+                                }
                             }
                         }
                     },
                     onCancelScan = {
+                        session.portScanToken++
                         session.portScanJob?.cancel()
                         session.portScanJob = null
                     },

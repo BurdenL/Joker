@@ -17,6 +17,8 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.Socket
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.coroutineContext
 
@@ -60,6 +62,10 @@ object LanScannerEngine {
     private const val FAST_TCP_TIMEOUT_MS = 180
     private const val PORT_SCAN_TIMEOUT_MS = 400
     private const val HOSTNAME_TIMEOUT_MS = 250L
+
+    private val reverseDnsExecutor = Executors.newFixedThreadPool(4) { runnable ->
+        Thread(runnable, "lanscan-rdns").apply { isDaemon = true }
+    }
 
     fun detectLocalLanInfo(context: Context): LocalLanInfo? {
         detectFromConnectivityManager(context)?.let { return it }
@@ -131,8 +137,8 @@ object LanScannerEngine {
     suspend fun scanLanSubnet(
         subnetPrefix: String,
         localIp: String?,
-        onProgress: (LanScanProgress) -> Unit,
-        onHostFound: (LanHostResult) -> Unit
+        onProgress: suspend (LanScanProgress) -> Unit,
+        onHostFound: suspend (LanHostResult) -> Unit
     ) = withContext(Dispatchers.IO) {
         val semaphore = Semaphore(CONCURRENCY_LIMIT)
         val scannedCounter = AtomicInteger(0)
@@ -187,12 +193,7 @@ object LanScannerEngine {
         }
 
         val latencyMs = ((System.nanoTime() - startNanos) / 1_000_000L).coerceAtLeast(1L)
-        val hostname = withTimeoutOrNull(HOSTNAME_TIMEOUT_MS) {
-            runCatching {
-                val resolved = address.canonicalHostName
-                if (!resolved.isNullOrBlank() && resolved != ip) resolved else null
-            }.getOrNull()
-        }
+        val hostname = resolveHostnameWithTimeout(address, ip)
 
         LanHostResult(
             ip = ip,
@@ -204,12 +205,27 @@ object LanScannerEngine {
         )
     }
 
+    private fun resolveHostnameWithTimeout(address: InetAddress, ip: String): String? {
+        val future = runCatching {
+            reverseDnsExecutor.submit<String?> {
+                val resolved = runCatching { address.canonicalHostName }.getOrNull()
+                if (!resolved.isNullOrBlank() && resolved != ip) resolved else null
+            }
+        }.getOrNull() ?: return null
+        return try {
+            future.get(HOSTNAME_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        } catch (_: Throwable) {
+            future.cancel(true)
+            null
+        }
+    }
+
     suspend fun scanPorts(
         host: String,
         ports: List<Int>,
         timeoutMs: Int = PORT_SCAN_TIMEOUT_MS,
-        onProgress: (PortScanProgress) -> Unit,
-        onPortOpen: (PortScanResult) -> Unit
+        onProgress: suspend (PortScanProgress) -> Unit,
+        onPortOpen: suspend (PortScanResult) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
         val address = runCatching { InetAddress.getByName(host) }.getOrNull()
             ?: return@withContext false
