@@ -58,6 +58,10 @@
     <string name="qrbox_action_open">打开</string>
     <string name="qrbox_action_delete">删除</string>
     <string name="qrbox_action_clear_all">全部清空</string>
+    <string name="qrbox_action_cancel">取消</string>
+    <string name="qrbox_action_load_generate">载入到生成页</string>
+    <string name="qrbox_clear_history_title">清空全部历史记录？</string>
+    <string name="qrbox_clear_history_message">确定要永久删除全部已保存的二维码历史记录吗？</string>
 
     <string name="qrbox_share_chooser_title">分享二维码 PNG</string>
     <string name="qrbox_share_failed">无法分享二维码图片</string>

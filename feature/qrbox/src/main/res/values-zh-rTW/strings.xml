@@ -58,6 +58,10 @@
     <string name="qrbox_action_open">開啟</string>
     <string name="qrbox_action_delete">刪除</string>
     <string name="qrbox_action_clear_all">全部清除</string>
+    <string name="qrbox_action_cancel">取消</string>
+    <string name="qrbox_action_load_generate">載入至產生頁</string>
+    <string name="qrbox_clear_history_title">清除全部歷史紀錄？</string>
+    <string name="qrbox_clear_history_message">確定要永久刪除全部已儲存的 QR 碼歷史紀錄嗎？</string>
 
     <string name="qrbox_share_chooser_title">分享 QR 碼 PNG</string>
     <string name="qrbox_share_failed">無法分享 QR 碼圖片</string>

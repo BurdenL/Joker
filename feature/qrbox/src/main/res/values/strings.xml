@@ -58,6 +58,10 @@
     <string name="qrbox_action_open">Open</string>
     <string name="qrbox_action_delete">Delete</string>
     <string name="qrbox_action_clear_all">Clear All</string>
+    <string name="qrbox_action_cancel">Cancel</string>
+    <string name="qrbox_action_load_generate">Load in Generate</string>
+    <string name="qrbox_clear_history_title">Clear All History?</string>
+    <string name="qrbox_clear_history_message">Delete all saved QR history entries permanently?</string>
 
     <string name="qrbox_share_chooser_title">Share QR Code PNG</string>
     <string name="qrbox_share_failed">Unable to share QR PNG</string>

@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -33,6 +34,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -222,7 +224,45 @@ fun QrBoxScreen(onBack: (() -> Unit)? = null) {
                     }
                 )
 
-                QrBoxTab.PARSE -> ParseTab()
+                QrBoxTab.PARSE -> ParseTab(
+                    onLoadIntoGenerate = { raw ->
+                        val parsed = QrPayloadCodec.parsePayload(raw)
+                        when (parsed) {
+                            is ParsedQrPayload.Wifi -> {
+                                templateOrdinal = QrTemplateMode.WIFI.ordinal
+                                wifiSsid = parsed.ssid
+                                wifiPassword = parsed.password
+                                wifiSecOrdinal = when (parsed.security.uppercase(Locale.US)) {
+                                    "WEP" -> WifiSecurity.WEP.ordinal
+                                    "NOPASS", "NONE" -> WifiSecurity.NONE.ordinal
+                                    else -> WifiSecurity.WPA.ordinal
+                                }
+                                wifiHidden = parsed.hidden
+                            }
+                            is ParsedQrPayload.Contact -> {
+                                templateOrdinal = QrTemplateMode.CONTACT.ordinal
+                                contactName = parsed.name
+                                contactPhone = parsed.phone
+                                contactEmail = parsed.email
+                            }
+                            is ParsedQrPayload.UriLink -> {
+                                if (!parsed.isHttp) {
+                                    templateOrdinal = QrTemplateMode.DEEPLINK.ordinal
+                                    deepLinkUri = raw
+                                } else {
+                                    templateOrdinal = QrTemplateMode.TEXT.ordinal
+                                    textPayload = raw
+                                }
+                            }
+                            else -> {
+                                templateOrdinal = QrTemplateMode.TEXT.ordinal
+                                textPayload = raw
+                            }
+                        }
+                        selectedTabIndex = QrBoxTab.GENERATE.ordinal
+                        Toast.makeText(context, reloadedMsg, Toast.LENGTH_SHORT).show()
+                    }
+                )
 
                 QrBoxTab.HISTORY -> HistoryTab(
                     entries = historyEntries,
@@ -421,6 +461,11 @@ private fun GenerateTab(
                                     onValueChange = onWifiPasswordChange,
                                     label = { Text(stringResource(R.string.qrbox_field_wifi_password)) },
                                     singleLine = true,
+                                    trailingIcon = {
+                                        if (wifiPassword.isNotEmpty()) {
+                                            JokerClearButton(onClick = { onWifiPasswordChange("") })
+                                        }
+                                    },
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -490,6 +535,11 @@ private fun GenerateTab(
                                 onValueChange = onContactPhoneChange,
                                 label = { Text(stringResource(R.string.qrbox_field_contact_phone)) },
                                 singleLine = true,
+                                trailingIcon = {
+                                    if (contactPhone.isNotEmpty()) {
+                                        JokerClearButton(onClick = { onContactPhoneChange("") })
+                                    }
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
                             OutlinedTextField(
@@ -497,6 +547,11 @@ private fun GenerateTab(
                                 onValueChange = onContactEmailChange,
                                 label = { Text(stringResource(R.string.qrbox_field_contact_email)) },
                                 singleLine = true,
+                                trailingIcon = {
+                                    if (contactEmail.isNotEmpty()) {
+                                        JokerClearButton(onClick = { onContactEmailChange("") })
+                                    }
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -688,11 +743,11 @@ private fun GenerateTab(
             }
         }
 
-        // Actions Row: Share PNG, Copy Payload, Save to History
+        // Actions: primary Share PNG + secondary Copy & Save row (prevents 360dp truncation)
         item {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
                     onClick = {
@@ -716,33 +771,39 @@ private fun GenerateTab(
                         }
                     },
                     enabled = qrMatrix != null && !isExporting,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = stringResource(R.string.qrbox_action_share_png),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Text(stringResource(R.string.qrbox_action_share_png))
                 }
-                OutlinedButton(
-                    onClick = { copyText(context, "qr_payload", activePayload, copiedMsg) },
-                    enabled = activePayload.isNotEmpty(),
-                    modifier = Modifier.weight(1f)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.qrbox_action_copy_payload),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                FilledTonalButton(
-                    onClick = {
-                        onSaveHistory(activePayload, templateMode.name, eccLevel, colorPreset.argb)
-                        Toast.makeText(context, savedMsg, Toast.LENGTH_SHORT).show()
-                    },
-                    enabled = activePayload.isNotEmpty()
-                ) {
-                    Text(stringResource(R.string.qrbox_action_save_history))
+                    OutlinedButton(
+                        onClick = { copyText(context, "qr_payload", activePayload, copiedMsg) },
+                        enabled = activePayload.isNotEmpty(),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.qrbox_action_copy_payload),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            onSaveHistory(activePayload, templateMode.name, eccLevel, colorPreset.argb)
+                            Toast.makeText(context, savedMsg, Toast.LENGTH_SHORT).show()
+                        },
+                        enabled = activePayload.isNotEmpty(),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.qrbox_action_save_history),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
@@ -803,8 +864,11 @@ private fun MetadataPill(text: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ParseTab() {
+private fun ParseTab(
+    onLoadIntoGenerate: (String) -> Unit
+) {
     val context = LocalContext.current
     val copiedMsg = stringResource(R.string.qrbox_copied)
     val clipboardEmptyMsg = stringResource(R.string.qrbox_clipboard_empty)
@@ -838,9 +902,10 @@ private fun ParseTab() {
         }
 
         item {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
                     onClick = {
@@ -850,10 +915,15 @@ private fun ParseTab() {
                         } else {
                             rawInput = pasted
                         }
-                    },
-                    modifier = Modifier.weight(1f)
+                    }
                 ) {
                     Text(stringResource(R.string.qrbox_action_paste))
+                }
+                FilledTonalButton(
+                    onClick = { onLoadIntoGenerate(rawInput.trim()) },
+                    enabled = rawInput.isNotBlank()
+                ) {
+                    Text(stringResource(R.string.qrbox_action_load_generate))
                 }
                 OutlinedButton(
                     onClick = { copyText(context, "parsed_qr", rawInput, copiedMsg) },
@@ -1180,6 +1250,7 @@ private fun HistoryTab(
 ) {
     val context = LocalContext.current
     val copiedMsg = stringResource(R.string.qrbox_copied)
+    var showClearConfirm by remember { mutableStateOf(false) }
 
     if (entries.isEmpty()) {
         Column(
@@ -1221,12 +1292,38 @@ private fun HistoryTab(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(onClick = onClearAll) {
+            TextButton(onClick = { showClearConfirm = true }) {
                 Text(
                     text = stringResource(R.string.qrbox_action_clear_all),
                     color = MaterialTheme.colorScheme.error
                 )
             }
+        }
+
+        if (showClearConfirm) {
+            AlertDialog(
+                onDismissRequest = { showClearConfirm = false },
+                title = { Text(stringResource(R.string.qrbox_clear_history_title)) },
+                text = { Text(stringResource(R.string.qrbox_clear_history_message)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showClearConfirm = false
+                            onClearAll()
+                        }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.qrbox_action_clear_all),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showClearConfirm = false }) {
+                        Text(stringResource(R.string.qrbox_action_cancel))
+                    }
+                }
+            )
         }
 
         LazyColumn(
@@ -1310,7 +1407,9 @@ private fun copyText(context: Context, label: String, text: String, toastMessage
         clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
     }.isSuccess
     if (ok) {
-        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+        }
     } else {
         Toast.makeText(context, context.getString(R.string.qrbox_copy_failed), Toast.LENGTH_SHORT).show()
     }
