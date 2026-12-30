@@ -61,6 +61,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -248,11 +249,15 @@ private fun RegexTesterTab() {
                     items(RegexPresetKey.entries) { preset ->
                         SuggestionChip(
                             onClick = {
+                                val isSampleTestText = testText.isBlank() ||
+                                    RegexPresetKey.entries.any { it.sampleText == testText }
+                                val isSampleReplacement = replacement.isBlank() ||
+                                    RegexPresetKey.entries.any { it.sampleReplacement == replacement }
                                 pattern = preset.pattern
-                                if (testText.isBlank()) {
+                                if (isSampleTestText) {
                                     testText = preset.sampleText
                                 }
-                                if (replacement.isBlank()) {
+                                if (isSampleReplacement) {
                                     replacement = preset.sampleReplacement
                                 }
                             },
@@ -820,15 +825,23 @@ private fun TextDiffTab() {
                 items = diffResult.lines,
                 key = { idx, _ -> "diff_row_$idx" }
             ) { _, diffLine ->
+                val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                val rowBg = when (diffLine.type) {
+                    DiffLineType.ADDED -> if (isDark) Color(0x3322C55E) else Color(0x2622C55E)
+                    DiffLineType.REMOVED -> if (isDark) Color(0x33EF4444) else Color(0x26EF4444)
+                    DiffLineType.UNCHANGED -> Color.Transparent
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(rowBg)
                         .horizontalScroll(sharedDiffHScroll)
                 ) {
                     SelectionContainer {
                         DiffOutputRow(
                             diffLine = diffLine,
-                            lineNumWidth = lineNumWidth
+                            lineNumWidth = lineNumWidth,
+                            isDark = isDark
                         )
                     }
                 }
@@ -840,16 +853,12 @@ private fun TextDiffTab() {
 @Composable
 private fun DiffOutputRow(
     diffLine: DiffLine,
-    lineNumWidth: Int
+    lineNumWidth: Int,
+    isDark: Boolean
 ) {
-    val bgColor = when (diffLine.type) {
-        DiffLineType.ADDED -> Color(0x2622C55E)
-        DiffLineType.REMOVED -> Color(0x26EF4444)
-        DiffLineType.UNCHANGED -> Color.Transparent
-    }
     val markerColor = when (diffLine.type) {
-        DiffLineType.ADDED -> Color(0xFF15803D)
-        DiffLineType.REMOVED -> Color(0xFFB91C1C)
+        DiffLineType.ADDED -> if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
+        DiffLineType.REMOVED -> if (isDark) Color(0xFFF87171) else Color(0xFFB91C1C)
         DiffLineType.UNCHANGED -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val prefix = when (diffLine.type) {
@@ -864,7 +873,6 @@ private fun DiffOutputRow(
 
     Row(
         modifier = Modifier
-            .background(bgColor)
             .padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.Top
     ) {
