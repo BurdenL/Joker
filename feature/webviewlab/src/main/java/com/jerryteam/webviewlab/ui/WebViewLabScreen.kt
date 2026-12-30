@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -60,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,7 +71,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -103,7 +107,9 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
     var defaultSystemUa by remember { mutableStateOf("") }
 
     var urlInput by rememberSaveable { mutableStateOf(WebViewLabUtils.DEFAULT_START_URL) }
+    var isUrlFieldFocused by remember { mutableStateOf(false) }
     var pageTitle by rememberSaveable { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
     var isLoading by remember { mutableStateOf(false) }
     var loadProgress by remember { mutableIntStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -116,6 +122,7 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
     var remoteDebugEnabled by remember { mutableStateOf(WebViewLabRuntime.remoteDebugEnabled) }
 
     var consoleOpen by rememberSaveable { mutableStateOf(false) }
+    var consoleExpanded by rememberSaveable { mutableStateOf(false) }
     var errorsOnly by rememberSaveable { mutableStateOf(false) }
     var consoleEntries by remember { mutableStateOf<List<ConsoleLogEntry>>(emptyList()) }
     var unreadLogCount by remember { mutableIntStateOf(0) }
@@ -150,6 +157,7 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
     fun loadValidatedUrl(raw: String) {
         when (val result = WebViewLabUtils.normalizeAndValidateUrl(raw)) {
             is UrlValidationResult.Allowed -> {
+                focusManager.clearFocus()
                 urlInput = result.normalizedUrl
                 webViewRef?.loadUrl(result.normalizedUrl)
             }
@@ -312,7 +320,9 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                 OutlinedTextField(
                     value = urlInput,
                     onValueChange = { urlInput = it },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { isUrlFieldFocused = it.isFocused },
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     placeholder = {
@@ -419,8 +429,9 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                 AssistChip(
                     onClick = {
                         val cookieManager = CookieManager.getInstance()
-                        cookieManager.removeAllCookies(null)
-                        cookieManager.flush()
+                        cookieManager.removeAllCookies {
+                            cookieManager.flush()
+                        }
                         WebStorage.getInstance().deleteAllData()
                         webViewRef?.apply {
                             clearCache(true)
@@ -454,14 +465,14 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                                 onDefaultUaCaptured = { ua -> defaultSystemUa = ua },
                                 onPageStarted = { url ->
                                     isLoading = true
-                                    if (url != null) {
+                                    if (url != null && !isUrlFieldFocused) {
                                         urlInput = url
                                     }
                                 },
                                 onPageFinished = { view, url ->
                                     isLoading = false
                                     loadProgress = 100
-                                    if (url != null) {
+                                    if (url != null && !isUrlFieldFocused) {
                                         urlInput = url
                                     }
                                     canGoBack = view.canGoBack()
@@ -469,7 +480,7 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                                     view.title?.let { title -> pageTitle = title }
                                 },
                                 onHistoryUpdated = { view, url ->
-                                    if (!url.isNullOrBlank()) {
+                                    if (!url.isNullOrBlank() && !isUrlFieldFocused) {
                                         urlInput = url
                                     }
                                     canGoBack = view.canGoBack()
@@ -515,10 +526,12 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                     ConsoleAndJsPane(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(0.95f),
+                            .weight(if (consoleExpanded) 2.2f else 0.95f),
                         entries = consoleEntries,
                         errorsOnly = errorsOnly,
                         onErrorsOnlyChange = { errorsOnly = it },
+                        expanded = consoleExpanded,
+                        onToggleExpanded = { consoleExpanded = !consoleExpanded },
                         jsInput = jsInput,
                         onJsInputChange = { jsInput = it },
                         onExecuteJs = { code ->
@@ -530,10 +543,9 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
                         onCopyEntry = { entry ->
                             copyText(context, entry.formatLine(), R.string.webviewlab_toast_copied)
                         },
-                        onCopyAll = {
-                            val all = logBuffer.formatAll()
-                            if (all.isNotEmpty()) {
-                                copyText(context, all, R.string.webviewlab_toast_copied_all)
+                        onCopyVisible = { text ->
+                            if (text.isNotEmpty()) {
+                                copyText(context, text, R.string.webviewlab_toast_copied_all)
                             }
                         },
                         onClearLogs = {
@@ -761,11 +773,13 @@ private fun ConsoleAndJsPane(
     entries: List<ConsoleLogEntry>,
     errorsOnly: Boolean,
     onErrorsOnlyChange: (Boolean) -> Unit,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
     jsInput: String,
     onJsInputChange: (String) -> Unit,
     onExecuteJs: (String) -> Unit,
     onCopyEntry: (ConsoleLogEntry) -> Unit,
-    onCopyAll: () -> Unit,
+    onCopyVisible: (String) -> Unit,
     onClearLogs: () -> Unit,
     onClose: () -> Unit
 ) {
@@ -776,53 +790,78 @@ private fun ConsoleAndJsPane(
             entries
         }
     }
+    val logListState = rememberLazyListState()
+    LaunchedEffect(visibleEntries.lastOrNull()?.id) {
+        if (visibleEntries.isNotEmpty()) {
+            logListState.animateScrollToItem(visibleEntries.lastIndex)
+        }
+    }
 
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Header row
+            // Header row (horizontally scrollable controls to prevent narrow-screen clipping)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.webviewlab_console_title, visibleEntries.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-
-                FilterChip(
-                    selected = !errorsOnly,
-                    onClick = { onErrorsOnlyChange(false) },
-                    label = { Text(stringResource(R.string.webviewlab_console_filter_all)) }
-                )
-                FilterChip(
-                    selected = errorsOnly,
-                    onClick = { onErrorsOnlyChange(true) },
-                    label = { Text(stringResource(R.string.webviewlab_console_filter_errors)) }
-                )
-
-                TextButton(
-                    onClick = onCopyAll,
-                    enabled = entries.isNotEmpty(),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(stringResource(R.string.webviewlab_action_copy_all))
-                }
-                TextButton(
-                    onClick = onClearLogs,
-                    enabled = entries.isNotEmpty(),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(stringResource(R.string.webviewlab_action_clear_logs))
+                    Text(
+                        text = stringResource(R.string.webviewlab_console_title, visibleEntries.size),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+
+                    FilterChip(
+                        selected = !errorsOnly,
+                        onClick = { onErrorsOnlyChange(false) },
+                        label = { Text(stringResource(R.string.webviewlab_console_filter_all)) }
+                    )
+                    FilterChip(
+                        selected = errorsOnly,
+                        onClick = { onErrorsOnlyChange(true) },
+                        label = { Text(stringResource(R.string.webviewlab_console_filter_errors)) }
+                    )
+
+                    TextButton(
+                        onClick = onToggleExpanded,
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            stringResource(
+                                if (expanded) R.string.webviewlab_action_compact
+                                else R.string.webviewlab_action_expand
+                            )
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            onCopyVisible(visibleEntries.joinToString("\n") { it.formatLine() })
+                        },
+                        enabled = visibleEntries.isNotEmpty(),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(stringResource(R.string.webviewlab_action_copy_all))
+                    }
+                    TextButton(
+                        onClick = onClearLogs,
+                        enabled = entries.isNotEmpty(),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(stringResource(R.string.webviewlab_action_clear_logs))
+                    }
                 }
                 JokerClearButton(onClick = onClose)
             }
@@ -847,6 +886,7 @@ private fun ConsoleAndJsPane(
                 }
             } else {
                 LazyColumn(
+                    state = logListState,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
