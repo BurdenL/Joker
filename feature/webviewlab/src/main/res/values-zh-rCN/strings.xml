@@ -56,4 +56,6 @@
     <string name="webviewlab_log_blocked_navigation">已拦截跳转至 %1$s</string>
     <string name="webviewlab_log_web_error">网页错误 %1$d：%2$s (%3$s)</string>
     <string name="webviewlab_log_http_error">HTTP %1$d %2$s (%3$s)</string>
+    <string name="webviewlab_log_ssl_error">SSL 证书错误 %1$d，已拦截加载 (%2$s)</string>
+    <string name="webviewlab_log_render_gone">WebView 渲染进程异常退出，正在重建页面…</string>
 </resources>

@@ -5,10 +5,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.http.SslError
 import android.os.Build
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -58,6 +61,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +70,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -176,6 +183,9 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
         }
     }
 
+    var webViewInstanceKey by remember { mutableIntStateOf(0) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     BackHandler(enabled = canGoBack || consoleOpen) {
         val wv = webViewRef
         if (wv != null && wv.canGoBack()) {
@@ -185,12 +195,28 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
         }
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            val wv = webViewRef ?: return@LifecycleEventObserver
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> wv.onPause()
+                Lifecycle.Event.ON_RESUME -> wv.onResume()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    DisposableEffect(webViewInstanceKey) {
         onDispose {
             webViewRef?.let { wv ->
                 wv.stopLoading()
                 wv.webChromeClient = null
                 wv.webViewClient = WebViewClient()
+                (wv.parent as? ViewGroup)?.removeView(wv)
                 wv.removeAllViews()
                 wv.destroy()
             }
@@ -415,57 +441,72 @@ fun WebViewLabScreen(onBack: (() -> Unit)? = null) {
 
             // Main WebView + Optional Console Split Pane
             Column(modifier = Modifier.weight(1f)) {
-                AndroidView(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    factory = { ctx ->
-                        createConfiguredWebView(
-                            context = ctx,
-                            onDefaultUaCaptured = { ua -> defaultSystemUa = ua },
-                            onPageStarted = { url ->
-                                isLoading = true
-                                if (url != null) {
-                                    urlInput = url
-                                }
-                            },
-                            onPageFinished = { view, url ->
-                                isLoading = false
-                                loadProgress = 100
-                                if (url != null) {
-                                    urlInput = url
-                                }
-                                canGoBack = view.canGoBack()
-                                canGoForward = view.canGoForward()
-                                view.title?.let { title -> pageTitle = title }
-                            },
-                            onProgressChanged = { progress ->
-                                loadProgress = progress
-                                if (progress >= 100) {
+                key(webViewInstanceKey) {
+                    AndroidView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        factory = { ctx ->
+                            createConfiguredWebView(
+                                context = ctx,
+                                onDefaultUaCaptured = { ua -> defaultSystemUa = ua },
+                                onPageStarted = { url ->
+                                    isLoading = true
+                                    if (url != null) {
+                                        urlInput = url
+                                    }
+                                },
+                                onPageFinished = { view, url ->
                                     isLoading = false
+                                    loadProgress = 100
+                                    if (url != null) {
+                                        urlInput = url
+                                    }
+                                    canGoBack = view.canGoBack()
+                                    canGoForward = view.canGoForward()
+                                    view.title?.let { title -> pageTitle = title }
+                                },
+                                onHistoryUpdated = { view, url ->
+                                    if (!url.isNullOrBlank()) {
+                                        urlInput = url
+                                    }
+                                    canGoBack = view.canGoBack()
+                                    canGoForward = view.canGoForward()
+                                },
+                                onProgressChanged = { progress ->
+                                    loadProgress = progress
+                                    if (progress >= 100) {
+                                        isLoading = false
+                                    }
+                                },
+                                onTitleReceived = { title ->
+                                    pageTitle = title
+                                },
+                                onRenderProcessGone = {
+                                    isLoading = false
+                                    canGoBack = false
+                                    canGoForward = false
+                                    webViewInstanceKey += 1
+                                },
+                                onLog = { level, message, source, line ->
+                                    appendLog(level, message, source, line)
                                 }
-                            },
-                            onTitleReceived = { title ->
-                                pageTitle = title
-                            },
-                            onLog = { level, message, source, line ->
-                                appendLog(level, message, source, line)
+                            ).also { wv ->
+                                webViewRef = wv
+                                val resolvedUa = WebViewLabUtils.resolveUserAgent(
+                                    preset = activePreset,
+                                    defaultSystemUa = wv.settings.userAgentString.orEmpty(),
+                                    customUa = customUaText
+                                )
+                                wv.settings.userAgentString = resolvedUa
+                                val initialUrl = (WebViewLabUtils.normalizeAndValidateUrl(urlInput)
+                                    as? UrlValidationResult.Allowed)?.normalizedUrl
+                                    ?: WebViewLabUtils.DEFAULT_START_URL
+                                wv.loadUrl(initialUrl)
                             }
-                        ).also { wv ->
-                            webViewRef = wv
-                            val resolvedUa = WebViewLabUtils.resolveUserAgent(
-                                preset = activePreset,
-                                defaultSystemUa = wv.settings.userAgentString.orEmpty(),
-                                customUa = customUaText
-                            )
-                            wv.settings.userAgentString = resolvedUa
-                            val initialUrl = (WebViewLabUtils.normalizeAndValidateUrl(urlInput)
-                                as? UrlValidationResult.Allowed)?.normalizedUrl
-                                ?: WebViewLabUtils.DEFAULT_START_URL
-                            wv.loadUrl(initialUrl)
                         }
-                    }
-                )
+                    )
+                }
 
                 if (consoleOpen) {
                     HorizontalDivider(thickness = 2.dp)
@@ -542,8 +583,10 @@ private fun createConfiguredWebView(
     onDefaultUaCaptured: (String) -> Unit,
     onPageStarted: (String?) -> Unit,
     onPageFinished: (WebView, String?) -> Unit,
+    onHistoryUpdated: (WebView, String?) -> Unit,
     onProgressChanged: (Int) -> Unit,
     onTitleReceived: (String) -> Unit,
+    onRenderProcessGone: () -> Unit,
     onLog: (ConsoleLogLevel, String, String?, Int?) -> Unit
 ): WebView {
     return WebView(context).apply {
@@ -595,6 +638,43 @@ private fun createConfiguredWebView(
                 if (view != null) {
                     onPageFinished(view, url)
                 }
+            }
+
+            override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                if (view != null) {
+                    onHistoryUpdated(view, url)
+                }
+            }
+
+            override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?
+            ) {
+                val primaryError = error?.primaryError ?: -1
+                val failedUrl = error?.url.orEmpty()
+                onLog(
+                    ConsoleLogLevel.ERROR,
+                    context.getString(R.string.webviewlab_log_ssl_error, primaryError, failedUrl),
+                    failedUrl.ifBlank { null },
+                    null
+                )
+                handler?.cancel()
+            }
+
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?
+            ): Boolean {
+                onLog(
+                    ConsoleLogLevel.ERROR,
+                    context.getString(R.string.webviewlab_log_render_gone),
+                    null,
+                    null
+                )
+                onRenderProcessGone()
+                return true
             }
 
             override fun onReceivedError(

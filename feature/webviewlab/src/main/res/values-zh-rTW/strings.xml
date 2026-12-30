@@ -56,4 +56,6 @@
     <string name="webviewlab_log_blocked_navigation">已攔截導向至 %1$s</string>
     <string name="webviewlab_log_web_error">網頁錯誤 %1$d：%2$s (%3$s)</string>
     <string name="webviewlab_log_http_error">HTTP %1$d %2$s (%3$s)</string>
+    <string name="webviewlab_log_ssl_error">SSL 憑證錯誤 %1$d，已攔截載入 (%2$s)</string>
+    <string name="webviewlab_log_render_gone">WebView 轉譯程序異常終止，正在重建頁面…</string>
 </resources>

@@ -56,4 +56,6 @@
     <string name="webviewlab_log_blocked_navigation">Blocked navigation to %1$s</string>
     <string name="webviewlab_log_web_error">WebError %1$d: %2$s (%3$s)</string>
     <string name="webviewlab_log_http_error">HTTP %1$d %2$s (%3$s)</string>
+    <string name="webviewlab_log_ssl_error">SSL error %1$d blocked (%2$s)</string>
+    <string name="webviewlab_log_render_gone">WebView renderer process terminated; recreating view…</string>
 </resources>
