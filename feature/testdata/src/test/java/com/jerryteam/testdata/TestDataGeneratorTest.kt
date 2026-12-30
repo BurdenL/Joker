@@ -57,6 +57,19 @@ class TestDataGeneratorTest {
     }
 
     @Test
+    fun truncatePreviewSafely_neverSplitsSurrogatesOrZwjSequences() {
+        val family = "👨‍👩‍👧‍👦" // 11 UTF-16 code units
+        val repeated = family.repeat(60) // 660 code units
+        val preview = TestDataGenerator.truncatePreviewSafely(repeated, 512)
+        assertTrue(preview.length <= 512)
+        assertTrue(preview.isNotEmpty())
+        assertFalse(Character.isHighSurrogate(preview.last()))
+        assertFalse(preview.endsWith("\u200D"))
+        // Must end on an intact family cluster boundary
+        assertEquals(0, preview.length % family.length)
+    }
+
+    @Test
     fun generateStrongPassword_guaranteesAllCharacterClasses() {
         val random = Random(12345L)
         val symbols = "!@#\$%^&*()-_=+[]{}?"

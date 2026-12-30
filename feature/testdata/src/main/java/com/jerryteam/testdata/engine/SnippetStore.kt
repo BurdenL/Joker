@@ -14,6 +14,7 @@ data class SnippetItem(
 )
 
 object SnippetStore {
+    const val MAX_SNIPPET_VALUE_LENGTH = 16_384
     private const val PREFS_NAME = "joker_testdata_snippets_prefs"
     private const val KEY_SNIPPETS_JSON = "snippets_json"
 
@@ -30,16 +31,17 @@ object SnippetStore {
         category: String = "",
         nowMillis: Long = System.currentTimeMillis()
     ): List<SnippetItem> {
-        val cleanTitle = title.trim()
-        if (cleanTitle.isEmpty() || value.isEmpty()) return load(context)
+        val cleanTitle = title.trim().take(200)
+        val cleanValue = value.take(MAX_SNIPPET_VALUE_LENGTH)
+        if (cleanTitle.isEmpty() || cleanValue.isEmpty()) return load(context)
         val current = load(context).toMutableList()
         current.add(
             0,
             SnippetItem(
                 id = UUID.randomUUID().toString(),
                 title = cleanTitle,
-                value = value,
-                category = category.trim(),
+                value = cleanValue,
+                category = category.trim().take(64),
                 pinned = false,
                 updatedAtMillis = nowMillis
             )

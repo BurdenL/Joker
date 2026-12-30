@@ -40,12 +40,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -127,6 +133,13 @@ fun TestDataScreen(onBack: (() -> Unit)? = null) {
     }
 }
 
+private data class BoundarySnapshot(
+    val text: String = "",
+    val utf8Bytes: Int = 0,
+    val preview: String = "",
+    val isTruncated: Boolean = false
+)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GeneratorsTab() {
@@ -137,9 +150,35 @@ private fun GeneratorsTab() {
     var customLengthText by rememberSaveable { mutableStateOf("64") }
     var charsetOrdinal by rememberSaveable { mutableIntStateOf(CharsetKind.ASCII_ALNUM.ordinal) }
     val selectedCharset = CharsetKind.entries[charsetOrdinal]
+    var boundarySeed by remember { mutableIntStateOf(0) }
 
-    var boundaryOutput by remember {
-        mutableStateOf(TestDataGenerator.generateBoundaryString(targetLength, selectedCharset))
+    var boundarySnapshot by remember { mutableStateOf(BoundarySnapshot()) }
+    val boundaryOutput = boundarySnapshot.text
+
+    LaunchedEffect(targetLength, selectedCharset, boundarySeed) {
+        if (targetLength <= 0) {
+            boundarySnapshot = BoundarySnapshot()
+            return@LaunchedEffect
+        }
+        if (targetLength > 512) {
+            delay(60)
+        }
+        boundarySnapshot = withContext(Dispatchers.Default) {
+            val generated = TestDataGenerator.generateBoundaryString(targetLength, selectedCharset)
+            val bytes = TestDataGenerator.utf8ByteCount(generated)
+            val truncated = generated.length > MAX_PREVIEW_CHARS
+            val preview = if (truncated) {
+                TestDataGenerator.truncatePreviewSafely(generated, MAX_PREVIEW_CHARS) + "…"
+            } else {
+                generated
+            }
+            BoundarySnapshot(
+                text = generated,
+                utf8Bytes = bytes,
+                preview = preview,
+                isTruncated = truncated
+            )
+        }
     }
 
     var passwordLength by rememberSaveable { mutableIntStateOf(16) }
@@ -154,7 +193,8 @@ private fun GeneratorsTab() {
     fun regenerateBoundary(newLen: Int = targetLength, newCharset: CharsetKind = selectedCharset) {
         val clamped = TestDataGenerator.clampLength(newLen)
         targetLength = clamped
-        boundaryOutput = TestDataGenerator.generateBoundaryString(clamped, newCharset)
+        charsetOrdinal = newCharset.ordinal
+        boundarySeed++
     }
 
     LazyColumn(
@@ -208,7 +248,6 @@ private fun GeneratorsTab() {
                                 regenerateBoundary(newLen = clamped)
                             } else {
                                 targetLength = 0
-                                boundaryOutput = ""
                             }
                         },
                         label = { Text(stringResource(R.string.testdata_label_custom_length)) },
@@ -219,7 +258,6 @@ private fun GeneratorsTab() {
                                 JokerClearButton(onClick = {
                                     customLengthText = ""
                                     targetLength = 0
-                                    boundaryOutput = ""
                                 })
                             }
                         },
@@ -247,9 +285,7 @@ private fun GeneratorsTab() {
                         }
                     }
 
-                    val utf8Bytes = remember(boundaryOutput) {
-                        TestDataGenerator.utf8ByteCount(boundaryOutput)
-                    }
+                    val utf8Bytes = boundarySnapshot.utf8Bytes
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         shape = RoundedCornerShape(8.dp)
@@ -267,11 +303,7 @@ private fun GeneratorsTab() {
                         )
                     }
 
-                    val previewText = if (boundaryOutput.length > MAX_PREVIEW_CHARS) {
-                        boundaryOutput.take(MAX_PREVIEW_CHARS) + "…"
-                    } else {
-                        boundaryOutput
-                    }
+                    val previewText = boundarySnapshot.preview
 
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -291,11 +323,11 @@ private fun GeneratorsTab() {
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            if (boundaryOutput.length > MAX_PREVIEW_CHARS) {
+                            if (boundarySnapshot.isTruncated) {
                                 Text(
                                     text = stringResource(
                                         R.string.testdata_truncated_preview_hint,
-                                        MAX_PREVIEW_CHARS,
+                                        (previewText.length - 1).coerceAtLeast(0),
                                         boundaryOutput.length
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
@@ -573,11 +605,15 @@ private fun MockValueContent(
 @Composable
 private fun SnippetsVaultTab() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val copiedMsg = stringResource(R.string.testdata_copied)
     val savedMsg = stringResource(R.string.testdata_snippet_saved)
     val deletedMsg = stringResource(R.string.testdata_snippet_deleted)
 
-    var snippets by remember { mutableStateOf(SnippetStore.load(context)) }
+    var snippets by remember { mutableStateOf<List<SnippetItem>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        snippets = withContext(Dispatchers.IO) { SnippetStore.load(context) }
+    }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -658,10 +694,20 @@ private fun SnippetsVaultTab() {
                     SnippetCard(
                         item = item,
                         onCopy = { copyText(context, item.title, item.value, copiedMsg) },
-                        onTogglePin = { snippets = SnippetStore.togglePin(context, item.id) },
+                        onTogglePin = {
+                            scope.launch {
+                                snippets = withContext(Dispatchers.IO) {
+                                    SnippetStore.togglePin(context, item.id)
+                                }
+                            }
+                        },
                         onDelete = {
-                            snippets = SnippetStore.delete(context, item.id)
-                            Toast.makeText(context, deletedMsg, Toast.LENGTH_SHORT).show()
+                            scope.launch {
+                                snippets = withContext(Dispatchers.IO) {
+                                    SnippetStore.delete(context, item.id)
+                                }
+                                Toast.makeText(context, deletedMsg, Toast.LENGTH_SHORT).show()
+                            }
                         }
                     )
                 }
@@ -673,9 +719,13 @@ private fun SnippetsVaultTab() {
         AddSnippetDialog(
             onDismiss = { showAddDialog = false },
             onSave = { title, value, category ->
-                snippets = SnippetStore.add(context, title, value, category)
-                showAddDialog = false
-                Toast.makeText(context, savedMsg, Toast.LENGTH_SHORT).show()
+                scope.launch {
+                    snippets = withContext(Dispatchers.IO) {
+                        SnippetStore.add(context, title, value, category)
+                    }
+                    showAddDialog = false
+                    Toast.makeText(context, savedMsg, Toast.LENGTH_SHORT).show()
+                }
             }
         )
     }
@@ -708,7 +758,8 @@ private fun SnippetCard(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     if (item.pinned) {
                         Surface(

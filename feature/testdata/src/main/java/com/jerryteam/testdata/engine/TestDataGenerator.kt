@@ -2,6 +2,7 @@ package com.jerryteam.testdata.engine
 
 import java.nio.charset.StandardCharsets
 import java.security.SecureRandom
+import java.text.BreakIterator
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -155,6 +156,53 @@ object TestDataGenerator {
     fun utf8ByteCount(text: String): Int {
         if (text.isEmpty()) return 0
         return text.toByteArray(StandardCharsets.UTF_8).size
+    }
+
+    /**
+     * Truncates [text] to at most [maxCodeUnits] UTF-16 code units without splitting
+     * surrogate pairs, variation selectors, or Emoji ZWJ grapheme clusters.
+     */
+    fun truncatePreviewSafely(text: String, maxCodeUnits: Int): String {
+        if (maxCodeUnits <= 0) return ""
+        if (text.length <= maxCodeUnits) return text
+
+        var cut = maxCodeUnits
+        // Use BreakIterator to find a clean grapheme boundary <= maxCodeUnits
+        val iter = BreakIterator.getCharacterInstance(Locale.ROOT)
+        iter.setText(text)
+        val boundary = iter.preceding(cut + 1)
+        if (boundary != BreakIterator.DONE && boundary > 0) {
+            cut = boundary
+        }
+
+        // Guard against splitting a surrogate pair
+        if (cut > 0 && cut < text.length && Character.isHighSurrogate(text[cut - 1]) && Character.isLowSurrogate(text[cut])) {
+            cut--
+        }
+
+        // Guard against cutting right before or after a ZWJ (\u200D) or variation selector (\uFE0F / \u20E3)
+        while (cut > 0 && cut < text.length) {
+            val prev = text[cut - 1]
+            val next = text[cut]
+            val isBrokenJoin = prev == '\u200D' ||
+                next == '\u200D' ||
+                next == '\uFE0F' ||
+                next == '\u20E3' ||
+                (Character.isHighSurrogate(next) && cut + 1 < text.length &&
+                    Character.toCodePoint(next, text[cut + 1]) in 0x1F3FB..0x1F3FF)
+            if (!isBrokenJoin) break
+            val prevBoundary = iter.preceding(cut)
+            cut = if (prevBoundary != BreakIterator.DONE && prevBoundary >= 0) prevBoundary else cut - 1
+        }
+
+        if (cut <= 0) {
+            // Fallback: avoid splitting high surrogate at least
+            cut = maxCodeUnits
+            if (cut > 0 && Character.isHighSurrogate(text[cut - 1])) {
+                cut--
+            }
+        }
+        return text.substring(0, cut)
     }
 
     fun generateEmail(random: Random = secureRandom): String {
