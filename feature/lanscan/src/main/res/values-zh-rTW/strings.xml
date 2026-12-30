@@ -33,6 +33,7 @@
     <string name="lanscan_port_adb_chip">5555 ADB</string>
     <string name="lanscan_tap_host_hint">點擊主機項目複製 IP，或直接前往連接埠掃描</string>
     <string name="lanscan_empty_lan_results">點擊「開始掃描」以探索目前 /24 子網路中的線上裝置。</string>
+    <string name="lanscan_no_lan_hosts_found">未在該 /24 子網路中發現任何線上裝置。</string>
     <string name="lanscan_scanning_lan_status">正在掃描 %1$s.1–254（ICMP + TCP 22, 80, 443, 5555, 8080）…</string>
 
     <!-- Port Scan tab -->
@@ -59,11 +60,20 @@
 
     <!-- mDNS tab -->
     <string name="lanscan_mdns_service_type_title">服務類型</string>
+    <string name="lanscan_mdns_custom_type_label">服務類型（預設或自訂）</string>
+    <string name="lanscan_mdns_custom_type_hint">例如 _http._tcp. 或 _smb._tcp.</string>
     <string name="lanscan_mdns_discovering_status">正在區域網路中探索 %1$s 服務…</string>
     <string name="lanscan_mdns_idle_status">選擇服務類型後點擊「開始探索」以監聽 mDNS/NSD 服務。</string>
     <string name="lanscan_mdns_resolving">正在解析主機與連接埠…</string>
+    <string name="lanscan_mdns_unresolved">未解析到主機與連接埠</string>
     <string name="lanscan_mdns_empty_results">尚未發現服務。</string>
     <string name="lanscan_mdns_error_code">mDNS 探索失敗（錯誤碼 %1$d）</string>
+    <string name="lanscan_mdns_error_readable">mDNS 探索失敗：%1$s（錯誤碼 %2$d）</string>
+    <string name="lanscan_mdns_err_unavailable">裝置不支援 NSD/mDNS 服務</string>
+    <string name="lanscan_mdns_err_internal">系統 NSD 內部錯誤</string>
+    <string name="lanscan_mdns_err_already_active">已有正在進行的探索任務</string>
+    <string name="lanscan_mdns_err_max_limit">已達到系統 NSD 監聽器數量上限</string>
+    <string name="lanscan_mdns_err_start_failed">啟動探索失敗（請檢查服務類型格式）</string>
     <string name="lanscan_mdns_services_count">%1$d 個服務</string>
     <string name="lanscan_mdns_tap_hint">點擊服務項目複製其位址</string>
 </resources>

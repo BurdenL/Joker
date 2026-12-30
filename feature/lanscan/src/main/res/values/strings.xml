@@ -33,6 +33,7 @@
     <string name="lanscan_port_adb_chip">5555 ADB</string>
     <string name="lanscan_tap_host_hint">Tap a host to copy its IP, or open Port Scan</string>
     <string name="lanscan_empty_lan_results">Tap Start Scan to discover active devices on your /24 subnet.</string>
+    <string name="lanscan_no_lan_hosts_found">No active devices found on this /24 subnet.</string>
     <string name="lanscan_scanning_lan_status">Scanning %1$s.1–254 (ICMP + TCP 22, 80, 443, 5555, 8080)…</string>
 
     <!-- Port Scan tab -->
@@ -59,11 +60,20 @@
 
     <!-- mDNS tab -->
     <string name="lanscan_mdns_service_type_title">Service Type</string>
+    <string name="lanscan_mdns_custom_type_label">Service Type (Preset or Custom)</string>
+    <string name="lanscan_mdns_custom_type_hint">e.g. _http._tcp. or _smb._tcp.</string>
     <string name="lanscan_mdns_discovering_status">Discovering %1$s on local network…</string>
     <string name="lanscan_mdns_idle_status">Select a service type and start mDNS/NSD discovery.</string>
     <string name="lanscan_mdns_resolving">Resolving host &amp; port…</string>
+    <string name="lanscan_mdns_unresolved">Host &amp; port unresolved</string>
     <string name="lanscan_mdns_empty_results">No services discovered yet.</string>
     <string name="lanscan_mdns_error_code">mDNS discovery error (code %1$d)</string>
+    <string name="lanscan_mdns_error_readable">mDNS error: %1$s (code %2$d)</string>
+    <string name="lanscan_mdns_err_unavailable">NSD service unavailable on this device</string>
+    <string name="lanscan_mdns_err_internal">Internal NSD error</string>
+    <string name="lanscan_mdns_err_already_active">Discovery already active</string>
+    <string name="lanscan_mdns_err_max_limit">System NSD listener limit reached</string>
+    <string name="lanscan_mdns_err_start_failed">Failed to start discovery (check service type format)</string>
     <string name="lanscan_mdns_services_count">%1$d services</string>
     <string name="lanscan_mdns_tap_hint">Tap a service to copy its address</string>
 </resources>

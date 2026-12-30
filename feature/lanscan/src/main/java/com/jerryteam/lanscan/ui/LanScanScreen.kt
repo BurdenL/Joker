@@ -3,6 +3,7 @@ package com.jerryteam.lanscan.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.net.nsd.NsdManager
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
@@ -54,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,6 +97,7 @@ private class LanScanSessionState {
     var lanScanToken: Long = 0L
     var lanProgress by mutableStateOf(LanScanProgress(0, 254))
     var lanResults by mutableStateOf<List<LanHostResult>>(emptyList())
+    var lanHasScanned by mutableStateOf(false)
     var lanScanningPrefix by mutableStateOf<String?>(null)
     var lanError by mutableStateOf<String?>(null)
 
@@ -166,6 +170,18 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
         }
     }
 
+    fun openPortScanFor(host: String) {
+        session.portScanToken++
+        session.portScanJob?.cancel()
+        session.portScanJob = null
+        session.portResults = emptyList()
+        session.portProgress = PortScanProgress(0, 0)
+        session.portHasScanned = false
+        session.portError = null
+        portTargetHost = host
+        selectedTabIndex = LanScanTab.PORT.ordinal
+    }
+
     val tabs = LanScanTab.entries
 
     Scaffold(
@@ -228,6 +244,7 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                         session.lanScanJob?.cancel()
                         session.lanError = null
                         session.lanResults = emptyList()
+                        session.lanHasScanned = true
                         session.lanProgress = LanScanProgress(0, 254)
                         session.lanScanningPrefix = prefix
                         val foundMap = LinkedHashMap<String, LanHostResult>()
@@ -273,11 +290,7 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                         session.lanScanJob = null
                         session.lanScanningPrefix = null
                     },
-                    onOpenPortScan = { ip ->
-                        portTargetHost = ip
-                        session.portError = null
-                        selectedTabIndex = LanScanTab.PORT.ordinal
-                    },
+                    onOpenPortScan = { ip -> openPortScanFor(ip) },
                     onCopy = { value -> copyText(context, value) }
                 )
 
@@ -339,7 +352,7 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                         session.portScanJob?.cancel()
                         session.portError = null
                         session.portResults = emptyList()
-                        session.portHasScanned = true
+                        session.portHasScanned = false
                         session.portProgress = PortScanProgress(0, ports.size)
                         val openList = mutableListOf<PortScanResult>()
 
@@ -366,11 +379,16 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                                         }
                                     }
                                 )
-                                if (!resolved && session.portScanToken == myToken) {
-                                    session.portError = context.getString(
-                                        R.string.lanscan_error_host_unresolved,
-                                        host
-                                    )
+                                if (session.portScanToken == myToken) {
+                                    if (resolved) {
+                                        session.portHasScanned = true
+                                    } else {
+                                        session.portProgress = PortScanProgress(0, 0)
+                                        session.portError = context.getString(
+                                            R.string.lanscan_error_host_unresolved,
+                                            host
+                                        )
+                                    }
                                 }
                             } catch (_: CancellationException) {
                                 // Cancelled by user
@@ -400,17 +418,18 @@ fun LanScanScreen(onBack: (() -> Unit)? = null) {
                         }
                     },
                     onStartDiscovery = {
-                        session.mdnsErrorCode = null
-                        mdnsController.start(selectedMdnsType)
+                        val trimmedType = selectedMdnsType.trim()
+                        if (trimmedType.isEmpty()) {
+                            session.mdnsErrorCode = -2
+                        } else {
+                            session.mdnsErrorCode = null
+                            mdnsController.start(trimmedType)
+                        }
                     },
                     onStopDiscovery = {
                         mdnsController.stop()
                     },
-                    onOpenPortScan = { hostIp ->
-                        portTargetHost = hostIp
-                        session.portError = null
-                        selectedTabIndex = LanScanTab.PORT.ordinal
-                    },
+                    onOpenPortScan = { hostIp -> openPortScanFor(hostIp) },
                     onCopy = { value -> copyText(context, value) }
                 )
             }
@@ -454,7 +473,10 @@ private fun LanHostScanTab(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
-                        TextButton(onClick = onRefreshLocal) {
+                        TextButton(
+                            onClick = onRefreshLocal,
+                            enabled = !isScanning
+                        ) {
                             Text(stringResource(R.string.lanscan_action_refresh))
                         }
                     }
@@ -484,6 +506,8 @@ private fun LanHostScanTab(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         enabled = !isScanning,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { if (!isScanning) onStartScan() }),
                         label = { Text(stringResource(R.string.lanscan_subnet_input_label)) },
                         placeholder = { Text(stringResource(R.string.lanscan_subnet_input_hint)) },
                         trailingIcon = {
@@ -571,8 +595,13 @@ private fun LanHostScanTab(
 
         if (session.lanResults.isEmpty() && !isScanning) {
             item {
+                val emptyMsg = if (session.lanHasScanned && session.lanError == null) {
+                    stringResource(R.string.lanscan_no_lan_hosts_found)
+                } else {
+                    stringResource(R.string.lanscan_empty_lan_results)
+                }
                 Text(
-                    text = stringResource(R.string.lanscan_empty_lan_results),
+                    text = emptyMsg,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
@@ -723,6 +752,8 @@ private fun PortScanTab(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         enabled = !isScanning,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { if (!isScanning) onStartScan() }),
                         label = { Text(stringResource(R.string.lanscan_port_host_label)) },
                         placeholder = { Text(stringResource(R.string.lanscan_port_host_hint)) },
                         trailingIcon = {
@@ -851,7 +882,7 @@ private fun PortScanTab(
             }
         }
 
-        if (session.portResults.isEmpty() && !isScanning) {
+        if (session.portResults.isEmpty() && !isScanning && session.portError == null) {
             item {
                 val emptyText = if (session.portHasScanned) {
                     stringResource(R.string.lanscan_no_open_ports_found)
@@ -972,6 +1003,23 @@ private fun MdnsDiscoveryTab(
                         }
                     }
 
+                    OutlinedTextField(
+                        value = selectedType,
+                        onValueChange = onSelectType,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        enabled = !session.mdnsDiscovering,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { if (!session.mdnsDiscovering) onStartDiscovery() }),
+                        label = { Text(stringResource(R.string.lanscan_mdns_custom_type_label)) },
+                        placeholder = { Text(stringResource(R.string.lanscan_mdns_custom_type_hint)) },
+                        trailingIcon = {
+                            if (selectedType.isNotEmpty() && !session.mdnsDiscovering) {
+                                JokerClearButton(onClick = { onSelectType("") })
+                            }
+                        }
+                    )
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1027,8 +1075,24 @@ private fun MdnsDiscoveryTab(
                     }
 
                     session.mdnsErrorCode?.let { code ->
+                        val reasonRes = when (code) {
+                            -1 -> R.string.lanscan_mdns_err_unavailable
+                            -2 -> R.string.lanscan_mdns_err_start_failed
+                            NsdManager.FAILURE_INTERNAL_ERROR -> R.string.lanscan_mdns_err_internal
+                            NsdManager.FAILURE_ALREADY_ACTIVE -> R.string.lanscan_mdns_err_already_active
+                            NsdManager.FAILURE_MAX_LIMIT -> R.string.lanscan_mdns_err_max_limit
+                            else -> null
+                        }
                         Text(
-                            text = stringResource(R.string.lanscan_mdns_error_code, code),
+                            text = if (reasonRes != null) {
+                                stringResource(
+                                    R.string.lanscan_mdns_error_readable,
+                                    stringResource(reasonRes),
+                                    code
+                                )
+                            } else {
+                                stringResource(R.string.lanscan_mdns_error_code, code)
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -1100,7 +1164,10 @@ private fun MdnsDiscoveryTab(
                         )
 
                         Text(
-                            text = resolvedEndpoint ?: stringResource(R.string.lanscan_mdns_resolving),
+                            text = resolvedEndpoint ?: stringResource(
+                                if (session.mdnsDiscovering) R.string.lanscan_mdns_resolving
+                                else R.string.lanscan_mdns_unresolved
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             fontFamily = FontFamily.Monospace,
                             color = if (resolvedEndpoint != null) {
