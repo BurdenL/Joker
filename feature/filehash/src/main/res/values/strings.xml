@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="filehash_app_name">File Hash &amp; APK</string>
     <string name="filehash_title">File Hash &amp; APK</string>
     <string name="filehash_subtitle">SAF Checksum Verifier &amp; APK Inspector</string>
 

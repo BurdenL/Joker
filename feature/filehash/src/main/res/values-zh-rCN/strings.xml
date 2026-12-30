@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="filehash_app_name">文件校验与 APK 分析</string>
     <string name="filehash_title">文件校验与 APK 分析</string>
     <string name="filehash_subtitle">SAF 流式哈希校验与未安装 APK 解析</string>
 

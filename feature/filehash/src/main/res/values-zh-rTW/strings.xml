@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="filehash_app_name">檔案雜湊與 APK 分析</string>
     <string name="filehash_title">檔案雜湊與 APK 分析</string>
     <string name="filehash_subtitle">SAF 串流雜湊驗證與未安裝 APK 解析</string>
 

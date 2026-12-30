@@ -22,12 +22,14 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -83,6 +85,28 @@ private enum class PreviewMode {
     HEX
 }
 
+private object FileHashSessionCache {
+    var fileMeta: SelectedFileMeta? = null
+    var hashResult: MultiHashResult? = null
+    var isApkTarget: Boolean = false
+    var apkInfo: UninstalledApkInfo? = null
+    var apkParseFailed: Boolean = false
+    var apkErrorMessage: String? = null
+    var preview: FileContentPreview? = null
+    var previewError: String? = null
+
+    fun clear() {
+        fileMeta = null
+        hashResult = null
+        isApkTarget = false
+        apkInfo = null
+        apkParseFailed = false
+        apkErrorMessage = null
+        preview = null
+        previewError = null
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FileHashScreen(onBack: (() -> Unit)? = null) {
@@ -92,27 +116,27 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
     var analysisJob by remember { mutableStateOf<Job?>(null) }
     var analysisToken by remember { mutableLongStateOf(0L) }
 
-    var fileMeta by remember { mutableStateOf<SelectedFileMeta?>(null) }
+    var fileMeta by remember { mutableStateOf(FileHashSessionCache.fileMeta) }
     var isHashing by remember { mutableStateOf(false) }
     var bytesRead by remember { mutableLongStateOf(0L) }
-    var totalBytesForProgress by remember { mutableLongStateOf(-1L) }
-    var hashResult by remember { mutableStateOf<MultiHashResult?>(null) }
+    var totalBytesForProgress by remember { mutableLongStateOf(FileHashSessionCache.fileMeta?.sizeBytes ?: -1L) }
+    var hashResult by remember { mutableStateOf(FileHashSessionCache.hashResult) }
     var hashCancelled by remember { mutableStateOf(false) }
     var hashError by remember { mutableStateOf<String?>(null) }
 
     var uppercase by rememberSaveable { mutableStateOf(false) }
     var expectedHash by rememberSaveable { mutableStateOf("") }
 
-    var isApkTarget by remember { mutableStateOf(false) }
+    var isApkTarget by remember { mutableStateOf(FileHashSessionCache.isApkTarget) }
     var isInspectingApk by remember { mutableStateOf(false) }
-    var apkInfo by remember { mutableStateOf<UninstalledApkInfo?>(null) }
-    var apkParseFailed by remember { mutableStateOf(false) }
-    var apkErrorMessage by remember { mutableStateOf<String?>(null) }
+    var apkInfo by remember { mutableStateOf(FileHashSessionCache.apkInfo) }
+    var apkParseFailed by remember { mutableStateOf(FileHashSessionCache.apkParseFailed) }
+    var apkErrorMessage by remember { mutableStateOf(FileHashSessionCache.apkErrorMessage) }
     var permissionsExpanded by remember { mutableStateOf(false) }
 
     var isLoadingPreview by remember { mutableStateOf(false) }
-    var preview by remember { mutableStateOf<FileContentPreview?>(null) }
-    var previewError by remember { mutableStateOf<String?>(null) }
+    var preview by remember { mutableStateOf(FileHashSessionCache.preview) }
+    var previewError by remember { mutableStateOf(FileHashSessionCache.previewError) }
     var previewModeOrdinal by rememberSaveable { mutableIntStateOf(PreviewMode.TEXT.ordinal) }
 
     DisposableEffect(Unit) {
@@ -125,6 +149,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
         analysisToken += 1L
         analysisJob?.cancel()
         analysisJob = null
+        FileHashSessionCache.clear()
         fileMeta = null
         isHashing = false
         bytesRead = 0L
@@ -147,6 +172,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
     fun analyzeUri(uri: Uri) {
         val token = ++analysisToken
         analysisJob?.cancel()
+        FileHashSessionCache.clear()
         isHashing = true
         bytesRead = 0L
         totalBytesForProgress = -1L
@@ -168,21 +194,26 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                 val meta = FileHashRepository.queryFileMeta(context, uri)
                 if (analysisToken != token) return@launch
                 fileMeta = meta
+                FileHashSessionCache.fileMeta = meta
                 totalBytesForProgress = meta.sizeBytes ?: -1L
                 val looksLikeApk = FileHashUtils.isApkFile(meta.displayName, meta.mimeType)
                 isApkTarget = looksLikeApk
+                FileHashSessionCache.isApkTarget = looksLikeApk
 
                 // 1. Fast bounded content preview (up to 16 KB)
                 try {
                     val loadedPreview = FileHashRepository.readContentPreview(context, uri)
                     if (analysisToken == token) {
                         preview = loadedPreview
+                        FileHashSessionCache.preview = loadedPreview
                     }
                 } catch (ce: CancellationException) {
                     throw ce
                 } catch (e: Exception) {
                     if (analysisToken == token) {
-                        previewError = e.message ?: e.javaClass.simpleName
+                        val err = e.message ?: e.javaClass.simpleName
+                        previewError = err
+                        FileHashSessionCache.previewError = err
                     }
                 } finally {
                     if (analysisToken == token) {
@@ -207,8 +238,11 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                     )
                     if (analysisToken == token) {
                         hashResult = computed
+                        FileHashSessionCache.hashResult = computed
                         if (meta.sizeBytes == null) {
-                            fileMeta = meta.copy(sizeBytes = computed.bytesProcessed)
+                            val updatedMeta = meta.copy(sizeBytes = computed.bytesProcessed)
+                            fileMeta = updatedMeta
+                            FileHashSessionCache.fileMeta = updatedMeta
                         }
                     }
                 } catch (ce: CancellationException) {
@@ -235,13 +269,19 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                             apkInfo = parsed
                             apkParseFailed = parsed == null
                             apkErrorMessage = null
+                            FileHashSessionCache.apkInfo = parsed
+                            FileHashSessionCache.apkParseFailed = parsed == null
+                            FileHashSessionCache.apkErrorMessage = null
                         }
                     } catch (ce: CancellationException) {
                         throw ce
                     } catch (e: Exception) {
                         if (analysisToken == token) {
+                            val err = e.message ?: e.javaClass.simpleName
                             apkParseFailed = true
-                            apkErrorMessage = e.message ?: e.javaClass.simpleName
+                            apkErrorMessage = err
+                            FileHashSessionCache.apkParseFailed = true
+                            FileHashSessionCache.apkErrorMessage = err
                         }
                     } finally {
                         if (analysisToken == token) {
@@ -735,11 +775,16 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                                     PreviewMode.TEXT -> loaded.textPreview
                                     PreviewMode.HEX -> loaded.hexDump
                                 }
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .horizontalScroll(rememberScrollState())
-                                ) {
+                                val baseModifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 360.dp)
+                                    .verticalScroll(rememberScrollState())
+                                val previewModifier = if (previewMode == PreviewMode.HEX) {
+                                    baseModifier.horizontalScroll(rememberScrollState())
+                                } else {
+                                    baseModifier
+                                }
+                                Box(modifier = previewModifier) {
                                     SelectionContainer {
                                         Text(
                                             text = bodyText,
