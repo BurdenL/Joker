@@ -58,7 +58,7 @@ class DisplayJLabelTest {
     fun adbCommandBuilder_buildsValidSetAndClearCommands() {
         val cfg = LabelConfig(
             title = "QA-12",
-            body = "Pixel 8\nOwner: QA",
+            body = "Pixel 8\nAndroid 15 (API 35)\nOwner: QA",
             color = LabelColor.EMERALD,
             position = LabelPosition.BOTTOM,
             wallpaperTarget = WallpaperTarget.LOCK_ONLY,
@@ -67,9 +67,10 @@ class DisplayJLabelTest {
             includeQrCode = true
         )
         val cmd = LabelAdbCommandBuilder.buildSetCommand("com.jerryteam.jokerbox", cfg)
-        assertTrue(cmd.startsWith("adb shell am broadcast -p com.jerryteam.jokerbox -a com.jerryteam.jokerbox.ACTION_SET_LABEL"))
+        assertTrue(cmd.startsWith("adb shell \"am broadcast -p com.jerryteam.jokerbox -a com.jerryteam.jokerbox.ACTION_SET_LABEL"))
+        assertTrue(cmd.endsWith("\""))
         assertTrue(cmd.contains("--es title 'QA-12'"))
-        assertTrue(cmd.contains("--es body 'Pixel 8\\nOwner: QA'"))
+        assertTrue(cmd.contains("--es body 'Pixel 8\\nAndroid 15 (API 35)\\nOwner: QA'"))
         assertTrue(cmd.contains("--es color emerald"))
         assertTrue(cmd.contains("--es position bottom"))
         assertTrue(cmd.contains("--es target lock"))
@@ -78,7 +79,7 @@ class DisplayJLabelTest {
 
         val clearCmd = LabelAdbCommandBuilder.buildClearCommand("com.jerryteam.jokerbox")
         assertEquals(
-            "adb shell am broadcast -p com.jerryteam.jokerbox -a com.jerryteam.jokerbox.ACTION_CLEAR_LABEL",
+            "adb shell \"am broadcast -p com.jerryteam.jokerbox -a com.jerryteam.jokerbox.ACTION_CLEAR_LABEL\"",
             clearCmd
         )
     }

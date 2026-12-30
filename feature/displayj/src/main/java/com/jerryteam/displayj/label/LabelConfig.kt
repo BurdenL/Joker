@@ -105,40 +105,47 @@ object LabelAdbCommandBuilder {
 
     fun buildSetCommand(packageName: String, config: LabelConfig): String {
         val clean = config.sanitized()
-        val parts = mutableListOf(
-            "adb shell am broadcast",
+        val remoteParts = mutableListOf(
+            "am broadcast",
             "-p $packageName",
             "-a $ACTION_SET_LABEL"
         )
         if (clean.title.isNotEmpty()) {
-            parts += "--es $EXTRA_TITLE ${shellQuote(encodeNewlines(clean.title))}"
+            remoteParts += "--es $EXTRA_TITLE ${remoteSingleQuote(encodeNewlines(clean.title))}"
         }
         if (clean.body.isNotEmpty()) {
-            parts += "--es $EXTRA_BODY ${shellQuote(encodeNewlines(clean.body))}"
+            remoteParts += "--es $EXTRA_BODY ${remoteSingleQuote(encodeNewlines(clean.body))}"
         }
         if (!clean.hasContent()) {
-            parts += "--es $EXTRA_TITLE ${shellQuote("QA-01")}"
-            parts += "--ez $EXTRA_APPEND_MODEL true"
-            parts += "--ez $EXTRA_APPEND_OS true"
-            parts += "--ez $EXTRA_APPEND_GAID true"
+            remoteParts += "--es $EXTRA_TITLE ${remoteSingleQuote("QA-01")}"
+            remoteParts += "--ez $EXTRA_APPEND_MODEL true"
+            remoteParts += "--ez $EXTRA_APPEND_OS true"
+            remoteParts += "--ez $EXTRA_APPEND_GAID true"
         }
-        parts += "--es $EXTRA_COLOR ${clean.color.storageValue}"
-        parts += "--es $EXTRA_POSITION ${clean.position.storageValue}"
-        parts += "--es $EXTRA_TARGET ${clean.wallpaperTarget.storageValue}"
-        parts += "--ez $EXTRA_WALLPAPER ${clean.applyWallpaper}"
-        parts += "--ez $EXTRA_NOTIFICATION ${clean.showNotification}"
-        parts += "--ez $EXTRA_QR ${clean.includeQrCode}"
-        return parts.joinToString(" ")
+        remoteParts += "--es $EXTRA_COLOR ${clean.color.storageValue}"
+        remoteParts += "--es $EXTRA_POSITION ${clean.position.storageValue}"
+        remoteParts += "--es $EXTRA_TARGET ${clean.wallpaperTarget.storageValue}"
+        remoteParts += "--ez $EXTRA_WALLPAPER ${clean.applyWallpaper}"
+        remoteParts += "--ez $EXTRA_NOTIFICATION ${clean.showNotification}"
+        remoteParts += "--ez $EXTRA_QR ${clean.includeQrCode}"
+        val remoteCmd = remoteParts.joinToString(" ")
+        return "adb shell \"${escapeForHostDoubleQuotes(remoteCmd)}\""
     }
 
     fun buildClearCommand(packageName: String): String =
-        "adb shell am broadcast -p $packageName -a $ACTION_CLEAR_LABEL"
+        "adb shell \"am broadcast -p $packageName -a $ACTION_CLEAR_LABEL\""
 
     private fun encodeNewlines(value: String): String =
         value.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\\n")
 
-    private fun shellQuote(value: String): String {
-        val escaped = value.replace("'", "'\"'\"'")
+    private fun remoteSingleQuote(value: String): String {
+        val escaped = value.replace("'", "'\\''")
         return "'$escaped'"
     }
+
+    private fun escapeForHostDoubleQuotes(value: String): String =
+        value
+            .replace("\"", "\\\"")
+            .replace("$", "\\$")
+            .replace("`", "\\`")
 }
