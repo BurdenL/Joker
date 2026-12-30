@@ -10,7 +10,10 @@ import android.os.Build
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -22,6 +25,8 @@ class SpeakerToneEngine(context: Context) {
 
     private val activeChannel = AtomicReference(AudioChannel.STEREO)
     private val activePreset = AtomicReference(TonePreset.HZ_1000)
+    private val sessionCounter = AtomicLong(0L)
+    private val playbackMutex = Mutex()
 
     private var savedMode: Int? = null
     private var savedSpeakerphoneOn: Boolean? = null
@@ -40,125 +45,136 @@ class SpeakerToneEngine(context: Context) {
         initialChannel: AudioChannel,
         initialPreset: TonePreset,
         onFrequencyUpdate: (Int) -> Unit
-    ) = withContext(Dispatchers.IO) {
-        activeChannel.set(initialChannel)
-        activePreset.set(initialPreset)
+    ) {
+        val mySession = sessionCounter.incrementAndGet()
+        playbackMutex.withLock {
+            withContext(Dispatchers.IO) {
+                if (!isActive || sessionCounter.get() != mySession) return@withContext
+                activeChannel.set(initialChannel)
+                activePreset.set(initialPreset)
 
-        val sampleRate = AudioMath.OUTPUT_SAMPLE_RATE
-        val minBufBytes = AudioTrack.getMinBufferSize(
-            sampleRate,
-            AudioFormat.CHANNEL_OUT_STEREO,
-            AudioFormat.ENCODING_PCM_16BIT
-        )
-        if (minBufBytes <= 0) {
-            throw IllegalStateException("Unsupported AudioTrack configuration")
-        }
-
-        val chunkFrames = 2048
-        val chunkBytes = chunkFrames * 2 * 2 // stereo * 16-bit
-        val bufferSizeBytes = max(minBufBytes * 2, chunkBytes)
-
-        var track: AudioTrack? = null
-        try {
-            applyOutputRoute(route)
-
-            val usage = if (route == OutputRoute.EARPIECE) {
-                AudioAttributes.USAGE_VOICE_COMMUNICATION
-            } else {
-                AudioAttributes.USAGE_MEDIA
-            }
-            val contentType = if (route == OutputRoute.EARPIECE) {
-                AudioAttributes.CONTENT_TYPE_SPEECH
-            } else {
-                AudioAttributes.CONTENT_TYPE_MUSIC
-            }
-
-            track = AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(usage)
-                        .setContentType(contentType)
-                        .build()
+                val sampleRate = AudioMath.OUTPUT_SAMPLE_RATE
+                val minBufBytes = AudioTrack.getMinBufferSize(
+                    sampleRate,
+                    AudioFormat.CHANNEL_OUT_STEREO,
+                    AudioFormat.ENCODING_PCM_16BIT
                 )
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(sampleRate)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                if (minBufBytes <= 0) {
+                    throw IllegalStateException("Unsupported AudioTrack configuration")
+                }
+
+                val chunkFrames = 2048
+                val chunkBytes = chunkFrames * 2 * 2 // stereo * 16-bit
+                val bufferSizeBytes = max(minBufBytes * 2, chunkBytes)
+
+                var track: AudioTrack? = null
+                try {
+                    applyOutputRoute(route)
+
+                    val usage = if (route == OutputRoute.EARPIECE) {
+                        AudioAttributes.USAGE_VOICE_COMMUNICATION
+                    } else {
+                        AudioAttributes.USAGE_MEDIA
+                    }
+                    val contentType = if (route == OutputRoute.EARPIECE) {
+                        AudioAttributes.CONTENT_TYPE_SPEECH
+                    } else {
+                        AudioAttributes.CONTENT_TYPE_MUSIC
+                    }
+
+                    track = AudioTrack.Builder()
+                        .setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(usage)
+                                .setContentType(contentType)
+                                .build()
+                        )
+                        .setAudioFormat(
+                            AudioFormat.Builder()
+                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                .setSampleRate(sampleRate)
+                                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                                .build()
+                        )
+                        .setBufferSizeInBytes(bufferSizeBytes)
+                        .setTransferMode(AudioTrack.MODE_STREAM)
                         .build()
-                )
-                .setBufferSizeInBytes(bufferSizeBytes)
-                .setTransferMode(AudioTrack.MODE_STREAM)
-                .build()
 
-            if (track.state != AudioTrack.STATE_INITIALIZED) {
-                throw IllegalStateException("AudioTrack failed to initialize")
-            }
+                    if (track.state != AudioTrack.STATE_INITIALIZED) {
+                        throw IllegalStateException("AudioTrack failed to initialize")
+                    }
 
-            track.play()
+                    track.play()
 
-            val pcmBuffer = ShortArray(chunkFrames * 2)
-            val totalSweepFrames = (sampleRate * AudioMath.SWEEP_DURATION_SECONDS).toLong()
-            var phase = 0.0
-            var sweepFrameIndex = 0L
-            var lastReportedHz = -1
+                    val pcmBuffer = ShortArray(chunkFrames * 2)
+                    val totalSweepFrames = (sampleRate * AudioMath.SWEEP_DURATION_SECONDS).toLong()
+                    var phase = 0.0
+                    var sweepFrameIndex = 0L
+                    var lastReportedHz = -1
 
-            while (isActive) {
-                val preset = activePreset.get()
-                val channel = activeChannel.get()
-                val fixedHz = preset.fixedFrequencyHz
+                    while (isActive && sessionCounter.get() == mySession) {
+                        val preset = activePreset.get()
+                        val channel = activeChannel.get()
+                        val fixedHz = preset.fixedFrequencyHz
 
-                val currentHz: Int
-                if (fixedHz != null) {
-                    phase = AudioMath.fillStereoSineBuffer(
-                        buffer = pcmBuffer,
-                        frameCount = chunkFrames,
-                        sampleRate = sampleRate,
-                        frequencyHz = fixedHz,
-                        phaseRad = phase,
-                        channel = channel
-                    )
-                    currentHz = fixedHz.roundToInt()
-                    sweepFrameIndex = 0L
-                } else {
-                    val (newPhase, sweepHz) = AudioMath.fillStereoSweepBuffer(
-                        buffer = pcmBuffer,
-                        frameCount = chunkFrames,
-                        sampleRate = sampleRate,
-                        startFrameIndex = sweepFrameIndex,
-                        totalSweepFrames = totalSweepFrames,
-                        phaseRad = phase,
-                        channel = channel
-                    )
-                    phase = newPhase
-                    sweepFrameIndex = (sweepFrameIndex + chunkFrames) % totalSweepFrames
-                    currentHz = sweepHz.roundToInt()
-                }
+                        val currentHz: Int
+                        if (fixedHz != null) {
+                            phase = AudioMath.fillStereoSineBuffer(
+                                buffer = pcmBuffer,
+                                frameCount = chunkFrames,
+                                sampleRate = sampleRate,
+                                frequencyHz = fixedHz,
+                                phaseRad = phase,
+                                channel = channel
+                            )
+                            currentHz = fixedHz.roundToInt()
+                            sweepFrameIndex = 0L
+                        } else {
+                            val (newPhase, sweepHz) = AudioMath.fillStereoSweepBuffer(
+                                buffer = pcmBuffer,
+                                frameCount = chunkFrames,
+                                sampleRate = sampleRate,
+                                startFrameIndex = sweepFrameIndex,
+                                totalSweepFrames = totalSweepFrames,
+                                phaseRad = phase,
+                                channel = channel
+                            )
+                            phase = newPhase
+                            sweepFrameIndex = (sweepFrameIndex + chunkFrames) % totalSweepFrames
+                            currentHz = sweepHz.roundToInt()
+                        }
 
-                if (currentHz != lastReportedHz) {
-                    lastReportedHz = currentHz
-                    onFrequencyUpdate(currentHz)
-                }
+                        if (currentHz != lastReportedHz) {
+                            lastReportedHz = currentHz
+                            onFrequencyUpdate(currentHz)
+                        }
 
-                val written = track.write(pcmBuffer, 0, pcmBuffer.size, AudioTrack.WRITE_BLOCKING)
-                if (written < 0) {
-                    break
-                }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } finally {
-            track?.let { instance ->
-                runCatching {
-                    if (instance.playState == AudioTrack.PLAYSTATE_PLAYING) {
-                        instance.pause()
-                        instance.flush()
-                        instance.stop()
+                        val written = track.write(pcmBuffer, 0, pcmBuffer.size, AudioTrack.WRITE_BLOCKING)
+                        if (written < 0) {
+                            if (isActive && sessionCounter.get() == mySession) {
+                                throw IllegalStateException("AudioTrack write failed ($written)")
+                            }
+                            break
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } finally {
+                    track?.let { instance ->
+                        runCatching {
+                            if (instance.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                                instance.pause()
+                                instance.flush()
+                                instance.stop()
+                            }
+                        }
+                        runCatching { instance.release() }
+                    }
+                    if (sessionCounter.get() == mySession) {
+                        restoreOutputRoute()
                     }
                 }
-                runCatching { instance.release() }
             }
-            restoreOutputRoute()
         }
     }
 

@@ -79,6 +79,7 @@ import com.jerryteam.jokerbox.core.ui.JokerBackButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -642,8 +643,10 @@ private fun MicTab() {
     var waveformBars by remember { mutableStateOf(List(60) { 0f }) }
 
     var activeJob by remember { mutableStateOf<Job?>(null) }
+    var micSessionId by remember { mutableStateOf(0L) }
 
     fun stopAllMicWork() {
+        micSessionId++
         activeJob?.cancel()
         activeJob = null
         isMonitoring = false
@@ -661,52 +664,75 @@ private fun MicTab() {
     }
 
     fun startMonitor() {
-        stopAllMicWork()
+        val previousJob = activeJob
+        val mySession = ++micSessionId
         recorderError = false
         isMonitoring = true
+        if (loopbackPhase == LoopbackPhase.RECORDING || loopbackPhase == LoopbackPhase.PLAYING) {
+            loopbackPhase = LoopbackPhase.IDLE
+            loopbackProgress = 0f
+        }
         activeJob = scope.launch {
+            previousJob?.cancelAndJoin()
+            if (micSessionId != mySession) return@launch
             try {
                 MicRecorderEngine.monitorMicrophone { reading ->
                     scope.launch(Dispatchers.Main) {
-                        pushMeterReading(reading.rmsDbfs, reading.peakDbfs, reading.normalizedLevel)
+                        if (micSessionId == mySession) {
+                            pushMeterReading(reading.rmsDbfs, reading.peakDbfs, reading.normalizedLevel)
+                        }
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                recorderError = true
+                if (micSessionId == mySession) {
+                    recorderError = true
+                }
             } finally {
-                isMonitoring = false
+                if (micSessionId == mySession) {
+                    isMonitoring = false
+                }
             }
         }
     }
 
     fun startLoopback() {
-        stopAllMicWork()
+        val previousJob = activeJob
+        val mySession = ++micSessionId
         recorderError = false
+        isMonitoring = false
         loopbackPhase = LoopbackPhase.RECORDING
         loopbackProgress = 0f
         activeJob = scope.launch {
+            previousJob?.cancelAndJoin()
+            if (micSessionId != mySession) return@launch
             try {
                 MicRecorderEngine.runThreeSecondLoopback(
                     onProgress = { phase, progress ->
                         scope.launch(Dispatchers.Main) {
-                            loopbackPhase = phase
-                            loopbackProgress = progress
+                            if (micSessionId == mySession) {
+                                loopbackPhase = phase
+                                loopbackProgress = progress
+                            }
                         }
                     },
                     onReading = { reading ->
                         scope.launch(Dispatchers.Main) {
-                            pushMeterReading(reading.rmsDbfs, reading.peakDbfs, reading.normalizedLevel)
+                            if (micSessionId == mySession) {
+                                pushMeterReading(reading.rmsDbfs, reading.peakDbfs, reading.normalizedLevel)
+                            }
                         }
                     }
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                recorderError = true
-                loopbackPhase = LoopbackPhase.IDLE
-                loopbackProgress = 0f
+                if (micSessionId == mySession) {
+                    recorderError = true
+                    loopbackPhase = LoopbackPhase.IDLE
+                    loopbackProgress = 0f
+                }
             }
         }
     }

@@ -8,6 +8,7 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlin.math.max
@@ -86,6 +87,9 @@ object MicRecorderEngine {
                         )
                     )
                 } else if (readCount < 0) {
+                    if (isActive) {
+                        throw IllegalStateException("AudioRecord read failed ($readCount)")
+                    }
                     break
                 }
             }
@@ -173,6 +177,9 @@ object MicRecorderEngine {
                         (capturedCount.toFloat() / totalSamples.toFloat()).coerceIn(0f, 1f)
                     )
                 } else if (readCount < 0) {
+                    if (isActive) {
+                        throw IllegalStateException("AudioRecord read failed ($readCount)")
+                    }
                     break
                 }
             }
@@ -206,6 +213,7 @@ object MicRecorderEngine {
 
         val playBufBytes = max(minPlayBuf * 2, chunkSamples * 2)
         var track: AudioTrack? = null
+        var completedNormally = false
         try {
             onProgress(LoopbackPhase.PLAYING, 0f)
             track = AudioTrack.Builder()
@@ -236,7 +244,12 @@ object MicRecorderEngine {
             while (isActive && offset < capturedCount) {
                 val count = min(chunkSamples, capturedCount - offset)
                 val written = track.write(captured, offset, count, AudioTrack.WRITE_BLOCKING)
-                if (written <= 0) break
+                if (written <= 0) {
+                    if (isActive) {
+                        throw IllegalStateException("AudioTrack write failed ($written)")
+                    }
+                    break
+                }
                 offset += written
                 onProgress(
                     LoopbackPhase.PLAYING,
@@ -244,18 +257,31 @@ object MicRecorderEngine {
                 )
             }
 
-            if (isActive) {
-                onProgress(LoopbackPhase.COMPLETED, 1f)
+            if (isActive && offset >= capturedCount) {
+                // Allow AudioFlinger's buffered tail (~150-300ms) to finish draining before release
+                runCatching { track.stop() }
+                val drainDeadlineMs = System.currentTimeMillis() + 600L
+                while (isActive && System.currentTimeMillis() < drainDeadlineMs) {
+                    val head = runCatching { track.playbackHeadPosition }.getOrDefault(capturedCount)
+                    if (head >= capturedCount) break
+                    delay(25L)
+                }
+                completedNormally = true
+                if (isActive) {
+                    onProgress(LoopbackPhase.COMPLETED, 1f)
+                }
             }
         } catch (e: CancellationException) {
             throw e
         } finally {
             track?.let { instance ->
-                runCatching {
-                    if (instance.playState == AudioTrack.PLAYSTATE_PLAYING) {
-                        instance.pause()
-                        instance.flush()
-                        instance.stop()
+                if (!completedNormally) {
+                    runCatching {
+                        if (instance.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                            instance.pause()
+                            instance.flush()
+                            instance.stop()
+                        }
                     }
                 }
                 runCatching { instance.release() }
