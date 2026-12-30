@@ -3,6 +3,7 @@ package com.jerryteam.audiotest.engine
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
@@ -31,6 +32,25 @@ class SpeakerToneEngine(context: Context) {
     private var savedMode: Int? = null
     private var savedSpeakerphoneOn: Boolean? = null
     private var routingModified = false
+    private var activeFocusRequest: AudioFocusRequest? = null
+    private var legacyFocusListener: AudioManager.OnAudioFocusChangeListener? = null
+
+    fun hasEarpiece(): Boolean {
+        val manager = audioManager ?: return false
+        return runCatching {
+            val outputDevices = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            if (outputDevices.any { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }) {
+                return@runCatching true
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                manager.availableCommunicationDevices.any {
+                    it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+                }
+            } else {
+                false
+            }
+        }.getOrDefault(false)
+    }
 
     fun updateChannel(channel: AudioChannel) {
         activeChannel.set(channel)
@@ -69,8 +89,6 @@ class SpeakerToneEngine(context: Context) {
 
                 var track: AudioTrack? = null
                 try {
-                    applyOutputRoute(route)
-
                     val usage = if (route == OutputRoute.EARPIECE) {
                         AudioAttributes.USAGE_VOICE_COMMUNICATION
                     } else {
@@ -81,14 +99,16 @@ class SpeakerToneEngine(context: Context) {
                     } else {
                         AudioAttributes.CONTENT_TYPE_MUSIC
                     }
+                    val audioAttributes = AudioAttributes.Builder()
+                        .setUsage(usage)
+                        .setContentType(contentType)
+                        .build()
+
+                    requestTransientAudioFocus(audioAttributes)
+                    applyOutputRoute(route)
 
                     track = AudioTrack.Builder()
-                        .setAudioAttributes(
-                            AudioAttributes.Builder()
-                                .setUsage(usage)
-                                .setContentType(contentType)
-                                .build()
-                        )
+                        .setAudioAttributes(audioAttributes)
                         .setAudioFormat(
                             AudioFormat.Builder()
                                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -172,8 +192,54 @@ class SpeakerToneEngine(context: Context) {
                     }
                     if (sessionCounter.get() == mySession) {
                         restoreOutputRoute()
+                        abandonTransientAudioFocus()
                     }
                 }
+            }
+        }
+    }
+
+    @Synchronized
+    private fun requestTransientAudioFocus(attributes: AudioAttributes) {
+        val manager = audioManager ?: return
+        abandonTransientAudioFocus()
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(attributes)
+                    .setOnAudioFocusChangeListener { }
+                    .build()
+                if (manager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                    activeFocusRequest = request
+                }
+            } else {
+                val listener = AudioManager.OnAudioFocusChangeListener { }
+                @Suppress("DEPRECATION")
+                val granted = manager.requestAudioFocus(
+                    listener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+                ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+                if (granted) {
+                    legacyFocusListener = listener
+                }
+            }
+        }
+    }
+
+    @Synchronized
+    private fun abandonTransientAudioFocus() {
+        val manager = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                activeFocusRequest?.let { manager.abandonAudioFocusRequest(it) }
+                activeFocusRequest = null
+            } else {
+                legacyFocusListener?.let {
+                    @Suppress("DEPRECATION")
+                    manager.abandonAudioFocus(it)
+                }
+                legacyFocusListener = null
             }
         }
     }

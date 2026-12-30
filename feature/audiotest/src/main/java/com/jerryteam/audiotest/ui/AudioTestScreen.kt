@@ -377,10 +377,18 @@ private fun SpeakerTab() {
                         }
                     }
                     if (route == OutputRoute.EARPIECE) {
+                        val earpieceAvailable = remember(toneEngine) { toneEngine.hasEarpiece() }
                         Text(
-                            text = stringResource(R.string.audiotest_route_earpiece_hint),
+                            text = stringResource(
+                                if (earpieceAvailable) R.string.audiotest_route_earpiece_hint
+                                else R.string.audiotest_route_earpiece_unavailable
+                            ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (earpieceAvailable) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            }
                         )
                     }
                 }
@@ -431,9 +439,15 @@ private fun SpeakerTab() {
 private fun HapticsTab() {
     val context = LocalContext.current
     val view = LocalView.current
-    val composeHaptic = LocalHapticFeedback.current
     val controller = remember(context) { HapticsController(context) }
     val caps = controller.capabilities
+    val feedbackDisabledMsg = stringResource(R.string.audiotest_haptics_feedback_disabled)
+
+    fun notifyIfHapticDisabled(triggered: Boolean) {
+        if (!triggered) {
+            android.widget.Toast.makeText(context, feedbackDisabledMsg, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
 
     DisposableEffect(controller) {
         onDispose {
@@ -599,19 +613,18 @@ private fun HapticsTab() {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(onClick = { HapticsController.performClockTick(view) }) {
+                        OutlinedButton(onClick = { notifyIfHapticDisabled(HapticsController.performClockTick(view)) }) {
                             Text(stringResource(R.string.audiotest_haptics_clock_tick))
                         }
-                        OutlinedButton(onClick = { HapticsController.performConfirm(view) }) {
+                        OutlinedButton(onClick = { notifyIfHapticDisabled(HapticsController.performConfirm(view)) }) {
                             Text(stringResource(R.string.audiotest_haptics_confirm))
                         }
-                        OutlinedButton(onClick = { HapticsController.performReject(view) }) {
+                        OutlinedButton(onClick = { notifyIfHapticDisabled(HapticsController.performReject(view)) }) {
                             Text(stringResource(R.string.audiotest_haptics_reject))
                         }
                         OutlinedButton(
                             onClick = {
-                                HapticsController.performLongPress(view)
-                                composeHaptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                notifyIfHapticDisabled(HapticsController.performLongPress(view))
                             }
                         ) {
                             Text(stringResource(R.string.audiotest_haptics_long_press))

@@ -19,6 +19,8 @@
     <string name="audiotest_route_speaker">扬声器</string>
     <string name="audiotest_route_earpiece">听筒</string>
     <string name="audiotest_route_earpiece_hint">使用通话路由输出至听筒；停止或离开页面时会自动恢复系统音频路由。</string>
+    <string name="audiotest_route_earpiece_unavailable">未检测到内置听筒（如平板设备），测试音可能会回退至扬声器播放。</string>
+    <string name="audiotest_haptics_feedback_disabled">系统触感反馈可能已在设备设置中关闭。</string>
     <string name="audiotest_speaker_freq_label">频率预设</string>
     <string name="audiotest_freq_250">250 Hz</string>
     <string name="audiotest_freq_440">440 Hz</string>

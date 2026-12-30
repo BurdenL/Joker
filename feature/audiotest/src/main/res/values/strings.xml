@@ -19,6 +19,8 @@
     <string name="audiotest_route_speaker">Speaker</string>
     <string name="audiotest_route_earpiece">Earpiece</string>
     <string name="audiotest_route_earpiece_hint">Uses voice communication routing; automatically restored when stopped or leaving this screen.</string>
+    <string name="audiotest_route_earpiece_unavailable">No built-in earpiece detected on this device; audio may play through the speaker instead.</string>
+    <string name="audiotest_haptics_feedback_disabled">System touch/haptic feedback may be disabled in device settings.</string>
     <string name="audiotest_speaker_freq_label">Frequency Preset</string>
     <string name="audiotest_freq_250">250 Hz</string>
     <string name="audiotest_freq_440">440 Hz</string>

@@ -128,30 +128,30 @@ class HapticsController(context: Context) {
             )
         }
 
-        fun performClockTick(view: View) {
-            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        fun performClockTick(view: View): Boolean {
+            return view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
 
-        fun performLongPress(view: View) {
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        fun performLongPress(view: View): Boolean {
+            return view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
 
-        fun performConfirm(view: View) {
+        fun performConfirm(view: View): Boolean {
             val constant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 HapticFeedbackConstants.CONFIRM
             } else {
                 HapticFeedbackConstants.VIRTUAL_KEY
             }
-            view.performHapticFeedback(constant)
+            return view.performHapticFeedback(constant)
         }
 
-        fun performReject(view: View) {
+        fun performReject(view: View): Boolean {
             val constant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 HapticFeedbackConstants.REJECT
             } else {
                 HapticFeedbackConstants.LONG_PRESS
             }
-            view.performHapticFeedback(constant)
+            return view.performHapticFeedback(constant)
         }
     }
 }
