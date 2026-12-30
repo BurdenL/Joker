@@ -25,6 +25,7 @@
     <string name="testdata_action_regenerate_all">Regenerate All</string>
     <string name="testdata_action_copy">Copy</string>
     <string name="testdata_copied">Copied to clipboard</string>
+    <string name="testdata_copy_failed">Copy failed: text is too large for clipboard</string>
 
     <string name="testdata_edge_multiscript_title">Multi-Script &amp; RTL</string>
     <string name="testdata_edge_multiscript_desc">Arabic, Hebrew, CJK, Greek, Cyrillic &amp; bidi markers</string>

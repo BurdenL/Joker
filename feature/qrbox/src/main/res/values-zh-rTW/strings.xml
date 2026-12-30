@@ -63,6 +63,7 @@
     <string name="qrbox_share_failed">無法分享 QR 碼圖片</string>
     <string name="qrbox_uri_open_failed">找不到可開啟此 URI 的應用程式</string>
     <string name="qrbox_copied">已複製到剪貼簿</string>
+    <string name="qrbox_copy_failed">複製失敗：內容過大，超出剪貼簿限制</string>
     <string name="qrbox_clipboard_empty">剪貼簿為空</string>
     <string name="qrbox_saved_to_history">已儲存至歷史紀錄</string>
     <string name="qrbox_reloaded_from_history">已載入至產生頁</string>

@@ -25,6 +25,7 @@
     <string name="testdata_action_regenerate_all">全部重新整理</string>
     <string name="testdata_action_copy">複製</string>
     <string name="testdata_copied">已複製到剪貼簿</string>
+    <string name="testdata_copy_failed">複製失敗：文字過大，超出剪貼簿限制</string>
 
     <string name="testdata_edge_multiscript_title">多語系與 RTL 混排</string>
     <string name="testdata_edge_multiscript_desc">阿拉伯文、希伯來文、中日韓、希臘文、西里爾與雙向控制字元</string>

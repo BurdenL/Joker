@@ -529,7 +529,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
 
                             OutlinedTextField(
                                 value = expectedHash,
-                                onValueChange = { expectedHash = it },
+                                onValueChange = { expectedHash = it.take(512) },
                                 modifier = Modifier.fillMaxWidth(),
                                 label = { Text(stringResource(R.string.filehash_verify_label)) },
                                 placeholder = { Text(stringResource(R.string.filehash_verify_hint)) },
@@ -574,7 +574,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
 
                                 OutlinedButton(
                                     onClick = {
-                                        readFromClipboard(context)?.let { expectedHash = it.trim() }
+                                        readFromClipboard(context)?.let { expectedHash = it.trim().take(512) }
                                     }
                                 ) {
                                     Text(stringResource(R.string.filehash_action_paste))
@@ -977,12 +977,14 @@ private fun monoTextStyle(): TextStyle {
 
 private fun readFromClipboard(context: Context): String? {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
-    val clip = runCatching { clipboard.primaryClip }.getOrNull()
-    val pasted = if (clip != null && clip.itemCount > 0) {
-        clip.getItemAt(0).coerceToText(context)?.toString()
-    } else {
-        null
-    }
+    val pasted = runCatching {
+        val clip = clipboard.primaryClip ?: return@runCatching null
+        if (clip.itemCount > 0) {
+            clip.getItemAt(0).coerceToText(context)?.toString()
+        } else {
+            null
+        }
+    }.getOrNull()
     if (pasted.isNullOrEmpty()) {
         Toast.makeText(
             context,

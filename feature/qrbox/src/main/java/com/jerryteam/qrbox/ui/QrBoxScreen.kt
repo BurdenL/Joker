@@ -119,7 +119,7 @@ fun QrBoxScreen(onBack: (() -> Unit)? = null) {
 
     // Shared Generate state so History can reload directly into Generate tab
     var templateOrdinal by rememberSaveable { mutableIntStateOf(QrTemplateMode.TEXT.ordinal) }
-    var textPayload by rememberSaveable { mutableStateOf("https://github.com/jerryteam") }
+    var textPayload by remember { mutableStateOf("https://github.com/jerryteam") }
 
     var wifiSsid by rememberSaveable { mutableStateOf("") }
     var wifiPassword by rememberSaveable { mutableStateOf("") }
@@ -130,7 +130,7 @@ fun QrBoxScreen(onBack: (() -> Unit)? = null) {
     var contactPhone by rememberSaveable { mutableStateOf("") }
     var contactEmail by rememberSaveable { mutableStateOf("") }
 
-    var deepLinkUri by rememberSaveable { mutableStateOf("") }
+    var deepLinkUri by remember { mutableStateOf("") }
 
     var eccOrdinal by rememberSaveable { mutableIntStateOf(QrEccLevel.M.ordinal) }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -784,7 +784,7 @@ private fun ParseTab() {
     val clipboardEmptyMsg = stringResource(R.string.qrbox_clipboard_empty)
     val uriFailedMsg = stringResource(R.string.qrbox_uri_open_failed)
 
-    var rawInput by rememberSaveable { mutableStateOf("") }
+    var rawInput by remember { mutableStateOf("") }
     val parsed = remember(rawInput) {
         if (rawInput.isBlank()) null else QrPayloadCodec.parsePayload(rawInput)
     }
@@ -1280,15 +1280,23 @@ private fun HistoryTab(
 
 private fun copyText(context: Context, label: String, text: String, toastMessage: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    val ok = runCatching {
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    }.isSuccess
+    if (ok) {
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    } else {
+        Toast.makeText(context, context.getString(R.string.qrbox_copy_failed), Toast.LENGTH_SHORT).show()
+    }
 }
 
 private fun readFromClipboard(context: Context): String? {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
-    val clip = clipboard.primaryClip ?: return null
-    if (clip.itemCount <= 0) return null
-    return clip.getItemAt(0).coerceToText(context)?.toString()
+    return runCatching {
+        val clip = clipboard.primaryClip ?: return@runCatching null
+        if (clip.itemCount <= 0) return@runCatching null
+        clip.getItemAt(0).coerceToText(context)?.toString()
+    }.getOrNull()
 }
 
 private fun openUriSafely(context: Context, uriString: String, failedMessage: String) {

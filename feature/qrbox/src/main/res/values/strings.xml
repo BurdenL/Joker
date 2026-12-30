@@ -63,6 +63,7 @@
     <string name="qrbox_share_failed">Unable to share QR PNG</string>
     <string name="qrbox_uri_open_failed">No app found to open this URI</string>
     <string name="qrbox_copied">Copied to clipboard</string>
+    <string name="qrbox_copy_failed">Copy failed: content is too large for clipboard</string>
     <string name="qrbox_clipboard_empty">Clipboard is empty</string>
     <string name="qrbox_saved_to_history">Saved to history</string>
     <string name="qrbox_reloaded_from_history">Loaded into Generate tab</string>

@@ -63,6 +63,7 @@
     <string name="qrbox_share_failed">无法分享二维码图片</string>
     <string name="qrbox_uri_open_failed">未找到可处理该 URI 的应用</string>
     <string name="qrbox_copied">已复制到剪贴板</string>
+    <string name="qrbox_copy_failed">复制失败：内容过大，超出剪贴板限制</string>
     <string name="qrbox_clipboard_empty">剪贴板为空</string>
     <string name="qrbox_saved_to_history">已保存到历史记录</string>
     <string name="qrbox_reloaded_from_history">已载入到生成页</string>

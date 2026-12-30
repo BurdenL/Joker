@@ -25,6 +25,7 @@
     <string name="testdata_action_regenerate_all">全部刷新</string>
     <string name="testdata_action_copy">复制</string>
     <string name="testdata_copied">已复制到剪贴板</string>
+    <string name="testdata_copy_failed">复制失败：文本过大，超出剪贴板限制</string>
 
     <string name="testdata_edge_multiscript_title">多语种与 RTL 混排</string>
     <string name="testdata_edge_multiscript_desc">阿拉伯语、希伯来语、中日韩、希腊语、西里尔与双向控制符</string>

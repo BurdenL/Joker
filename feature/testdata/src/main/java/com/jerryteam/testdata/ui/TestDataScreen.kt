@@ -796,7 +796,7 @@ private fun AddSnippetDialog(
     onSave: (title: String, value: String, category: String) -> Unit
 ) {
     var title by rememberSaveable { mutableStateOf("") }
-    var value by rememberSaveable { mutableStateOf("") }
+    var value by remember { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
     var showError by rememberSaveable { mutableStateOf(false) }
 
@@ -808,7 +808,7 @@ private fun AddSnippetDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = {
-                        title = it
+                        title = it.take(200)
                         showError = false
                     },
                     label = { Text(stringResource(R.string.testdata_dialog_field_title)) },
@@ -818,7 +818,7 @@ private fun AddSnippetDialog(
                 OutlinedTextField(
                     value = value,
                     onValueChange = {
-                        value = it
+                        value = it.take(16_384)
                         showError = false
                     },
                     label = { Text(stringResource(R.string.testdata_dialog_field_value)) },
@@ -828,7 +828,7 @@ private fun AddSnippetDialog(
                 )
                 OutlinedTextField(
                     value = category,
-                    onValueChange = { category = it },
+                    onValueChange = { category = it.take(64) },
                     label = { Text(stringResource(R.string.testdata_dialog_field_category)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -901,6 +901,12 @@ private fun edgeCaseDescRes(kind: EdgeCaseKind): Int = when (kind) {
 
 private fun copyText(context: Context, label: String, text: String, toastMessage: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    val ok = runCatching {
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    }.isSuccess
+    if (ok) {
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    } else {
+        Toast.makeText(context, context.getString(R.string.testdata_copy_failed), Toast.LENGTH_SHORT).show()
+    }
 }
