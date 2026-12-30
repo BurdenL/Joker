@@ -48,6 +48,8 @@
     <string name="filehash_apk_title">Uninstalled APK Analyzer</string>
     <string name="filehash_apk_loading">Inspecting APK package…</string>
     <string name="filehash_apk_parse_error">Unable to parse APK metadata (invalid or corrupted archive)</string>
+    <string name="filehash_apk_io_error">Unable to read APK for inspection: %1$s</string>
+    <string name="filehash_picker_unavailable">No system file picker app is available on this device</string>
     <string name="filehash_apk_app_label">App Name</string>
     <string name="filehash_apk_package_name">Package Name</string>
     <string name="filehash_apk_version">Version</string>

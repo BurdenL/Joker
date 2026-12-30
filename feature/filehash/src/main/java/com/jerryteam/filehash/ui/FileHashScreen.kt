@@ -107,6 +107,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
     var isInspectingApk by remember { mutableStateOf(false) }
     var apkInfo by remember { mutableStateOf<UninstalledApkInfo?>(null) }
     var apkParseFailed by remember { mutableStateOf(false) }
+    var apkErrorMessage by remember { mutableStateOf<String?>(null) }
     var permissionsExpanded by remember { mutableStateOf(false) }
 
     var isLoadingPreview by remember { mutableStateOf(false) }
@@ -136,6 +137,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
         isInspectingApk = false
         apkInfo = null
         apkParseFailed = false
+        apkErrorMessage = null
         permissionsExpanded = false
         isLoadingPreview = false
         preview = null
@@ -155,6 +157,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
         isInspectingApk = false
         apkInfo = null
         apkParseFailed = false
+        apkErrorMessage = null
         permissionsExpanded = false
         isLoadingPreview = true
         preview = null
@@ -231,12 +234,14 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                         if (analysisToken == token) {
                             apkInfo = parsed
                             apkParseFailed = parsed == null
+                            apkErrorMessage = null
                         }
                     } catch (ce: CancellationException) {
                         throw ce
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
                         if (analysisToken == token) {
                             apkParseFailed = true
+                            apkErrorMessage = e.message ?: e.javaClass.simpleName
                         }
                     } finally {
                         if (analysisToken == token) {
@@ -262,6 +267,18 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
         }
     }
 
+    fun launchFilePicker() {
+        runCatching {
+            openDocumentLauncher.launch(arrayOf("*/*"))
+        }.onFailure {
+            Toast.makeText(
+                context,
+                context.getString(R.string.filehash_picker_unavailable),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -284,7 +301,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                 actions = {
                     if (fileMeta != null) {
                         TextButton(
-                            onClick = { openDocumentLauncher.launch(arrayOf("*/*")) }
+                            onClick = { launchFilePicker() }
                         ) {
                             Text(stringResource(R.string.filehash_action_pick_another))
                         }
@@ -321,7 +338,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Button(
-                                onClick = { openDocumentLauncher.launch(arrayOf("*/*")) }
+                                onClick = { launchFilePicker() }
                             ) {
                                 Text(stringResource(R.string.filehash_action_pick_file))
                             }
@@ -591,6 +608,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
                     UninstalledApkCard(
                         isLoading = isInspectingApk,
                         parseFailed = apkParseFailed,
+                        errorMessage = apkErrorMessage,
                         apkInfo = apkInfo,
                         permissionsExpanded = permissionsExpanded,
                         onTogglePermissions = { permissionsExpanded = !permissionsExpanded },
@@ -742,6 +760,7 @@ fun FileHashScreen(onBack: (() -> Unit)? = null) {
 private fun UninstalledApkCard(
     isLoading: Boolean,
     parseFailed: Boolean,
+    errorMessage: String?,
     apkInfo: UninstalledApkInfo?,
     permissionsExpanded: Boolean,
     onTogglePermissions: () -> Unit,
@@ -781,7 +800,11 @@ private fun UninstalledApkCard(
 
                 parseFailed || apkInfo == null -> {
                     Text(
-                        text = stringResource(R.string.filehash_apk_parse_error),
+                        text = if (errorMessage != null) {
+                            stringResource(R.string.filehash_apk_io_error, errorMessage)
+                        } else {
+                            stringResource(R.string.filehash_apk_parse_error)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error
                     )

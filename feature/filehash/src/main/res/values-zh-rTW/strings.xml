@@ -48,6 +48,8 @@
     <string name="filehash_apk_title">未安裝 APK 解析</string>
     <string name="filehash_apk_loading">正在解析 APK 資訊…</string>
     <string name="filehash_apk_parse_error">無法解析 APK 資訊（檔案無效或已毀損）</string>
+    <string name="filehash_apk_io_error">讀取或暫存 APK 失敗（請檢查儲存空間）：%1$s</string>
+    <string name="filehash_picker_unavailable">目前裝置找不到可用的系統檔案選擇器</string>
     <string name="filehash_apk_app_label">應用程式名稱</string>
     <string name="filehash_apk_package_name">套件名稱</string>
     <string name="filehash_apk_version">版本</string>

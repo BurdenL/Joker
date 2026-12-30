@@ -189,6 +189,7 @@ object FileHashRepository {
 
     suspend fun inspectUninstalledApk(context: Context, uri: Uri): UninstalledApkInfo? =
         withContext(Dispatchers.IO) {
+            sweepStaleApkTempFiles(context)
             val tempFile = File.createTempFile("filehash_apk_", ".apk", context.cacheDir)
             try {
                 val inputStream = context.contentResolver.openInputStream(uri)
@@ -260,6 +261,16 @@ object FileHashRepository {
                 runCatching { tempFile.delete() }
             }
         }
+
+    private fun sweepStaleApkTempFiles(context: Context) {
+        runCatching {
+            context.cacheDir.listFiles { file ->
+                file.isFile && file.name.startsWith("filehash_apk_") && file.name.endsWith(".apk")
+            }?.forEach { stale ->
+                runCatching { stale.delete() }
+            }
+        }
+    }
 
     private fun extractArchiveSignatures(
         pm: PackageManager,
