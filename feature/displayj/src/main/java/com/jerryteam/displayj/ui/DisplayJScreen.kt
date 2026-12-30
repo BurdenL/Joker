@@ -52,6 +52,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,7 +67,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -132,6 +141,32 @@ fun LabelScreen(modifier: Modifier = Modifier) {
     var includeQrCode by rememberSaveable { mutableStateOf(initial.includeQrCode) }
     var adbReceiverEnabled by remember { mutableStateOf(LabelStore.isAdbReceiverEnabled(context)) }
     var notifAllowed by remember { mutableStateOf(LabelNotifier.hasNotificationPermission(context)) }
+    var lastSyncedStored by remember { mutableStateOf(LabelStore.loadConfig(context)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                notifAllowed = LabelNotifier.hasNotificationPermission(context)
+                adbReceiverEnabled = LabelStore.isAdbReceiverEnabled(context)
+                val stored = LabelStore.loadConfig(context)
+                if (stored != lastSyncedStored) {
+                    lastSyncedStored = stored
+                    val target = stored ?: LabelConfig()
+                    title = target.title
+                    body = target.body
+                    colorKey = target.color.storageValue
+                    positionKey = target.position.storageValue
+                    targetKey = target.wallpaperTarget.storageValue
+                    applyWallpaper = target.applyWallpaper
+                    showNotification = target.showNotification
+                    includeQrCode = target.includeQrCode
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     var pendingApply by remember { mutableStateOf<LabelConfig?>(null) }
     var isFetchingGaid by remember { mutableStateOf(false) }
@@ -155,6 +190,7 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             try {
                 when (val result = LabelApplier.applyAsync(context, config)) {
                     is LabelApplier.ApplyResult.Success -> {
+                        lastSyncedStored = LabelStore.loadConfig(context)
                         notifAllowed = LabelNotifier.hasNotificationPermission(context)
                         val msg = when {
                             result.wallpaperError != null && result.notificationShown ->
@@ -207,8 +243,10 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Live WYSIWYG Wallpaper Preview
-        WallpaperPreviewCard(config = currentConfig)
+        // Live WYSIWYG Wallpaper Preview (only shown when Wallpaper delivery is enabled)
+        if (applyWallpaper) {
+            WallpaperPreviewCard(config = currentConfig)
+        }
 
         // Section 1: Structured Content + Quick-Fill Chips
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
@@ -230,6 +268,9 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                     onValueChange = { title = it.take(LabelConfig.MAX_TITLE_LENGTH) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.displayj_headline_hint)) },
+                    supportingText = {
+                        Text("${title.length}/${LabelConfig.MAX_TITLE_LENGTH}")
+                    },
                     singleLine = true,
                     trailingIcon = if (title.isNotEmpty()) {
                         { JokerClearButton(onClick = { title = "" }) }
@@ -243,6 +284,15 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                     onValueChange = { body = it.take(LabelConfig.MAX_BODY_LENGTH) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.displayj_details_hint)) },
+                    supportingText = {
+                        val qrByteSuffix = if (includeQrCode) {
+                            val bytes = currentConfig.sanitized().fullText().toByteArray(Charsets.UTF_8).size
+                            " · QR $bytes/${QrCodeGenerator.MAX_QR_PAYLOAD_BYTES} B"
+                        } else {
+                            ""
+                        }
+                        Text("${body.length}/${LabelConfig.MAX_BODY_LENGTH}$qrByteSuffix")
+                    },
                     minLines = 3,
                     maxLines = 6,
                     trailingIcon = if (body.isNotEmpty()) {
@@ -367,36 +417,44 @@ fun LabelScreen(modifier: Modifier = Modifier) {
                         text = stringResource(R.string.displayj_color_label),
                         style = MaterialTheme.typography.labelLarge
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         LabelColor.entries.forEach { swatch ->
                             val selected = currentConfig.color == swatch
                             Box(
                                 modifier = Modifier
-                                    .size(34.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(Color(swatch.argbHex))
-                                    .border(
-                                        width = if (selected) 3.dp else 1.dp,
-                                        color = if (selected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant
-                                        },
-                                        shape = CircleShape
-                                    )
+                                    .semantics { contentDescription = swatch.storageValue }
                                     .clickable { colorKey = swatch.storageValue },
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (selected) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(10.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White)
-                                    )
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(swatch.argbHex))
+                                        .border(
+                                            width = if (selected) 3.dp else 1.dp,
+                                            color = if (selected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.outlineVariant
+                                            },
+                                            shape = CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (selected) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(10.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.White)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -622,8 +680,16 @@ fun LabelScreen(modifier: Modifier = Modifier) {
             onClick = {
                 LabelNotifier.cancel(context)
                 LabelStore.clear(context)
-                title = ""
-                body = ""
+                lastSyncedStored = null
+                val defaults = LabelConfig()
+                title = defaults.title
+                body = defaults.body
+                colorKey = defaults.color.storageValue
+                positionKey = defaults.position.storageValue
+                targetKey = defaults.wallpaperTarget.storageValue
+                applyWallpaper = defaults.applyWallpaper
+                showNotification = defaults.showNotification
+                includeQrCode = defaults.includeQrCode
                 Toast.makeText(
                     context,
                     context.getString(R.string.displayj_clear_success),
@@ -760,53 +826,58 @@ private fun WallpaperPreviewCard(config: LabelConfig) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
-            Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = Color(config.color.argbHex),
-                border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier
-                    .width(168.dp)
-                    .height(276.dp)
+            val currentDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = currentDensity.density, fontScale = 1f)
             ) {
-                Column(
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = Color(config.color.argbHex),
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 14.dp, vertical = 22.dp),
-                    verticalArrangement = verticalArrangement,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .width(168.dp)
+                        .height(276.dp)
                 ) {
-                    if (previewTitle.isNotEmpty()) {
-                        Text(
-                            text = previewTitle,
-                            color = Color.White,
-                            fontSize = 19.sp,
-                            lineHeight = 23.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (previewTitle.isNotEmpty() && previewBody.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                    }
-                    if (previewBody.isNotEmpty()) {
-                        Text(
-                            text = previewBody,
-                            color = Color.White.copy(alpha = 0.9f),
-                            fontSize = 10.sp,
-                            lineHeight = 13.sp,
-                            textAlign = TextAlign.Center,
-                            maxLines = 6,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (qrMatrix != null) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        QrPreviewBox(
-                            matrix = qrMatrix,
-                            modifier = Modifier.size(66.dp)
-                        )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 14.dp, vertical = 22.dp),
+                        verticalArrangement = verticalArrangement,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (previewTitle.isNotEmpty()) {
+                            Text(
+                                text = previewTitle,
+                                color = Color.White,
+                                fontSize = 19.sp,
+                                lineHeight = 23.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (previewTitle.isNotEmpty() && previewBody.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                        }
+                        if (previewBody.isNotEmpty()) {
+                            Text(
+                                text = previewBody,
+                                color = Color.White.copy(alpha = 0.9f),
+                                fontSize = 10.sp,
+                                lineHeight = 13.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 6,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (qrMatrix != null) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            QrPreviewBox(
+                                matrix = qrMatrix,
+                                modifier = Modifier.size(66.dp)
+                            )
+                        }
                     }
                 }
             }
