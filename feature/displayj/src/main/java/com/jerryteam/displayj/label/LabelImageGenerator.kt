@@ -12,6 +12,7 @@ import android.hardware.display.DisplayManager
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.TextUtils
 import android.view.Display
 
 /**
@@ -73,7 +74,13 @@ object LabelImageGenerator {
             return tH + titleBodyGap + bH + qrTopGap + qrCardSize
         }
 
-        while (totalBlockHeight() > maxContentHeight && (titleSize > minTextSize || bodySize > minTextSize)) {
+        var iterations = 0
+        while (
+            totalBlockHeight() > maxContentHeight &&
+            shouldContinueShrinking(hasTitle, titleSize, hasBody, bodySize, minTextSize) &&
+            iterations < 64
+        ) {
+            iterations++
             if (hasTitle && titleSize > minTextSize) {
                 titleSize = (titleSize * TEXT_SIZE_STEP_RATIO).coerceAtLeast(minTextSize)
                 titleLayout = buildStaticLayout(clean.title, titlePaint, layoutWidth, titleSize)
@@ -81,6 +88,25 @@ object LabelImageGenerator {
             if (hasBody && bodySize > minTextSize) {
                 bodySize = (bodySize * TEXT_SIZE_STEP_RATIO).coerceAtLeast(minTextSize)
                 bodyLayout = buildStaticLayout(clean.body, bodyPaint, layoutWidth, bodySize)
+            }
+        }
+
+        // If still taller than maxContentHeight at minTextSize, ellipsize lines so QR & text stay on screen
+        if (totalBlockHeight() > maxContentHeight) {
+            val reserved = qrTopGap + qrCardSize + titleBodyGap
+            if (hasBody && bodyLayout != null) {
+                val availBody = (maxContentHeight - reserved - (titleLayout?.height?.toFloat() ?: 0f))
+                    .coerceAtLeast(bodySize * 1.4f)
+                val lineHeight = (bodyLayout.height.toFloat() / bodyLayout.lineCount.coerceAtLeast(1))
+                    .coerceAtLeast(1f)
+                val maxLines = (availBody / lineHeight).toInt().coerceAtLeast(1)
+                bodyLayout = buildStaticLayout(clean.body, bodyPaint, layoutWidth, bodySize, maxLines)
+            } else if (hasTitle && titleLayout != null) {
+                val availTitle = (maxContentHeight - reserved).coerceAtLeast(titleSize * 1.4f)
+                val lineHeight = (titleLayout.height.toFloat() / titleLayout.lineCount.coerceAtLeast(1))
+                    .coerceAtLeast(1f)
+                val maxLines = (availTitle / lineHeight).toInt().coerceAtLeast(1)
+                titleLayout = buildStaticLayout(clean.title, titlePaint, layoutWidth, titleSize, maxLines)
             }
         }
 
@@ -161,17 +187,32 @@ object LabelImageGenerator {
         }
     }
 
+    internal fun shouldContinueShrinking(
+        hasTitle: Boolean,
+        titleSize: Float,
+        hasBody: Boolean,
+        bodySize: Float,
+        minTextSize: Float
+    ): Boolean = (hasTitle && titleSize > minTextSize) || (hasBody && bodySize > minTextSize)
+
     private fun buildStaticLayout(
         text: String,
         paint: TextPaint,
         width: Int,
-        textSize: Float
+        textSize: Float,
+        maxLines: Int = Int.MAX_VALUE
     ): StaticLayout {
         paint.textSize = textSize
         return StaticLayout.Builder
             .obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setLineSpacing(0f, 1.15f)
+            .apply {
+                if (maxLines < Int.MAX_VALUE) {
+                    setMaxLines(maxLines)
+                    setEllipsize(TextUtils.TruncateAt.END)
+                }
+            }
             .build()
     }
 

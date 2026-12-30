@@ -4,6 +4,7 @@ import com.jerryteam.displayj.label.DeviceQuickFields
 import com.jerryteam.displayj.label.LabelAdbCommandBuilder
 import com.jerryteam.displayj.label.LabelColor
 import com.jerryteam.displayj.label.LabelConfig
+import com.jerryteam.displayj.label.LabelImageGenerator
 import com.jerryteam.displayj.label.LabelPosition
 import com.jerryteam.displayj.label.QrCodeGenerator
 import com.jerryteam.displayj.label.WallpaperTarget
@@ -114,5 +115,39 @@ class DisplayJLabelTest {
         val huge = QrCodeGenerator.encode("测试设备标签-".repeat(60))
         assertNotNull(huge)
         assertEquals(57, huge!!.size)
+    }
+
+    @Test
+    fun shrinkLoopCondition_terminatesWhenOnlyOneFieldPresent() {
+        val minSize = 25f
+        // Body-only at minSize must NOT keep looping just because unused titleSize > minSize
+        assertFalse(
+            LabelImageGenerator.shouldContinueShrinking(
+                hasTitle = false,
+                titleSize = 150f,
+                hasBody = true,
+                bodySize = minSize,
+                minTextSize = minSize
+            )
+        )
+        // Title-only at minSize must NOT keep looping just because unused bodySize > minSize
+        assertFalse(
+            LabelImageGenerator.shouldContinueShrinking(
+                hasTitle = true,
+                titleSize = minSize,
+                hasBody = false,
+                bodySize = 90f,
+                minTextSize = minSize
+            )
+        )
+        assertTrue(
+            LabelImageGenerator.shouldContinueShrinking(
+                hasTitle = false,
+                titleSize = 150f,
+                hasBody = true,
+                bodySize = 40f,
+                minTextSize = minSize
+            )
+        )
     }
 }
