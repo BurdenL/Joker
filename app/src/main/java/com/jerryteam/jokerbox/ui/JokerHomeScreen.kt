@@ -28,10 +28,13 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,9 +66,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jerryteam.appinspector.ui.AppInspectorScreen
@@ -99,6 +105,7 @@ import com.jerryteam.stresstest.ui.StressTestScreen
 import com.jerryteam.testdata.ui.TestDataScreen
 import com.jerryteam.webviewlab.ui.WebViewLabScreen
 
+private const val ROUTE_DASHBOARD = "__dashboard__"
 private const val ROUTE_SETTINGS = "__settings__"
 private const val ROUTE_ABOUT = "__about__"
 
@@ -107,6 +114,7 @@ fun JokerApp(
     memoryController: MemoryStressController
 ) {
     val context = LocalContext.current
+    val saveableStateHolder = rememberSaveableStateHolder()
     var activeRoute by rememberSaveable { mutableStateOf<String?>(null) }
     val navigateBack: () -> Unit = { activeRoute = null }
 
@@ -152,14 +160,16 @@ fun JokerApp(
                         JokerTool.QR_BOX -> QrBoxScreen(onBack = navigateBack)
                     }
                 } else {
-                    JokerDashboardScreen(
-                        onToolClick = { tool ->
-                            JokerPreferences.recordToolUsed(context, tool.id)
-                            activeRoute = tool.id
-                        },
-                        onOpenSettings = { activeRoute = ROUTE_SETTINGS },
-                        onOpenAbout = { activeRoute = ROUTE_ABOUT }
-                    )
+                    saveableStateHolder.SaveableStateProvider(ROUTE_DASHBOARD) {
+                        JokerDashboardScreen(
+                            onToolClick = { tool ->
+                                JokerPreferences.recordToolUsed(context, tool.id)
+                                activeRoute = tool.id
+                            },
+                            onOpenSettings = { activeRoute = ROUTE_SETTINGS },
+                            onOpenAbout = { activeRoute = ROUTE_ABOUT }
+                        )
+                    }
                 }
             }
         }
@@ -339,32 +349,42 @@ private fun JokerDashboardScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(9.dp)
-                                .clip(CircleShape)
-                                .background(JokerCyan)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.joker_lanbridge_running_banner, endpoint),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextButton(onClick = { onToolClick(JokerTool.LAN_BRIDGE) }) {
-                            Text(stringResource(R.string.joker_lanbridge_action_open))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(JokerCyan)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.joker_lanbridge_running_banner, endpoint),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
                         }
-                        TextButton(onClick = { LanBridgeRuntime.stopIfRunning() }) {
-                            Text(stringResource(R.string.joker_lanbridge_action_stop))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(onClick = { onToolClick(JokerTool.LAN_BRIDGE) }) {
+                                Text(stringResource(R.string.joker_lanbridge_action_open))
+                            }
+                            TextButton(onClick = { LanBridgeRuntime.stopIfRunning() }) {
+                                Text(stringResource(R.string.joker_lanbridge_action_stop))
+                            }
                         }
                     }
                 }
@@ -456,8 +476,10 @@ private fun JokerDashboardScreen(
                     searchQuery.isBlank() &&
                     selectedCategory == ToolCategory.ALL
 
+                val gridState = rememberLazyGridState()
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
+                    state = gridState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -501,6 +523,7 @@ private fun ModernSearchBar(
     placeholder: String,
     modifier: Modifier = Modifier
 ) {
+    val focusManager = LocalFocusManager.current
     Surface(
         modifier = modifier.height(50.dp),
         shape = RoundedCornerShape(25.dp),
@@ -548,6 +571,8 @@ private fun ModernSearchBar(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface
                     ),

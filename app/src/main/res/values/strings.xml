@@ -87,6 +87,7 @@
     <string name="joker_settings_dynamic_color_desc">Override brand colors with system wallpaper on Android 12+</string>
     <string name="joker_settings_palette_label">Brand Theme Palette</string>
     <string name="joker_settings_palette_desc">Inspired by the JokerBox icon: Indigo, Cyan, Gold &amp; Coral</string>
+    <string name="joker_settings_palette_overridden">Currently overridden by Dynamic Color (Material You)</string>
     <string name="joker_settings_layout">Dashboard Columns</string>
     <string name="joker_layout_two_columns">2 Columns</string>
     <string name="joker_layout_one_column">1 Column</string>
@@ -100,6 +101,7 @@
     <string name="joker_settings_cache_size">App Cache Size</string>
     <string name="joker_settings_cache_calculating">Calculating…</string>
     <string name="joker_settings_clear_cache">Clear Cache</string>
+    <string name="joker_settings_clearing_cache">Clearing…</string>
     <string name="joker_settings_cache_cleared">Cleared %1$s of cache</string>
     <string name="joker_error_open_external_activity">No app available to open this page</string>
     <string name="joker_settings_open_app_info">System App Settings</string>

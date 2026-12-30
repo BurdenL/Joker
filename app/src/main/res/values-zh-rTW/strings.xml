@@ -87,6 +87,7 @@
     <string name="joker_settings_dynamic_color_desc">開啟後在 Android 12+ 上以系統桌布色覆蓋應用主題色</string>
     <string name="joker_settings_palette_label">應用主題配色</string>
     <string name="joker_settings_palette_desc">取色自 Joker盒子 圖示：靛藍、青藍、暖金與珊瑚粉</string>
+    <string name="joker_settings_palette_overridden">目前已由「動態配色 (Material You)」覆蓋</string>
     <string name="joker_settings_layout">首頁卡片欄數</string>
     <string name="joker_layout_two_columns">雙欄網格</string>
     <string name="joker_layout_one_column">單欄清單</string>
@@ -100,6 +101,7 @@
     <string name="joker_settings_cache_size">應用程式快取大小</string>
     <string name="joker_settings_cache_calculating">正在計算…</string>
     <string name="joker_settings_clear_cache">清除快取</string>
+    <string name="joker_settings_clearing_cache">清除中…</string>
     <string name="joker_settings_cache_cleared">已清除 %1$s 快取</string>
     <string name="joker_error_open_external_activity">無法開啟目標頁面，找不到可用的應用程式</string>
     <string name="joker_settings_open_app_info">系統應用程式資訊</string>

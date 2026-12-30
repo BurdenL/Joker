@@ -161,7 +161,13 @@ fun JokerSettingsScreen(
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = stringResource(R.string.joker_settings_palette_desc),
+                                text = stringResource(
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settings.dynamicColor) {
+                                        R.string.joker_settings_palette_overridden
+                                    } else {
+                                        R.string.joker_settings_palette_desc
+                                    }
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -316,9 +322,14 @@ fun JokerSettingsScreen(
                                     }
                                 }
                             },
-                            enabled = !isClearingCache
+                            enabled = !isClearingCache && (cacheBytes ?: 0L) > 0L
                         ) {
-                            Text(stringResource(R.string.joker_settings_clear_cache))
+                            Text(
+                                stringResource(
+                                    if (isClearingCache) R.string.joker_settings_clearing_cache
+                                    else R.string.joker_settings_clear_cache
+                                )
+                            )
                         }
                     }
 
