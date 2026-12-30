@@ -51,6 +51,34 @@ object SnippetStore {
         return sorted
     }
 
+    fun update(
+        context: Context,
+        id: String,
+        title: String,
+        value: String,
+        category: String = "",
+        nowMillis: Long = System.currentTimeMillis()
+    ): List<SnippetItem> {
+        val cleanTitle = title.trim().take(200)
+        val cleanValue = value.take(MAX_SNIPPET_VALUE_LENGTH)
+        if (cleanTitle.isEmpty() || cleanValue.isEmpty()) return load(context)
+        val updated = load(context).map { item ->
+            if (item.id == id) {
+                item.copy(
+                    title = cleanTitle,
+                    value = cleanValue,
+                    category = category.trim().take(64),
+                    updatedAtMillis = nowMillis
+                )
+            } else {
+                item
+            }
+        }
+        val sorted = sortSnippets(updated)
+        saveAll(context, sorted)
+        return sorted
+    }
+
     fun togglePin(context: Context, id: String): List<SnippetItem> {
         val updated = load(context).map { item ->
             if (item.id == id) item.copy(pinned = !item.pinned) else item

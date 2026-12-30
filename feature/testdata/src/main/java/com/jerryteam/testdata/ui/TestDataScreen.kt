@@ -3,6 +3,7 @@ package com.jerryteam.testdata.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -144,7 +145,9 @@ private data class BoundarySnapshot(
 @Composable
 private fun GeneratorsTab() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val copiedMsg = stringResource(R.string.testdata_copied)
+    val savedMsg = stringResource(R.string.testdata_snippet_saved)
 
     var targetLength by rememberSaveable { mutableIntStateOf(64) }
     var customLengthText by rememberSaveable { mutableStateOf("64") }
@@ -337,22 +340,36 @@ private fun GeneratorsTab() {
                         }
                     }
 
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedButton(
-                            onClick = { regenerateBoundary() },
-                            modifier = Modifier.weight(1f)
+                            onClick = { regenerateBoundary() }
                         ) {
                             Text(stringResource(R.string.testdata_action_regenerate))
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                val content = boundaryOutput
+                                val titleLabel = "${context.getString(charsetLabelRes(selectedCharset))} ($targetLength)"
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        SnippetStore.add(context, titleLabel, content, "Boundary")
+                                    }
+                                    Toast.makeText(context, savedMsg, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            enabled = boundaryOutput.isNotEmpty()
+                        ) {
+                            Text(stringResource(R.string.testdata_action_save_snippet))
                         }
                         Button(
                             onClick = {
                                 copyText(context, "boundary_string", boundaryOutput, copiedMsg)
                             },
-                            enabled = boundaryOutput.isNotEmpty(),
-                            modifier = Modifier.weight(1f)
+                            enabled = boundaryOutput.isNotEmpty()
                         ) {
                             Text(stringResource(R.string.testdata_action_copy))
                         }
@@ -616,6 +633,8 @@ private fun SnippetsVaultTab() {
     }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var editingSnippet by remember { mutableStateOf<SnippetItem?>(null) }
+    var pendingDeleteSnippet by remember { mutableStateOf<SnippetItem?>(null) }
 
     val filtered = remember(snippets, searchQuery) {
         SnippetStore.filterSnippets(snippets, searchQuery)
@@ -701,14 +720,8 @@ private fun SnippetsVaultTab() {
                                 }
                             }
                         },
-                        onDelete = {
-                            scope.launch {
-                                snippets = withContext(Dispatchers.IO) {
-                                    SnippetStore.delete(context, item.id)
-                                }
-                                Toast.makeText(context, deletedMsg, Toast.LENGTH_SHORT).show()
-                            }
-                        }
+                        onEdit = { editingSnippet = item },
+                        onDelete = { pendingDeleteSnippet = item }
                     )
                 }
             }
@@ -716,7 +729,8 @@ private fun SnippetsVaultTab() {
     }
 
     if (showAddDialog) {
-        AddSnippetDialog(
+        SnippetEditorDialog(
+            initialItem = null,
             onDismiss = { showAddDialog = false },
             onSave = { title, value, category ->
                 scope.launch {
@@ -729,6 +743,55 @@ private fun SnippetsVaultTab() {
             }
         )
     }
+
+    editingSnippet?.let { target ->
+        SnippetEditorDialog(
+            initialItem = target,
+            onDismiss = { editingSnippet = null },
+            onSave = { title, value, category ->
+                scope.launch {
+                    snippets = withContext(Dispatchers.IO) {
+                        SnippetStore.update(context, target.id, title, value, category)
+                    }
+                    editingSnippet = null
+                    Toast.makeText(context, savedMsg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+    }
+
+    pendingDeleteSnippet?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteSnippet = null },
+            title = { Text(stringResource(R.string.testdata_delete_confirm_title)) },
+            text = {
+                Text(stringResource(R.string.testdata_delete_confirm_message, target.title))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            snippets = withContext(Dispatchers.IO) {
+                                SnippetStore.delete(context, target.id)
+                            }
+                            pendingDeleteSnippet = null
+                            Toast.makeText(context, deletedMsg, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.testdata_snippets_action_delete),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteSnippet = null }) {
+                    Text(stringResource(R.string.testdata_dialog_cancel))
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -736,6 +799,7 @@ private fun SnippetCard(
     item: SnippetItem,
     onCopy: () -> Unit,
     onTogglePin: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
@@ -830,6 +894,9 @@ private fun SnippetCard(
                         )
                     )
                 }
+                TextButton(onClick = onEdit) {
+                    Text(stringResource(R.string.testdata_snippets_action_edit))
+                }
                 TextButton(onClick = onDelete) {
                     Text(
                         text = stringResource(R.string.testdata_snippets_action_delete),
@@ -842,18 +909,26 @@ private fun SnippetCard(
 }
 
 @Composable
-private fun AddSnippetDialog(
+private fun SnippetEditorDialog(
+    initialItem: SnippetItem?,
     onDismiss: () -> Unit,
     onSave: (title: String, value: String, category: String) -> Unit
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var value by remember { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf("") }
-    var showError by rememberSaveable { mutableStateOf(false) }
+    var title by rememberSaveable(initialItem?.id) { mutableStateOf(initialItem?.title.orEmpty()) }
+    var value by remember(initialItem?.id) { mutableStateOf(initialItem?.value.orEmpty()) }
+    var category by rememberSaveable(initialItem?.id) { mutableStateOf(initialItem?.category.orEmpty()) }
+    var showError by rememberSaveable(initialItem?.id) { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.testdata_dialog_add_title)) },
+        title = {
+            Text(
+                stringResource(
+                    if (initialItem == null) R.string.testdata_dialog_add_title
+                    else R.string.testdata_dialog_edit_title
+                )
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
@@ -956,7 +1031,9 @@ private fun copyText(context: Context, label: String, text: String, toastMessage
         clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
     }.isSuccess
     if (ok) {
-        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+        }
     } else {
         Toast.makeText(context, context.getString(R.string.testdata_copy_failed), Toast.LENGTH_SHORT).show()
     }

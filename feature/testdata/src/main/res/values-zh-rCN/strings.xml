@@ -44,7 +44,6 @@
     <string name="testdata_mock_email">随机邮箱</string>
     <string name="testdata_mock_mobile">测试手机号</string>
     <string name="testdata_mock_password">强密码</string>
-    <string name="testdata_mock_password_length">密码长度</string>
     <string name="testdata_mock_uuid">UUID v4</string>
     <string name="testdata_mock_json_user">模拟用户 JSON</string>
 
@@ -57,9 +56,14 @@
     <string name="testdata_snippets_pinned">已置顶</string>
     <string name="testdata_snippets_action_pin">置顶</string>
     <string name="testdata_snippets_action_unpin">取消置顶</string>
+    <string name="testdata_snippets_action_edit">编辑</string>
     <string name="testdata_snippets_action_delete">删除</string>
+    <string name="testdata_action_save_snippet">存入速贴板</string>
 
     <string name="testdata_dialog_add_title">新建快捷片段</string>
+    <string name="testdata_dialog_edit_title">编辑快捷片段</string>
+    <string name="testdata_delete_confirm_title">确认删除片段？</string>
+    <string name="testdata_delete_confirm_message">确定要永久删除「%1$s」吗？</string>
     <string name="testdata_dialog_field_title">标题</string>
     <string name="testdata_dialog_field_value">内容</string>
     <string name="testdata_dialog_field_category">分类标签（可选）</string>

@@ -44,7 +44,6 @@
     <string name="testdata_mock_email">隨機電子郵件</string>
     <string name="testdata_mock_mobile">測試手機號碼</string>
     <string name="testdata_mock_password">高強度密碼</string>
-    <string name="testdata_mock_password_length">密碼長度</string>
     <string name="testdata_mock_uuid">UUID v4</string>
     <string name="testdata_mock_json_user">模擬使用者 JSON</string>
 
@@ -57,9 +56,14 @@
     <string name="testdata_snippets_pinned">已釘選</string>
     <string name="testdata_snippets_action_pin">釘選</string>
     <string name="testdata_snippets_action_unpin">取消釘選</string>
+    <string name="testdata_snippets_action_edit">編輯</string>
     <string name="testdata_snippets_action_delete">刪除</string>
+    <string name="testdata_action_save_snippet">存入速貼板</string>
 
     <string name="testdata_dialog_add_title">新增快捷片段</string>
+    <string name="testdata_dialog_edit_title">編輯快捷片段</string>
+    <string name="testdata_delete_confirm_title">確認刪除片段？</string>
+    <string name="testdata_delete_confirm_message">確定要永久刪除「%1$s」嗎？</string>
     <string name="testdata_dialog_field_title">標題</string>
     <string name="testdata_dialog_field_value">內容</string>
     <string name="testdata_dialog_field_category">分類標籤（選填）</string>

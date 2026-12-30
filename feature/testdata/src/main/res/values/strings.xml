@@ -44,7 +44,6 @@
     <string name="testdata_mock_email">Random Email</string>
     <string name="testdata_mock_mobile">Test Mobile Number</string>
     <string name="testdata_mock_password">Strong Password</string>
-    <string name="testdata_mock_password_length">Password length</string>
     <string name="testdata_mock_uuid">UUID v4</string>
     <string name="testdata_mock_json_user">Mock JSON User</string>
 
@@ -57,9 +56,14 @@
     <string name="testdata_snippets_pinned">Pinned</string>
     <string name="testdata_snippets_action_pin">Pin</string>
     <string name="testdata_snippets_action_unpin">Unpin</string>
+    <string name="testdata_snippets_action_edit">Edit</string>
     <string name="testdata_snippets_action_delete">Delete</string>
+    <string name="testdata_action_save_snippet">Save to Snippets</string>
 
     <string name="testdata_dialog_add_title">New Snippet</string>
+    <string name="testdata_dialog_edit_title">Edit Snippet</string>
+    <string name="testdata_delete_confirm_title">Delete Snippet?</string>
+    <string name="testdata_delete_confirm_message">Remove \"%1$s\" permanently from your saved snippets?</string>
     <string name="testdata_dialog_field_title">Title</string>
     <string name="testdata_dialog_field_value">Value</string>
     <string name="testdata_dialog_field_category">Category tag (optional)</string>
