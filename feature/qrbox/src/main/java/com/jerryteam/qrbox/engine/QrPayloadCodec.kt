@@ -1,7 +1,7 @@
 package com.jerryteam.qrbox.engine
 
+import java.io.ByteArrayOutputStream
 import java.net.URI
-import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.util.Locale
 
@@ -322,9 +322,25 @@ object QrPayloadCodec {
     }
 
     private fun decodeUrlComponent(value: String): String {
-        return runCatching {
-            URLDecoder.decode(value, StandardCharsets.UTF_8.name())
-        }.getOrDefault(value)
+        if (!value.contains('%')) return value
+        val out = ByteArrayOutputStream(value.length)
+        var i = 0
+        while (i < value.length) {
+            val ch = value[i]
+            if (ch == '%' && i + 2 < value.length) {
+                val hi = Character.digit(value[i + 1], 16)
+                val lo = Character.digit(value[i + 2], 16)
+                if (hi >= 0 && lo >= 0) {
+                    out.write((hi shl 4) or lo)
+                    i += 3
+                    continue
+                }
+            }
+            val bytes = ch.toString().toByteArray(StandardCharsets.UTF_8)
+            out.write(bytes)
+            i++
+        }
+        return String(out.toByteArray(), StandardCharsets.UTF_8)
     }
 
     fun escapeQrValue(value: String): String {

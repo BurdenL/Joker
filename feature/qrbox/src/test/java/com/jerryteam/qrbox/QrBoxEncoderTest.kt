@@ -196,11 +196,11 @@ class QrBoxEncoderTest {
         assertEquals("https", parsedHttp.scheme)
         assertEquals("example.test", parsedHttp.host)
 
-        val parsedMail = QrPayloadCodec.parsePayload("mailto:qa@example.test?subject=Bug%20Report&body=Steps")
+        val parsedMail = QrPayloadCodec.parsePayload("mailto:qa+test@example.test?subject=C++%20Bug%20Report&body=Steps+1")
             as ParsedQrPayload.MailTo
-        assertEquals("qa@example.test", parsedMail.address)
-        assertEquals("Bug Report", parsedMail.subject)
-        assertEquals("Steps", parsedMail.body)
+        assertEquals("qa+test@example.test", parsedMail.address)
+        assertEquals("C++ Bug Report", parsedMail.subject)
+        assertEquals("Steps+1", parsedMail.body)
 
         val parsedTel = QrPayloadCodec.parsePayload("tel:+15550199") as ParsedQrPayload.Telephone
         assertEquals("+15550199", parsedTel.number)
