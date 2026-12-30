@@ -182,12 +182,13 @@ object LanScanUtils {
         return PortRangeResult.Valid((start..end).toList())
     }
 
+    private val SCHEME_PREFIX_REGEX = Regex("(?i)^https?://")
+
     fun sanitizeHostInput(raw: String): String? {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
         val withoutScheme = trimmed
-            .removePrefix("https://")
-            .removePrefix("http://")
+            .replace(SCHEME_PREFIX_REGEX, "")
             .substringBefore('/')
             .trim()
         if (withoutScheme.isEmpty()) return null

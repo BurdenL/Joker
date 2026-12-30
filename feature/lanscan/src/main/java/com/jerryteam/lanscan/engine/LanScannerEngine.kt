@@ -57,7 +57,8 @@ data class PortScanProgress(
 
 object LanScannerEngine {
 
-    private const val CONCURRENCY_LIMIT = 32
+    private const val LAN_CONCURRENCY_LIMIT = 12
+    private const val PORT_CONCURRENCY_LIMIT = 32
     private const val ICMP_TIMEOUT_MS = 280
     private const val FAST_TCP_TIMEOUT_MS = 180
     private const val PORT_SCAN_TIMEOUT_MS = 400
@@ -76,10 +77,12 @@ object LanScannerEngine {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             ?: return null
         val activeNetwork = cm.activeNetwork ?: return null
-        val capabilities = cm.getNetworkCapabilities(activeNetwork)
-        val isLanTransport = capabilities == null ||
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+        val capabilities = cm.getNetworkCapabilities(activeNetwork) ?: return null
+        val isLanTransport = (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) &&
+            !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        if (!isLanTransport) return null
+
         val linkProperties = cm.getLinkProperties(activeNetwork) ?: return null
         val interfaceName = linkProperties.interfaceName.orEmpty()
 
@@ -89,7 +92,7 @@ object LanScannerEngine {
             .mapNotNull { it.hostAddress }
 
         val preferred = (ipv4Candidates.firstOrNull { LanScanUtils.isPrivateLanIpv4(it) }
-            ?: if (isLanTransport) ipv4Candidates.firstOrNull() else null)
+            ?: ipv4Candidates.firstOrNull())
             ?: return null
 
         val subnet = LanScanUtils.parseSubnet24(preferred) ?: return null
@@ -110,7 +113,12 @@ object LanScannerEngine {
         for (iface in interfaces) {
             val isUp = runCatching { iface.isUp && !iface.isLoopback }.getOrDefault(false)
             if (!isUp) continue
-            val name = iface.name.orEmpty()
+            val name = iface.name.orEmpty().lowercase()
+            if (name.startsWith("tun") || name.startsWith("ppp") ||
+                name.startsWith("rmnet") || name.startsWith("ccmni")
+            ) {
+                continue
+            }
             val addresses = runCatching { iface.inetAddresses.toList() }.getOrNull().orEmpty()
             for (addr in addresses) {
                 if (addr !is Inet4Address || addr.isLoopbackAddress) continue
@@ -120,7 +128,7 @@ object LanScannerEngine {
                     ipAddress = subnet.localIp,
                     subnetPrefix = subnet.prefix,
                     localOctet = subnet.localOctet,
-                    interfaceName = name.ifBlank { "lan" }
+                    interfaceName = iface.name.orEmpty().ifBlank { "lan" }
                 )
                 val looksLikeLanIface = name.startsWith("wlan") || name.startsWith("eth") || name.startsWith("en")
                 if (looksLikeLanIface && LanScanUtils.isPrivateLanIpv4(hostIp)) {
@@ -140,7 +148,7 @@ object LanScannerEngine {
         onProgress: suspend (LanScanProgress) -> Unit,
         onHostFound: suspend (LanHostResult) -> Unit
     ) = withContext(Dispatchers.IO) {
-        val semaphore = Semaphore(CONCURRENCY_LIMIT)
+        val semaphore = Semaphore(LAN_CONCURRENCY_LIMIT)
         val scannedCounter = AtomicInteger(0)
         val total = 254
 
@@ -172,27 +180,33 @@ object LanScannerEngine {
         octet: Int,
         isLocalDevice: Boolean
     ): LanHostResult? = coroutineScope {
-        val startNanos = System.nanoTime()
         val address = runCatching { InetAddress.getByName(ip) }.getOrNull() ?: return@coroutineScope null
 
         val icmpDeferred = async {
-            runCatching { address.isReachable(ICMP_TIMEOUT_MS) }.getOrDefault(false)
+            val t0 = System.nanoTime()
+            val ok = runCatching { address.isReachable(ICMP_TIMEOUT_MS) }.getOrDefault(false)
+            if (ok) ((System.nanoTime() - t0) / 1_000_000L).coerceAtLeast(1L) else null
         }
         val portDeferreds = LanScanUtils.FAST_DISCOVERY_PORTS.map { port ->
             async {
-                val open = tryTcpConnect(address, port, FAST_TCP_TIMEOUT_MS) != null
-                if (open) port else null
+                val rtt = tryTcpConnect(address, port, FAST_TCP_TIMEOUT_MS)
+                if (rtt != null) port to rtt else null
             }
         }
 
-        val icmpReachable = icmpDeferred.await()
-        val openPorts = portDeferreds.awaitAll().filterNotNull().sorted()
+        val icmpLatency = icmpDeferred.await()
+        val openPortPairs = portDeferreds.awaitAll().filterNotNull()
+        val openPorts = openPortPairs.map { it.first }.sorted()
 
-        if (!icmpReachable && openPorts.isEmpty() && !isLocalDevice) {
+        if (icmpLatency == null && openPorts.isEmpty() && !isLocalDevice) {
             return@coroutineScope null
         }
 
-        val latencyMs = ((System.nanoTime() - startNanos) / 1_000_000L).coerceAtLeast(1L)
+        val latencies = buildList {
+            if (icmpLatency != null) add(icmpLatency)
+            openPortPairs.forEach { add(it.second) }
+        }
+        val latencyMs = latencies.minOrNull() ?: 1L
         val hostname = resolveHostnameWithTimeout(address, ip)
 
         LanHostResult(
@@ -230,7 +244,7 @@ object LanScannerEngine {
         val address = runCatching { InetAddress.getByName(host) }.getOrNull()
             ?: return@withContext false
 
-        val semaphore = Semaphore(CONCURRENCY_LIMIT)
+        val semaphore = Semaphore(PORT_CONCURRENCY_LIMIT)
         val scannedCounter = AtomicInteger(0)
         val total = ports.size
 

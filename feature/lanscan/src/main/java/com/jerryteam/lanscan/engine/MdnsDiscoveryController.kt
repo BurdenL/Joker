@@ -56,7 +56,13 @@ class MdnsDiscoveryController(
     private val activeInfoCallbacks = mutableMapOf<String, Any>()
 
     // API < 34 serial resolve queue (NsdManager rejects concurrent resolveService calls)
-    private val legacyResolveQueue = ArrayDeque<NsdServiceInfo>()
+    private data class LegacyResolveTask(
+        val serviceInfo: NsdServiceInfo,
+        val fallbackType: String,
+        val session: Long
+    )
+
+    private val legacyResolveQueue = ArrayDeque<LegacyResolveTask>()
     private var legacyResolveInFlight = false
 
     fun start(serviceType: String) {
@@ -209,7 +215,6 @@ class MdnsDiscoveryController(
             listenerToStop = discoveryListener
             discoveryListener = null
             legacyResolveQueue.clear()
-            legacyResolveInFlight = false
             callbacksToUnregister = activeInfoCallbacks.values.toList()
             activeInfoCallbacks.clear()
         }
@@ -336,9 +341,9 @@ class MdnsDiscoveryController(
         fallbackType: String,
         mySession: Long
     ) {
-        val nextToResolve: NsdServiceInfo? = synchronized(lock) {
+        val nextToResolve: LegacyResolveTask? = synchronized(lock) {
             if (!isActive || sessionId != mySession) return
-            legacyResolveQueue.addLast(serviceInfo)
+            legacyResolveQueue.addLast(LegacyResolveTask(serviceInfo, fallbackType, mySession))
             if (legacyResolveInFlight) {
                 null
             } else {
@@ -347,20 +352,18 @@ class MdnsDiscoveryController(
             }
         }
         if (nextToResolve != null) {
-            runLegacyResolve(manager, nextToResolve, fallbackType, mySession)
+            runLegacyResolve(manager, nextToResolve)
         }
     }
 
     @Suppress("DEPRECATION")
     private fun runLegacyResolve(
         manager: NsdManager,
-        target: NsdServiceInfo,
-        fallbackType: String,
-        mySession: Long
+        task: LegacyResolveTask
     ) {
         val listener = object : NsdManager.ResolveListener {
             override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
-                advanceLegacyQueue(manager, fallbackType, mySession)
+                advanceLegacyQueue(manager)
             }
 
             override fun onServiceResolved(resolved: NsdServiceInfo) {
@@ -368,14 +371,14 @@ class MdnsDiscoveryController(
                 val attrs = extractAttributes(resolved)
                 val item = MdnsServiceItem(
                     serviceName = resolved.serviceName.orEmpty(),
-                    serviceType = normalizeServiceType(resolved.serviceType, fallbackType),
+                    serviceType = normalizeServiceType(resolved.serviceType, task.fallbackType),
                     hostAddress = hostIp,
                     port = resolved.port.takeIf { it > 0 },
                     attributes = attrs,
                     resolved = hostIp != null
                 )
                 val updated = synchronized(lock) {
-                    if (isActive && sessionId == mySession) {
+                    if (isActive && sessionId == task.session) {
                         discoveredMap[item.key] = item
                         true
                     } else {
@@ -385,35 +388,30 @@ class MdnsDiscoveryController(
                 if (updated) {
                     publishSnapshot()
                 }
-                advanceLegacyQueue(manager, fallbackType, mySession)
+                advanceLegacyQueue(manager)
             }
         }
         val started = runCatching {
-            manager.resolveService(target, listener)
+            manager.resolveService(task.serviceInfo, listener)
         }.isSuccess
         if (!started) {
-            advanceLegacyQueue(manager, fallbackType, mySession)
+            advanceLegacyQueue(manager)
         }
     }
 
-    private fun advanceLegacyQueue(manager: NsdManager, fallbackType: String, mySession: Long) {
-        val next: NsdServiceInfo? = synchronized(lock) {
-            if (!isActive || sessionId != mySession) {
-                if (sessionId == mySession) {
-                    legacyResolveInFlight = false
-                    legacyResolveQueue.clear()
+    private fun advanceLegacyQueue(manager: NsdManager) {
+        val next: LegacyResolveTask? = synchronized(lock) {
+            while (legacyResolveQueue.isNotEmpty()) {
+                val candidate = legacyResolveQueue.removeFirst()
+                if (isActive && candidate.session == sessionId) {
+                    return@synchronized candidate
                 }
-                null
-            } else {
-                val polled = legacyResolveQueue.removeFirstOrNull()
-                if (polled == null) {
-                    legacyResolveInFlight = false
-                }
-                polled
             }
+            legacyResolveInFlight = false
+            null
         }
         if (next != null) {
-            runLegacyResolve(manager, next, fallbackType, mySession)
+            runLegacyResolve(manager, next)
         }
     }
 

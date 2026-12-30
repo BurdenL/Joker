@@ -149,6 +149,8 @@ class LanScanUtilsTest {
     fun sanitizeHostInput_extractsHostAndRejectsInvalid() {
         assertEquals("192.168.1.1", LanScanUtils.sanitizeHostInput(" 192.168.1.1 "))
         assertEquals("192.168.1.1", LanScanUtils.sanitizeHostInput("http://192.168.1.1:8080/api"))
+        assertEquals("192.168.1.1", LanScanUtils.sanitizeHostInput("HTTP://192.168.1.1:8080/api"))
+        assertEquals("my-server.local", LanScanUtils.sanitizeHostInput("HTTPS://my-server.local/path"))
         assertEquals("my-server.local", LanScanUtils.sanitizeHostInput("my-server.local"))
         assertNull(LanScanUtils.sanitizeHostInput(""))
         assertNull(LanScanUtils.sanitizeHostInput("host; rm -rf /"))
